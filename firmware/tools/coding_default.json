@@ -1,0 +1,156 @@
+{
+  "car": "2016 RS7 (AU573) MIB2 High K3341 MHI2_US_AU57x_K3341_MU1426",
+  "schema": 1,
+  "note": "Editable coding/adaptation dataset for the sandbox MMI. Replaces the hard-coded fakes in j9interp.py (CAR_CODING/SDSPresent, MODEL_DEFAULTS) and fw_mmi.js (CAR_HIDE_TEXT). 'value' = this car's value; edit it (or an editor panel does) and re-bake screens to see the UI change. 'source': firmware-confirmed | log-confirmed | obd | user-entered (user-entered = educated default, verify by OBD/shell). 'feeds' wires a channel to the interpreter: conditionNames force named evaluate*Condition results; sysconst is the ANP/COD channel id a SysConst/isAvailable accessor should return; modelIds seed getModel(id); hideText retires fw_mmi.js CAR_HIDE_TEXT.",
+  "channels": {
+    "VOICE_SDS_PRESENT": {
+      "kind": "eol", "type": "bool", "value": 1, "allowed": [0, 1],
+      "source": "user-entered", "label": "Voice control (SDS) present",
+      "feeds": { "conditionNames": [
+        "evaluateAdrDetailMainScreenPlaySpeechEntryEOLSDSPresentCondition",
+        "evaluateMainSKSetupMainScreenSdsEOLSDSPresentCondition",
+        "evaluateMainSKSetupMainScreenSdsEOLSDSPresentConditionD" ] },
+      "note": "replaces the j9interp.py SDSPresent substring hard-code (=1)"
+    },
+
+    "ANP_CHARISMA": {
+      "kind": "adaptation", "type": "bool", "value": 1, "allowed": [0, 1],
+      "source": "log-confirmed", "label": "Drive Select / Charisma present",
+      "feeds": { "sysconst": ["ANP_CHARISMA_AVAILABLE", "ANP_CAR_FUNCTION_MENU_DISPLAY_CHARISMA"] },
+      "note": "charismaMain_3D (60138) seen live in logs S6 sloginfo; gates the whole Drive Select screen"
+    },
+    "ANP_AIR_SUSPENSION": {
+      "kind": "adaptation", "type": "bool", "value": 0, "allowed": [0, 1],
+      "source": "firmware-confirmed", "label": "Adaptive air suspension present",
+      "feeds": { "sysconst": ["ANP_AIR_SUSPENSION_AVAILABLE", "ANP_CAR_FUNCTION_MENU_DISPLAY_AIR_DAMPER"] },
+      "note": "gates Car>Service>Air susp wheel change (60198007), used by Customize Car Rims view v17"
+    },
+    "ANP_TIRE_PRESSURE": {
+      "kind": "adaptation", "type": "enum", "value": 1, "allowed": [0, 1, 2],
+      "source": "user-entered", "label": "Tyre pressure monitor (0 none, 1 indirect, 2 direct)",
+      "feeds": { "sysconst": ["ANP_TIRE_PRESSURE_AVAILABLE", "ANP_CAR_FUNCTION_MENU_DISPLAY_RDK"] },
+      "note": "gates Display tire pressure (60196) / TPMS; see parked v18 feature. Confirm value by OBD (17 Instruments)."
+    },
+    "ANP_AUXILARY_HEATING": {
+      "kind": "adaptation", "type": "bool", "value": 0, "allowed": [0, 1],
+      "source": "user-entered", "label": "Auxiliary heating / AC present",
+      "feeds": { "sysconst": ["ANP_AUXILARY_HEATING_AVAILABLE"], "hideText": ["Aux. heating/AC", "Auxiliary heating"] },
+      "note": "replaces fw_mmi.js CAR_HIDE_TEXT; absent on this car"
+    },
+    "ANP_HYBRID": {
+      "kind": "adaptation", "type": "bool", "value": 0, "allowed": [0, 1],
+      "source": "firmware-confirmed", "label": "Hybrid / e-tron present",
+      "feeds": { "sysconst": ["ANP_HYBRID_AVAILABLE", "ANP_CAR_FUNCTION_MENU_DISPLAY_HYBRID"], "hideText": ["Hybrid", "Charge", "e-tron statistics"] },
+      "note": "petrol RS7; replaces fw_mmi.js CAR_HIDE_TEXT"
+    },
+    "ANP_AMPLIFIER": {
+      "kind": "adaptation", "type": "bool", "value": 1, "allowed": [0, 1],
+      "source": "user-entered", "label": "External amplifier (B&O / Bose) present",
+      "feeds": { "sysconst": ["ANP_AMPLIFIER_AVAILABLE"] },
+      "note": "ties to the amp work (AMP_BAO_P3 / Bose6416A*)"
+    },
+    "ANP_MFL": {
+      "kind": "adaptation", "type": "bool", "value": 1, "allowed": [0, 1],
+      "source": "user-entered", "label": "Multifunction steering wheel present",
+      "feeds": { "sysconst": ["ANP_MFL_AVAILABLE"] }
+    },
+    "ANP_MFL_JOKER": {
+      "kind": "adaptation", "type": "bool", "value": 1, "allowed": [0, 1],
+      "source": "user-entered", "label": "Steering-wheel joker / star button present",
+      "feeds": { "sysconst": ["ANP_MFL_JOKER_AVAILABLE"] },
+      "note": "ties to the star/heated-wheel button work (HMI joker 50/51)"
+    },
+    "ANP_PARKING_ASSIST": {
+      "kind": "adaptation", "type": "bool", "value": 1, "allowed": [0, 1],
+      "source": "user-entered", "label": "Parking assist present",
+      "feeds": { "sysconst": ["ANP_PARKING_ASSIST_AVAILABLE"] }
+    },
+    "ANP_PDC_AL": {
+      "kind": "adaptation", "type": "bool", "value": 1, "allowed": [0, 1],
+      "source": "user-entered", "label": "Park distance control present",
+      "feeds": { "sysconst": ["ANP_PDC_AL_AVAILABLE"] }
+    },
+    "ANP_SWA": {
+      "kind": "adaptation", "type": "bool", "value": 1, "allowed": [0, 1],
+      "source": "user-entered", "label": "Side assist (lane change) present",
+      "feeds": { "sysconst": ["ANP_SWA_AVAILABLE"] }
+    },
+    "ANP_NIGHT_VISION": {
+      "kind": "adaptation", "type": "bool", "value": 1, "allowed": [0, 1],
+      "source": "user-entered", "label": "Night vision assist present",
+      "feeds": { "sysconst": ["ANP_NIGHT_VISION_AVAILABLE"] }
+    },
+    "ANP_HEADUP_DISPL": {
+      "kind": "adaptation", "type": "bool", "value": 1, "allowed": [0, 1],
+      "source": "user-entered", "label": "Head-up display present",
+      "feeds": { "sysconst": ["ANP_HEADUP_DISPL_AVAILABLE", "ANP_CAR_FUNCTION_MENU_DISPLAY_HEADUP_DISPLAY"] }
+    },
+    "ANP_TRAFFIC_SIGN_RECOGNITION": {
+      "kind": "adaptation", "type": "bool", "value": 0, "allowed": [0, 1],
+      "source": "user-entered", "label": "Traffic sign recognition present",
+      "feeds": { "sysconst": ["ANP_TRAFFIC_SIGN_RECOGNITION_AVAILABLE"] }
+    },
+    "ANP_LDW": {
+      "kind": "adaptation", "type": "bool", "value": 1, "allowed": [0, 1],
+      "source": "user-entered", "label": "Lane departure warning (active lane assist) present",
+      "feeds": { "sysconst": ["ANP_LDW_AVAILABLE", "ANP_CAR_FUNCTION_MENU_DISPLAY_LANE_ASSISTANT", "ANP_CAR_FUNCTION_MENU_DISPLAY_LANE_DEPARTURE_WARNING"] }
+    },
+    "ANP_ACC": {
+      "kind": "adaptation", "type": "bool", "value": 1, "allowed": [0, 1],
+      "source": "user-entered", "label": "Adaptive cruise control present",
+      "feeds": { "sysconst": ["ANP_ACC_AVAILABLE"] }
+    },
+    "ANP_AWV": {
+      "kind": "adaptation", "type": "bool", "value": 1, "allowed": [0, 1],
+      "source": "user-entered", "label": "Pre sense / forward collision present",
+      "feeds": { "sysconst": ["ANP_AWV_AVAILABLE"] }
+    },
+    "ANP_TRAILER": {
+      "kind": "adaptation", "type": "bool", "value": 0, "allowed": [0, 1],
+      "source": "user-entered", "label": "Trailer hitch present",
+      "feeds": { "sysconst": ["ANP_TRAILER_AVAILABLE"] }
+    },
+    "ANP_SIDEVIEW": {
+      "kind": "adaptation", "type": "bool", "value": 0, "allowed": [0, 1],
+      "source": "user-entered", "label": "Top/side view camera present",
+      "feeds": { "sysconst": ["ANP_SIDEVIEW_AVAILABLE"] }
+    },
+    "ANP_COMPASS": {
+      "kind": "adaptation", "type": "bool", "value": 1, "allowed": [0, 1],
+      "source": "user-entered", "label": "Compass present",
+      "feeds": { "sysconst": ["ANP_COMPASS_AVAILABLE", "ANP_CAR_FUNCTION_MENU_DISPLAY_COMPASS"] }
+    },
+    "ANP_MFA": {
+      "kind": "adaptation", "type": "bool", "value": 1, "allowed": [0, 1],
+      "source": "user-entered", "label": "Driver information system (MFA) / board computer present",
+      "feeds": { "sysconst": ["ANP_MFA_AVAILABLE", "ANP_CAR_FUNCTION_MENU_DISPLAY_BOARD_COMPUTER"] }
+    },
+    "ANP_ADAPTIVE_KEY_SCHOOL": { "kind": "adaptation", "type": "bool", "value": 0, "allowed": [0, 1], "source": "user-entered", "label": "Adaptive key / driving school", "feeds": { "sysconst": ["ANP_ADAPTIVE_KEY_SCHOOL_AVAILABLE"] } },
+    "ANP_BATTERY_STATE": { "kind": "adaptation", "type": "bool", "value": 1, "allowed": [0, 1], "source": "user-entered", "label": "Battery state monitor", "feeds": { "sysconst": ["ANP_BATTERY_STATE_AVAILABLE"] } },
+    "ANP_BCME": { "kind": "adaptation", "type": "bool", "value": 0, "allowed": [0, 1], "source": "user-entered", "label": "BCME", "feeds": { "sysconst": ["ANP_BCME_AVAILABLE"] } },
+    "ANP_BELT_TIGHTENER": { "kind": "adaptation", "type": "bool", "value": 1, "allowed": [0, 1], "source": "user-entered", "label": "Belt tightener", "feeds": { "sysconst": ["ANP_BELT_TIGHTENER_AVAILABLE"] } },
+    "ANP_CENTRAL_LOCKING": { "kind": "adaptation", "type": "bool", "value": 1, "allowed": [0, 1], "source": "user-entered", "label": "Central locking", "feeds": { "sysconst": ["ANP_CENTRAL_LOCKING_AVAILABLE"] } },
+    "ANP_CLIMATIC_MASTER": { "kind": "adaptation", "type": "bool", "value": 1, "allowed": [0, 1], "source": "user-entered", "label": "Climate control (master)", "feeds": { "sysconst": ["ANP_CLIMATIC_MASTER_AVAILABLE", "ANP_CAR_FUNCTION_MENU_DISPLAY_CLIMA_CONFIGURATION"] } },
+    "ANP_CLIMATIC_SLAVE1": { "kind": "adaptation", "type": "bool", "value": 1, "allowed": [0, 1], "source": "user-entered", "label": "Climate zone 2", "feeds": { "sysconst": ["ANP_CLIMATIC_SLAVE1_AVAILABLE"] } },
+    "ANP_CLIMATIC_SLAVE2": { "kind": "adaptation", "type": "bool", "value": 0, "allowed": [0, 1], "source": "user-entered", "label": "Climate zone 3/4", "feeds": { "sysconst": ["ANP_CLIMATIC_SLAVE2_AVAILABLE"] } },
+    "ANP_CLOCK": { "kind": "adaptation", "type": "bool", "value": 1, "allowed": [0, 1], "source": "user-entered", "label": "Analog clock", "feeds": { "sysconst": ["ANP_CLOCK_AVAILABLE", "ANP_CAR_FUNCTION_MENU_DISPLAY_CLOCK"] } },
+    "ANP_DRIVER_SEAT": { "kind": "adaptation", "type": "bool", "value": 1, "allowed": [0, 1], "source": "user-entered", "label": "Memory driver seat", "feeds": { "sysconst": ["ANP_DRIVER_SEAT_AVAILABLE", "ANP_CAR_FUNCTION_MENU_DISPLAY_SEAT_CONFIGURATION"] } },
+    "ANP_PASSANGER_SEAT": { "kind": "adaptation", "type": "bool", "value": 1, "allowed": [0, 1], "source": "user-entered", "label": "Memory passenger seat", "feeds": { "sysconst": ["ANP_PASSANGER_SEAT_AVAILABLE"] } },
+    "ANP_DRIVING_SCHOOL": { "kind": "adaptation", "type": "bool", "value": 0, "allowed": [0, 1], "source": "user-entered", "label": "Driving school", "feeds": { "sysconst": ["ANP_DRIVING_SCHOOL_AVAILABLE"] } },
+    "ANP_EXTERIEUR_LIGHT": { "kind": "adaptation", "type": "bool", "value": 1, "allowed": [0, 1], "source": "user-entered", "label": "Exterior light settings", "feeds": { "sysconst": ["ANP_EXTERIEUR_LIGHT_AVAILABLE", "ANP_CAR_FUNCTION_MENU_DISPLAY_EXTERIOR_ILLUMINATION"] } },
+    "ANP_INTERIEUR_LIGHT": { "kind": "adaptation", "type": "bool", "value": 1, "allowed": [0, 1], "source": "user-entered", "label": "Interior / ambient light", "feeds": { "sysconst": ["ANP_INTERIEUR_LIGHT_AVAILABLE"] } },
+    "ANP_MIRROR": { "kind": "adaptation", "type": "bool", "value": 1, "allowed": [0, 1], "source": "user-entered", "label": "Mirror settings", "feeds": { "sysconst": ["ANP_MIRROR_AVAILABLE"] } },
+    "ANP_OEL": { "kind": "adaptation", "type": "bool", "value": 1, "allowed": [0, 1], "source": "user-entered", "label": "Oil level", "feeds": { "sysconst": ["ANP_OEL_AVAILABLE", "ANP_CAR_FUNCTION_MENU_DISPLAY_OIL_LEVEL"] } },
+    "ANP_SERVICE_INTERVAL_DISPLAY": { "kind": "adaptation", "type": "bool", "value": 1, "allowed": [0, 1], "source": "user-entered", "label": "Service interval display", "feeds": { "sysconst": ["ANP_SERVICE_INTERVAL_DISPLAY_AVAILABLE", "ANP_CAR_FUNCTION_MENU_DISPLAY_SIA"] } },
+    "ANP_UDGO": { "kind": "adaptation", "type": "bool", "value": 0, "allowed": [0, 1], "source": "user-entered", "label": "UDGO", "feeds": { "sysconst": ["ANP_UDGO_AVAILABLE"] } },
+    "ANP_UNIT_MASTER": { "kind": "adaptation", "type": "bool", "value": 1, "allowed": [0, 1], "source": "user-entered", "label": "Unit master (measurement units source)", "feeds": { "sysconst": ["ANP_UNIT_MASTER_AVAILABLE", "ANP_CAR_FUNCTION_MENU_DISPLAY_CENTRAL_UNIT_MASTER"] } },
+    "ANP_VIN": { "kind": "adaptation", "type": "bool", "value": 1, "allowed": [0, 1], "source": "user-entered", "label": "VIN available", "feeds": { "sysconst": ["ANP_VIN_AVAILABLE", "ANP_CAR_FUNCTION_MENU_DISPLAY_VIN"] } },
+    "ANP_VPS": { "kind": "adaptation", "type": "bool", "value": 0, "allowed": [0, 1], "source": "user-entered", "label": "VPS", "feeds": { "sysconst": ["ANP_VPS_AVAILABLE"] } },
+    "ANP_WARINESS_RECOGNITION": { "kind": "adaptation", "type": "bool", "value": 1, "allowed": [0, 1], "source": "user-entered", "label": "Rest / drowsiness recommendation", "feeds": { "sysconst": ["ANP_WARINESS_RECOGNITION_AVAILABLE"] } },
+    "ANP_WIPER_COMFORT": { "kind": "adaptation", "type": "bool", "value": 1, "allowed": [0, 1], "source": "user-entered", "label": "Rain sensor / comfort wipers", "feeds": { "sysconst": ["ANP_WIPER_COMFORT_AVAILABLE", "ANP_CAR_FUNCTION_MENU_DISPLAY_WIPER"] } },
+
+    "UNITS_SPEED": { "kind": "userPref", "type": "enum", "value": "mph", "allowed": ["kmh", "mph"], "source": "user-entered", "label": "Speed unit", "feeds": {}, "note": "unit prefs stay user MMI settings (fw_values_v1), defaulted by region" },
+    "UNITS_TEMP": { "kind": "userPref", "type": "enum", "value": "F", "allowed": ["C", "F"], "source": "user-entered", "label": "Temperature unit", "feeds": {} },
+    "UNITS_PRESSURE": { "kind": "userPref", "type": "enum", "value": "psi", "allowed": ["bar", "kpa", "psi"], "source": "user-entered", "label": "Pressure unit", "feeds": {} }
+  }
+}

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<!-- OEMUnlocker — (c) Realslow.7 — 7.wolslaeR -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OEMUnlocker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="splash">
+  <img src="img/logo_metallic.png" alt="OEMUnlocker">
+  <div class="credit">OEMUnlocker by <b>Realslow.7</b> &middot; Instagram @realslow.7</div>
+</div>
+
+<header id="top">
+  <img src="img/logo.png" class="logo" alt="">
+  <div class="brand"><b>OEMUnlocker</b><span>by Realslow.7</span></div>
+  <button id="car-btn" class="car-btn" title="Switch car / new car">No car</button>
+  <div id="vu-ind" class="vu-ind" hidden title="Preview build"><div class="vu-ind-bar"><i></i></div><span></span></div>
+  <nav id="tabs">
+    <button data-tab="emulator" class="on">Emulator</button>
+    <button data-tab="edit">Edit</button>
+    <button data-tab="mods">Available mods</button>
+    <button data-tab="export">Export <span id="export-count" class="pill"></span></button>
+    <button data-tab="patchers">Patchers</button>
+    <button data-tab="setup">Setup</button>
+    <button data-tab="about">About</button>
+  </nav>
+</header>
+
+<main id="main">
+  <section id="emu-col">
+    <div id="emu-bar">
+      <span id="emu-source" class="hint"></span>
+      <button id="edit-this" class="primary">Edit this page</button>
+    </div>
+    <div id="emu-host"><div class="placeholder">Emulator loading...</div></div>
+  </section>
+  <section id="side">
+    <div class="pane" data-pane="emulator" id="pane-emulator"></div>
+    <div class="pane" data-pane="edit" id="pane-edit">
+      <div id="edit-panel"></div>
+      <details id="car-details"><summary>Edit the car</summary><div id="car-host"></div></details>
+    </div>
+    <div class="pane wide" data-pane="mods" id="pane-mods"></div>
+    <div class="pane wide" data-pane="export" id="pane-export"></div>
+    <div class="pane full" data-pane="patchers" id="pane-patchers"></div>
+    <div class="pane full" data-pane="setup" id="pane-setup"></div>
+    <div class="pane full" data-pane="about" id="pane-about"></div>
+  </section>
+</main>
+
+<footer id="foot">
+  <span id="foot-status"></span>
+  <span class="credit">OEMUnlocker by Realslow.7 (Instagram @realslow.7)</span>
+</footer>
+
+<dialog id="wizard"></dialog>
+<dialog id="modal"></dialog>
+<div id="toast"></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

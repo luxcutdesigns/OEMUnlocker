@@ -1,0 +1,161 @@
+{
+  "schema": "oemu.licenses/1",
+  "updated": "2026-12-05",
+  "src_tag": "Ny53b2xzbGFlUg==",
+  "page_note": "Data for the app's Patchers / Licences page. 'shipped' = copied onto a card by OEMUnlocker. 'read_from_unit' = never shipped; the app/emulator reads it from the user's own unit files (firmware/<TRAIN>/unit/ or the car).",
+  "entries": [
+    {
+      "id": "mib-more-incredible-bash",
+      "kind": "patcher",
+      "name": "M.I.B. - More Incredible Bash",
+      "version": "3.8.0 (latest on 2026-12-05)",
+      "authors": "MIBonk (Mr-MIBonk), MIB-Wiki; contributors Duke, catatonicChimp, MatiasO",
+      "licence_spdx": "GPL-2.0-or-later",
+      "licence_text": "LICENSES/mib-more-incredible-bash-3.6.0.GPL-2.0.txt",
+      "url": "https://github.com/Mr-MIBonk/M.I.B._More-Incredible-Bash/releases",
+      "credits": "M.I.B. - More Incredible Bash is made by MIBonk and the MIB-Wiki team (with Duke, catatonicChimp and others). Free software under the GNU GPL v2 (or later). Download it from https://github.com/Mr-MIBonk/M.I.B._More-Incredible-Bash/releases. OEMUnlocker does not include it. The authors' wish: not for commercial use.",
+      "shipped": false,
+      "how": "external link: user downloads from GitHub; OEMUnlocker verifies the files and writes addFecs.txt"
+    },
+    {
+      "id": "mib2-toolbox",
+      "kind": "patcher",
+      "name": "MIB2 High toolbox",
+      "version": "4.1A",
+      "authors": "jilleb (Chillout)",
+      "licence_spdx": "MIT",
+      "licence_text": "LICENSES/mib2-toolbox-4.1A.MIT.txt",
+      "url": "https://github.com/jilleb/mib2-toolbox",
+      "credits": "MIB2 High toolbox by jilleb, MIT licence, Copyright (c) 2019 Chillout.",
+      "shipped": false,
+      "how": "reference only; link shown"
+    },
+    {
+      "id": "audi-mib2-toolbox",
+      "kind": "patcher",
+      "name": "Audi-MIB2-Toolbox (MLB_Toolbox)",
+      "version": "master / MLB 1.12",
+      "authors": "superkolos (based on jilleb's toolbox; bundles M.I.B. 1.11)",
+      "licence_spdx": "CC0-1.0 AND GPL-2.0-only",
+      "licence_text": "LICENSES/audi-mib2-toolbox.CC0-1.0.txt",
+      "url": "https://github.com/superkolos/Audi-MIB2",
+      "credits": "Audi-MIB2-Toolbox by superkolos.",
+      "shipped": false,
+      "how": "link only"
+    },
+    {
+      "id": "dorothy",
+      "kind": "pc-tool",
+      "name": "Dorothy",
+      "version": "0.3.0",
+      "authors": "mrfix",
+      "licence_spdx": "NOASSERTION",
+      "licence_text": null,
+      "url": "https://github.com/mrfixpl/Dorothy",
+      "credits": "Dorothy by mrfix - KZB/CANIM/BOOT toolbox.",
+      "shipped": false,
+      "how": "link only (no licence given)"
+    },
+    {
+      "id": "audi-type-fonts",
+      "kind": "oem-asset",
+      "name": "Audi Type fonts (AudiTypeSemiExt, AudiTypeSemiExtBold) and LT Univers Arabic",
+      "authors": "AUDI AG / font foundries",
+      "licence_spdx": "LicenseRef-Proprietary",
+      "licence_text": null,
+      "unit_path": "/mnt/app/eso/hmi/fonts/ (seen in work/firmware_extract/app70/eso/hmi/fonts/)",
+      "shipped": false,
+      "read_from_unit": true,
+      "how": "emulator loads them from firmware/<TRAIN>/unit/ made from the user's own firmware; never in the app installer or a card"
+    },
+    {
+      "id": "audi-hmi-images",
+      "kind": "oem-asset",
+      "name": "Audi HMI pictures, skins, car models, startup screens, sounds, texts (content.kzb, images, lang_data.zip, .canim)",
+      "authors": "AUDI AG / Harman / e.solutions",
+      "licence_spdx": "LicenseRef-Proprietary",
+      "licence_text": null,
+      "shipped": false,
+      "read_from_unit": true,
+      "how": "extracted on the PC from the user's own unit/firmware; a card only carries files the builder derived from the user's own unit for that same unit"
+    },
+    {
+      "id": "audi-gem-jar",
+      "kind": "oem-asset",
+      "name": "Audi GEM engineering menu jar (de.audi.gem)",
+      "authors": "AUDI AG / Harman",
+      "licence_spdx": "LicenseRef-Proprietary",
+      "licence_text": null,
+      "shipped": false,
+      "read_from_unit": true,
+      "how": "inside the M.I.B. release the user downloads; not shipped by OEMUnlocker"
+    },
+    {
+      "id": "dyno-spectrum-assets",
+      "kind": "third-party-asset",
+      "name": "Dyno Spectrum / DS1 marks, wordmark, wizard images, cockpit picture",
+      "authors": "Dyno Spectrum (trademark owner)",
+      "licence_spdx": "LicenseRef-Proprietary",
+      "licence_text": null,
+      "seen_in": [
+        "sandbox/web/ds_mark_white.png",
+        "sandbox/web/hmi/img/ds_wordmark.png",
+        "sandbox/web/hmi/img/wiz_dynospectrum_*.png",
+        "sandbox /cockpit-frame.png route"
+      ],
+      "shipped": false,
+      "read_from_unit": true,
+      "how": "only if the user's own unit/DS1 provides them; otherwise use neutral text 'DS1'. Needs the owner's permission to ship."
+    },
+    {
+      "id": "harman-qnx-tools",
+      "kind": "oem-binary",
+      "name": "Harman / QNX unit tools inside M.I.B. (sha1sum 'Harman Infotainment Division', flashit, flashlock, flashunlock, updatePersistence, dumb_persistence_reader, pc, cut, dd, tee, bc, xxd)",
+      "authors": "Harman / QNX / various (origin not fully verified)",
+      "licence_spdx": "NOASSERTION",
+      "licence_text": null,
+      "shipped": false,
+      "read_from_unit": false,
+      "how": "inside the M.I.B. release the user downloads; not shipped by OEMUnlocker"
+    },
+    {
+      "id": "gnu-tools-in-mib",
+      "kind": "bundled-binary",
+      "name": "GNU sed, GNU gzip (apps/sbin and apps/sbin/beta in M.I.B.)",
+      "authors": "Free Software Foundation",
+      "licence_spdx": "GPL-2.0-or-later OR GPL-3.0-or-later (beta/sed says GPLv3+)",
+      "licence_text": null,
+      "shipped": false,
+      "how": "inside the M.I.B. release the user downloads; not shipped by OEMUnlocker"
+    },
+    {
+      "id": "librsync-rdiff",
+      "kind": "bundled-binary",
+      "name": "rdiff (librsync)",
+      "authors": "Martin Pool, Andrew Tridgell et al.",
+      "licence_spdx": "LGPL-2.1-or-later",
+      "licence_text": null,
+      "shipped": false,
+      "how": "inside the M.I.B. release the user downloads; not shipped by OEMUnlocker"
+    },
+    {
+      "id": "micropython",
+      "kind": "bundled-binary",
+      "name": "MicroPython v1.17 (M.I.B. apps/sbin/beta/micropython)",
+      "authors": "Damien P. George and contributors",
+      "licence_spdx": "MIT",
+      "licence_text": null,
+      "shipped": false,
+      "how": "inside the M.I.B. release the user downloads; not shipped by OEMUnlocker"
+    },
+    {
+      "id": "openssh-openssl-in-toolbox",
+      "kind": "bundled-binary",
+      "name": "OpenSSH 5.2 + OpenSSL 1.0.2j (mib2-toolbox Toolbox/apps/sshd)",
+      "authors": "OpenBSD project / OpenSSL project",
+      "licence_spdx": "LicenseRef-OpenSSH AND OpenSSL",
+      "licence_text": null,
+      "shipped": false
+    }
+  ]
+}

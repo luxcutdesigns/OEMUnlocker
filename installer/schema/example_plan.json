@@ -1,0 +1,70 @@
+{
+ "car": {
+  "air_suspension": false,
+  "audi_connect": true,
+  "body": "C7.5",
+  "heated_wheel": false,
+  "hud": false,
+  "model": "S6",
+  "mu": "MU1426",
+  "smartphone_interface": true,
+  "year": 2018
+ },
+ "changes": [
+  {
+   "hw_status": "BUILT_UNTESTED",
+   "id": "rs-mode-name",
+   "inputs": {
+    "edits": [
+     {
+      "expect": "Individual",
+      "id": 227,
+      "lang": "en_US",
+      "table": "HMICarMIBHigh3D",
+      "text": "RS Mode"
+     }
+    ]
+   },
+   "kind": "text",
+   "mod": "rs_mode_texts",
+   "title": "Individual is called RS Mode"
+  },
+  {
+   "hw_status": "BUILT_UNTESTED",
+   "id": "features",
+   "inputs": {
+    "content": "TOUCHPAD=1\nBUTTONS=1\nRS_MODE=1\nCUSTOMIZE_CAR=0\nDS1_APP=0\n",
+    "name": "features.conf"
+   },
+   "kind": "config",
+   "mod": "core",
+   "title": "Feature switches"
+  },
+  {
+   "hw_status": "BUILT_UNTESTED",
+   "id": "oemunlocker-jar",
+   "inputs": {
+    "file": "../../unit/out/OEMUnlocker.jar",
+    "target": "/mnt/app/eso/hmi/lsd/jars/oemu_runtime.jar"
+   },
+   "kind": "jar",
+   "mod": "core",
+   "title": "OEMUnlocker runtime (Java)"
+  }
+ ],
+ "checksum": "e20efe238a54843c89509d3e3f3a4b22de4e947ab5159a9859c80e13a8150132",
+ "mark": "7.wolslaeR",
+ "options": {
+  "autorun": true,
+  "debug_logs": false,
+  "green_menu": true,
+  "migrate": [
+   "/mnt/app/eso/hmi/oemunlocker_menu/status.sh",
+   "/mnt/app/eso/hmi/oemunlocker_menu/install.sh"
+  ],
+  "release": "OEMUnlocker 1.0 example",
+  "uninstall_card": false
+ },
+ "schema": "oemu.plan/1",
+ "train": "MHI2_US_AU57x_K3341"
+}

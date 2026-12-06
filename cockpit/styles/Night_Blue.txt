@@ -1,0 +1,13 @@
+# OEMUnlocker — (c) Realslow.7 — 7.wolslaeR
+# OEMUnlocker cockpit style (copy to the SD card: OEMUnlocker/cockpit_styles/). Format: key=value, see CockpitArt.parseStyle
+name=Night Blue
+# start from a built-in style, then change what differs
+base=Audi Exclusive
+accent=2f7bff
+needle=6fa8ff
+glow=8
+glowa=45
+bg=0b1018,010204
+face=172030
+faceedge=04070c
+label=8fa3c0

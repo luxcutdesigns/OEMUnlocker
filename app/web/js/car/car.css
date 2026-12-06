@@ -1,0 +1,15 @@
+/* OEMUnlocker — (c) Realslow.7 — 7.wolslaeR */
+.car-panel { padding: 8px 0; }
+.car-view canvas { width: 100%; aspect-ratio: 800 / 480; background: #000; border: 1px solid var(--line); border-radius: 6px; display: block; }
+.car-view-bar { display: flex; gap: 8px; align-items: center; margin: 6px 0; }
+.car-view-bar select { flex: 1; }
+.car-g { border: 1px solid var(--line); border-radius: 6px; padding: 8px; margin: 8px 0; background: #11141b; }
+.car-g.car-off { opacity: .7; }
+.car-g.car-broken { border-color: var(--bad); background: #2a0f0b; opacity: 1; }
+.car-gh { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.car-row { display: flex; gap: 6px; align-items: center; margin-bottom: 4px; }
+.car-row select { flex: 1; }
+.car-col { width: 40px; height: 28px; padding: 0; }
+.car-warn { color: var(--warn); font-size: 12.5px; margin-top: 4px; }
+.car-approx { color: var(--warn); }
+.car-no { margin-top: 8px; }

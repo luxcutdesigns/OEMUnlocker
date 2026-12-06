@@ -1,0 +1,66 @@
+name: Bug report (PC app)
+description: The app does not start, a preview or export fails, or something on the PC is wrong.
+title: "[Bug] <short description>"
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For results on the car use the **Car test report** form. **Never post your VIN or your DS1 Wi-Fi password.**
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, what you got (error text, screenshot).
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Start OEMUnlocker
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: OEMUnlocker version
+      description: About tab version and git commit / download date
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows and Python version
+      placeholder: "Windows 11 23H2, Python 3.11.9 64-bit"
+    validations:
+      required: true
+  - type: input
+    id: train
+    attributes:
+      label: MMI train of the car profile (if it matters)
+      placeholder: "MHI2_US_AU57x_K3341_MU1426"
+  - type: input
+    id: car
+    attributes:
+      label: Car model, model year, body (C7 / C7.5), Audi connect yes/no (if it matters)
+  - type: textarea
+    id: setup
+    attributes:
+      label: Setup tab check
+      description: Copy what the Setup tab shows (lines marked MISSING).
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Output of "Start OEMUnlocker.bat" --console, app/oemunlocker_app.log, export_log.txt, the preview error (hover the red bar).
+      render: text
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: Nothing I posted contains my VIN, my Wi-Fi password or unit backups.
+          required: true

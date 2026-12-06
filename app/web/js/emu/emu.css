@@ -1,0 +1,73 @@
+/* OEMUnlocker — (c) Realslow.7 — 7.wolslaeR */
+.emu { display: flex; flex-direction: column; align-items: center; gap: 6px; max-width: 980px; margin: 0 auto; }
+.emu-warn { width: 100%; border: 1px solid #a77a16; background: #2a2210; color: #f3d08a; border-radius: 6px; padding: 6px 10px; font-size: 13px; }
+.emu-frame { position: relative; width: 100%; max-width: calc((100vh - 170px) * 5 / 3); min-width: 420px;background: #000; border: 6px solid #050505; border-radius: 6px; box-shadow: 0 6px 24px rgba(0,0,0,.6); }
+.emu-frame canvas { display: block; width: 100%; height: auto; aspect-ratio: 800 / 480; }
+body.edit-mode .emu-frame { border-color: #3a2a10; }
+.emu-pop { position: absolute; display: none; align-items: center; box-sizing: border-box; color: #f2f2f2; white-space: nowrap; overflow: hidden;
+  font-family: "Audi Type", "Arial Narrow", Arial, sans-serif; background: linear-gradient(180deg, rgba(40,43,48,.96), rgba(12,13,16,.97));
+  border: 1px solid #5b6068; pointer-events: none; z-index: 3; }
+.emu-pop.on { display: flex; }
+.emu-pop.bad { background: #3a120c; border-color: #c2361f; color: #ffb3a3; white-space: normal; font-size: 12px !important; line-height: 1.2; }
+.emu-prog { width: 100%; border: 1px solid #a77a16; background: #1d1a10; border-radius: 6px; padding: 6px 10px; font-size: 13px; color: #f3d08a; box-sizing: border-box; }
+.emu-prog[hidden] { display: none; }
+.emu-prog-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.emu-prog-time { color: #e8e1cc; font-variant-numeric: tabular-nums; }
+.emu-prog-bar { height: 10px; margin: 5px 0 3px; border-radius: 5px; background: #2b2a24; overflow: hidden; }
+.emu-prog-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #c8901a, #f3c056); transition: width .9s linear; }
+.emu-prog-detail { font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.emu-prog.err { border-color: #c2361f; background: #2a120e; color: #ffb3a3; }
+.emu-prog.err .emu-prog-bar i { background: #e0402a; }
+.emu-prog.err .emu-prog-detail { white-space: normal; color: #ffb3a3; }
+.emu-hint { min-height: 18px; width: 100%; font-size: 12.5px; color: #c9cfd8; }
+.emu-strip { width: 100%; font-size: 12.5px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 24px; }
+.emu-strip .warnbox { width: 100%; margin: 2px 0; }
+.emu-chip { display: inline-flex; gap: 5px; align-items: center; background: #151922; border: 1px solid #2a303c; border-radius: 12px; padding: 1px 8px 1px 3px; }
+.emu-chip.bad { border-color: #c2361f; background: #2a120e; color: #ffb3a3; }
+.emu-sep { color: #4b5260; }
+.emu-controls { display: flex; gap: 14px; align-items: center; width: 100%; justify-content: center; flex-wrap: wrap; }
+.emu-controls .mmi-console { width: min(560px, 100%); height: auto; user-select: none; }
+.emu-side { display: flex; flex-direction: column; gap: 10px; max-width: 260px; }
+.emu-star { width: 84px; height: 84px; border-radius: 50%; font-size: 30px; line-height: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 40% 35%, #3a3e46, #111317); border: 2px solid #4a4f58; touch-action: none; }
+.emu-star small { font-size: 10px; color: #9aa3b2; }
+.emu-star.down { border-color: #e23a3a; box-shadow: 0 0 10px rgba(226,58,58,.6); }
+.emu-keys { font-size: 11px; }
+.mmi-console .mc-key { cursor: pointer; }
+.mmi-console .mc-key rect { fill: url(#emu-key); stroke: #34383e; stroke-width: 1.5; }
+.mmi-console .mc-key:hover rect { stroke: #e23a3a; }
+.mmi-console .mc-key:active rect { fill: #3a2025; }
+.mmi-console .mc-key text { fill: #f1f2f4; font-size: 17px; font-weight: 500; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+.mmi-console .mc-corner { cursor: pointer; }
+.mmi-console .mc-corner path:not(.mc-mark) { fill: #fff; fill-opacity: 0; }
+.mmi-console .mc-corner:hover path:not(.mc-mark) { fill-opacity: .12; }
+.mmi-console .mc-corner .mc-mark { fill: none; stroke: #4a4e55; stroke-width: 2.5; stroke-linecap: round; pointer-events: none; }
+.mmi-console .knob { cursor: pointer; touch-action: none; transform-box: fill-box; transform-origin: center; transition: transform .08s; }
+.mmi-console .knob.pressed { filter: brightness(.85); }
+.mmi-console .joy { cursor: pointer; }
+.mmi-console .joy-hit { fill: #000; fill-opacity: 0; }
+.mmi-console .joy:hover .joy-hit { fill-opacity: .1; }
+.mmi-console .joy polygon { fill: #5d6167; pointer-events: none; }
+.mmi-console .mc-touch { cursor: pointer; touch-action: none; }
+.mmi-console .tp-num text { fill: #f2f2f2; pointer-events: none; transition: fill .1s; }
+.mmi-console .tp-num text.lit { fill: #e23a3a; }
+
+/* edit panel */
+.ed .ed-box { background: #11141b; border: 1px solid var(--line, #2a303c); border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
+.ed .ed-box .row { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+.ed .ed-box .row .grow { flex: 1; }
+.ed .form-grid input, .ed .form-grid select { width: 100%; min-width: 0; }
+.ed textarea.ed-text { width: 100%; margin-top: 6px; resize: vertical; }
+.ed .ed-no { border: 1px dashed #4b5260; color: #a3aab5; border-radius: 6px; padding: 8px 10px; margin: 6px 0; font-size: 13px; background: #12151b; }
+.ed .ed-no b { color: #c9ced6; }
+.ed .ed-pics { display: flex; gap: 14px; margin: 8px 0; align-items: flex-end; }
+.ed .ed-pics img, .ed .ed-pics canvas { max-width: 180px; max-height: 120px; background: repeating-conic-gradient(#222 0 25%, #333 0 50%) 0 0 / 12px 12px; border: 1px solid #343c4a; }
+.ed .ed-bad { color: #ff8a73; font-size: 12px; }
+.ed .ed-amber { color: #f3c056; }
+.ed code { white-space: pre-wrap; }
+/* DS1 page (the real ds1ui.html) over the screen, 800x480 like the car's browser window, scaled to the frame */
+.emu-ds1 { position: absolute; left: 0; top: 0; width: 800px; height: 480px; transform-origin: 0 0; z-index: 2; background: #000; }
+.emu-ds1[hidden] { display: none; }
+.emu-ds1 iframe { width: 800px; height: 480px; border: 0; display: block; background: #000; }
+.emu-ds1-tag { position: absolute; right: 0; top: -17px; white-space: nowrap; font: 10px Arial, sans-serif; color: #f3d08a; background: rgba(40,30,8,.85); padding: 1px 6px; border-radius: 0 0 4px 4px; pointer-events: none; }
+.emu-ds1-tag.bad { color: #ffb3a3; background: rgba(58,18,12,.9); }

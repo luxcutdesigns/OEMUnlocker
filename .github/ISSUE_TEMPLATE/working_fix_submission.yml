@@ -1,0 +1,87 @@
+name: Working fix submission
+description: You changed something and it now works on your car. Send it so OEMUnlocker can include it.
+title: "[Fix] <what> on <model> <year> <train>"
+labels: ["fix-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A pull request is best (see CONTRIBUTING.md). If you do not use git, attach the changed files here.
+        **Never post your VIN or your DS1 Wi-Fi password.** Only send what you made yourself (no Audi files).
+  - type: dropdown
+    id: model
+    attributes:
+      label: Car model
+      options: [A6, S6, RS6, A7, S7, RS7, other]
+    validations:
+      required: true
+  - type: input
+    id: year
+    attributes:
+      label: Model year
+    validations:
+      required: true
+  - type: dropdown
+    id: body
+    attributes:
+      label: Body
+      options: [C7, C7.5, not sure]
+    validations:
+      required: true
+  - type: input
+    id: train
+    attributes:
+      label: MMI train / version
+      placeholder: "MHI2_US_AU57x_K3341_MU1426"
+    validations:
+      required: true
+  - type: dropdown
+    id: audi_connect
+    attributes:
+      label: Audi connect
+      options: ["yes", "no", not sure]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: OEMUnlocker version it is based on
+      description: About tab version and git commit / download date
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What did not work before
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: What you changed
+      description: Files and lines, settings, or attach the changed files / a patch (git diff).
+    validations:
+      required: true
+  - type: textarea
+    id: tested
+    attributes:
+      label: How you tested it on the car, and what worked / what did not
+      description: Install route, result line of the install log, restart / drive-cycle checks, uninstall.
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: Files, logs, plan, photos
+      description: Changed files, oemunlocker/logs/*.txt, plan.txt / plan.json, photos. Not the whole card (it can hold your Wi-Fi password).
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Terms
+      options:
+        - label: I made this change myself and it contains no Audi files and no code from projects whose licence does not allow it.
+          required: true
+        - label: Realslow.7 may use, change and publish it as part of OEMUnlocker (see CONTRIBUTING.md).
+          required: true
+        - label: Nothing I posted contains my VIN, my Wi-Fi password or unit backups.
+          required: true

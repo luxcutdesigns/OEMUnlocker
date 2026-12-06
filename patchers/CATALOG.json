@@ -1,0 +1,231 @@
+{
+  "schema": "oemu.patchers/1",
+  "updated": "2026-12-05",
+  "src_tag": "Ny53b2xzbGFlUg==",
+  "launch_modes": {
+    "external_link": "Not bundled. The Patchers page links to the author's release page (version, licence, credits). The app checks the user's own download against our sha256 list and writes only the data files the patcher documents (addFecs.txt).",
+    "reference_only": "Kept in patchers/reference/ for our own reading and licence data. Never shipped, never put on a card.",
+    "not_shipped": "Listed on the Patchers page with licence and link only."
+  },
+  "patchers": [
+    {
+      "id": "mib-more-incredible-bash",
+      "name": "M.I.B. - More Incredible Bash",
+      "version": "3.8.0",
+      "version_label": "V3.8.0 \"CarPlay Maps VC omonob (QCDWJ) Edition\" (published 2026-10-07); 3.6.0 \"QR Edition\" kept as reference",
+      "authors": [
+        "MIBonk (Mr-MIBonk)",
+        "MIB-Wiki"
+      ],
+      "contributors_in_headers": [
+        "Duke (apps/addfec)",
+        "catatonicChimp",
+        "MatiasO (thanks)"
+      ],
+      "licence_spdx": "GPL-2.0-or-later",
+      "licence_note": "README: 'distributed under the GNU General Public License v2.0'; LICENSE = GPLv2 text; script headers say 'version 2 ... or (at your option) any later version'. The authors ask for no commercial use ('NOT FOR COMMERCIAL USE' file). This is a request, not a GPL term; OEMUnlocker is free, so we meet it anyway.",
+      "licence_file": "LICENSES/mib-more-incredible-bash-3.6.0.GPL-2.0.txt (same text as 3.8.0 LICENSE)",
+      "source_urls": [
+        "https://github.com/Mr-MIBonk/M.I.B._More-Incredible-Bash",
+        "https://github.com/Mr-MIBonk/M.I.B._More-Incredible-Bash/wiki",
+        "https://mib.mibsolution.one",
+        "https://mibwiki.one",
+        "https://wiki.mibsolution.one/en/MHI2"
+      ],
+      "platform": "Harman MHI2 / MHI2Q (MIB 2.x High) only; needs GEM 4.1+ (installs GEM412 if older)",
+      "what_it_does": [
+        "Installs a launcher and an 'm.i.b' entry into the green engineering menu (GEM) via the SWDL update menu (3 reboots; SVM error must be cleared after)",
+        "Backups: FEC folder, EEPROM, datasets, storage, full RCC flash and stock ifs-root-stage2 (full backup before patching)",
+        "Patch ifs-root: flashes a pre-patched ifs-root-stage2 (CarPlay/FEC/EL patch) - the image is NOT in the bundle",
+        "Adds FEC codes to FecContainer.fec (keeps factory entries), lists codes, restores FEC from backup",
+        "Revert ifs-root-stage2 from backup",
+        "Train/region conversion (settrain: AU57x -> MHI2_ER_AU57x_K3663), language, variant, VIM, ambient, subwoofer (5F internal sound only), TMC, SSH, Wi-Fi, etc."
+      ],
+      "trains": {
+        "source": "PATCH COMPATIBILITY TABLE.pdf (identical in 3.6.0 and 3.8.0; titled 'M.I.B. Tool v3.3.0 compatibility table'). It lists trains with root shell credentials; it does NOT list which pre-patched ifs-root images exist.",
+        "MHI2_US_AU57x_K3341": {
+          "listed": true,
+          "row": "MHI2_US_AU57x_K3341_MU1426 / AUDI US / A6/A7/A8",
+          "patch_available": false,
+          "patch_note": "Not in the release; mib.mibsolution.one HTTP 530 on 2026-12-05 (downloads/SOURCES.md)"
+        },
+        "MHI2_US_AU57x_K3324": {
+          "listed": true,
+          "row": "MHI2_US_AU57x_K3324_1_MU0925 / AUDI US / A6/A7/A8",
+          "patch_available": false,
+          "patch_note": "Not in the release; mib.mibsolution.one HTTP 530 on 2026-12-05 (downloads/SOURCES.md)"
+        },
+        "MHI2_ER_AU57x_K3663": {
+          "listed": true,
+          "row": "MHI2_ER_AU57x_K3663_MU1425 / AUDI EU / A6/A7/A8",
+          "also": "target train of apps/settrain for every AU57x unit",
+          "patch_available": false,
+          "patch_note": "Not in the release; mib.mibsolution.one HTTP 530 on 2026-12-05 (downloads/SOURCES.md)"
+        },
+        "known_on_our_cars": "The user's K3341 unit ran the M.I.B. 3.6.0 install on 2026-11-22 (basic backup, GEM link, launcher). Subwoofer patch stopped (external amp). ifs-root patch NOT run (no ifs-root backup on the card)."
+      },
+      "risks": [
+        "Flashing ifs-root-stage2: a power loss or wrong image bricks the unit (README CAUTION); external power required",
+        "Pre-April-2021 ExceptionList patch method leaves Audi units stuck at boot; only the FecContainer.fec method is safe",
+        "Install deletes IllegalFecContainer.fec and WithdrawnFecContainer.fec and changes SWDL settings (skipMostPopup) - not undone automatically",
+        "Runs from SD1 root with hard-coded /net/mmx/fs/sda0 paths: the card must stay in SD1 while M.I.B. runs",
+        "Card backup/ folder becomes private unit data (VIN, FAZIT, EEPROM, shadow password files) - never share or package it",
+        "The release itself contains OEM/third-party binaries (Audi GEM jar, Harman tools); OEMUnlocker does not redistribute them"
+      ],
+      "launch": "external_link",
+      "launch_detail": "The user downloads M.I.B. from GitHub and puts it on its own card. OEMUnlocker checks the files and writes patches/<TRAIN>_<MU>_PATCH/addFecs.txt for the user's train. OEMUnlocker never ships or copies M.I.B. files. Its own card is needed because both need a root metainfo2.txt and M.I.B. hard-codes the SD1 root.",
+      "hw_status": "BUILT_UNTESTED (3.6.0 install VERIFIED_ON_CAR 2026-11-22 per the card log; FEC add and ifs-root patch not run on any of our cars)",
+      "bundled": false,
+      "download_url": "https://github.com/Mr-MIBonk/M.I.B._More-Incredible-Bash/releases",
+      "verify_list": "downloads/github/M.I.B._More-Incredible-Bash-V3.8.0.files.sha256",
+      "verify_note": "Per-file sha256 of the V3.8.0 source zip (318 files). GitHub archive zips are not byte-stable, so the app checks files, not the zip.",
+      "reference_copy": "reference/M.I.B._More-Incredible-Bash-3.6.0/ (+ .sha256), not shipped",
+      "v380_changes": [
+        "apps/addfec v0.3.6: falls back to patches/addFec/MHI2/<BRAND>/<REGION>/addFecs.txt; Audi ER fallback adds 00060100/00060200/00060300/00060400/00070400",
+        "fecel -el restores the stock EL if a custom EL is found",
+        "adds MHIG (MIB1 High) support, CarPlay Maps in VC (omonob), expert-only apps/patch_prep + apps/sbin/patcher",
+        "install entry now named 'FREE for all - M.I.B. Launcher V1.2'"
+      ],
+      "local_reference_source": "<project folder>/M.I.B._More-Incredible-Bash-3.6.0.zip (sha256 4BFC6E725B5CC60C3C8C73081609DABFE1A2016B5D8671E2438592E673A98086)"
+    },
+    {
+      "id": "mib2-toolbox",
+      "name": "MIB2 High toolbox (MQB Coding MIB2 Toolbox)",
+      "version": "4.1A",
+      "version_label": "4.1A (Version line in Toolbox/GEM/*.esd; archive name MIB2.Toolbox.V4.1.zip)",
+      "authors": [
+        "jilleb (Chillout)"
+      ],
+      "contributors_in_headers": [],
+      "licence_spdx": "MIT",
+      "licence_note": "LICENSE: MIT, Copyright (c) 2019 Chillout. README asks businesses not to charge for it. Tools/configobj.py is BSD-3-Clause; Toolbox/apps/sshd holds OpenSSH 5.2 / OpenSSL 1.0.2j binaries (their own licences).",
+      "licence_file": "reference/mib2-toolbox-4.1A/LICENSE",
+      "source_urls": [
+        "https://github.com/jilleb/mib2-toolbox"
+      ],
+      "local_source": "<project folder>/Audi mods/MIB2.Toolbox.V4.1.zip",
+      "local_source_sha256": "2D6CA5EE2E068F01E3FED2D7A6AC427C7C490122BF6E2684B517BF887CE4F17F",
+      "platform": "MIB2 High / MIB2.5 High (README); built around MQB (VW/Seat/Skoda) units",
+      "what_it_does": [
+        "Installs an 'mqbcoding' green menu via SWDL",
+        "Dumps (skins, gal.json, canim, FEC folder), skin/splash import, Android Auto custom apps, VIM, coding/adaptation screens, SSH server",
+        "copy_fec.sh copies a ready FecContainer.fec onto the unit as-is (no merge, no signing) - OEMUnlocker does not use it for FECs"
+      ],
+      "trains": {
+        "source": "No compatibility table in the release. README: 'not a universal Jailbreak-like solution for all your needs and firmware versions'.",
+        "MHI2_US_AU57x_K3341": {
+          "listed": false,
+          "status": "unknown, not tested by us"
+        },
+        "MHI2_US_AU57x_K3324": {
+          "listed": false,
+          "status": "unknown, not tested by us"
+        },
+        "MHI2_ER_AU57x_K3663": {
+          "listed": false,
+          "status": "unknown, not tested by us"
+        }
+      },
+      "risks": [
+        "Not made for Audi MLB/C7; menus target MQB units",
+        "Writes to the app volume and engdefs; skins for other firmware 'will mess up your graphics' (README)",
+        "Old OpenSSH/OpenSSL binaries (security)",
+        "Bundles an Audi GEM.jar and VW/Porsche splash files - see THIRD_PARTY_RISKS.md"
+      ],
+      "launch": "reference_only",
+      "launch_detail": "Reference only. Never put on a card. Patchers page shows the link and licence.",
+      "hw_status": "NOT tested",
+      "reference_copy": "reference/mib2-toolbox-4.1A/ (+ .sha256), not shipped"
+    },
+    {
+      "id": "audi-mib2-toolbox",
+      "name": "Audi-MIB2-Toolbox (MLB_Toolbox)",
+      "version": "master snapshot; MLB_Toolbox V1.12 \"Santa Edition\"",
+      "authors": [
+        "superkolos"
+      ],
+      "contributors_in_headers": [
+        "based on jilleb mib2-toolbox",
+        "bundles an old M.I.B. V1.11 (MIBonk)"
+      ],
+      "licence_spdx": "CC0-1.0 AND GPL-2.0-only",
+      "licence_note": "Repository LICENSE = CC0 1.0; 'LICENSE MIB-Tool' and MLB_Toolbox 'LICENSE (2)' = GPLv2 text for the bundled M.I.B. part.",
+      "source_urls": [
+        "https://github.com/superkolos/Audi-MIB2"
+      ],
+      "local_source": "<project folder>/Audi mods/Audi-MIB2-Toolbox-master.zip (+ extracted MLB_Toolbox folder)",
+      "platform": "MIB2 High (Audi MLB)",
+      "what_it_does": [
+        "'mlbcoding' green menu, installed by hand over a D-Link USB-Ethernet root shell; dumps, graphics, sounds, AA apps, coding/adaptations, FEC import (raw copy)"
+      ],
+      "trains": {
+        "source": "none; README: 'probably doesn't work on all available firmware versions'"
+      },
+      "risks": [
+        "Needs a root shell (D-Link adapter + password) and 5F developer mode",
+        "Bundles outdated M.I.B. 1.11 (ExceptionList-era) and Audi graphics/heartbeat sounds",
+        "Superseded by M.I.B. 3.6.0"
+      ],
+      "launch": "not_shipped",
+      "launch_detail": "Legacy. Listed with link and licence only.",
+      "hw_status": "NOT tested",
+      "copied": false
+    },
+    {
+      "id": "dorothy",
+      "name": "Dorothy",
+      "version": "0.3.0",
+      "authors": [
+        "mrfix"
+      ],
+      "licence_spdx": "NOASSERTION",
+      "licence_note": "No LICENSE file in the release and no licence statement in README or code. Without a licence it is all rights reserved: we may not redistribute it.",
+      "source_urls": [
+        "https://github.com/mrfixpl/Dorothy"
+      ],
+      "local_source": "<project folder>/Dorothy-0.3.0/Dorothy-0.3.0",
+      "platform": "PC (Python 3.10+, standard library only). Not a unit patcher.",
+      "what_it_does": [
+        "Unofficial CLI toolbox: integrity check, extract and rebuild Kanzi .kzb resources, .canim startup animations, MST2 .boot, atlas/JSON; lossless re-compression; pulls .kzb over SCP. README: rebuilt files not tested on real MIB/VC hardware."
+      ],
+      "trains": {
+        "source": "n/a (works on files)"
+      },
+      "risks": [
+        "Licence unknown",
+        "Overlaps our own sandbox/tools/kzb.py; no need to ship"
+      ],
+      "launch": "not_shipped",
+      "launch_detail": "Credit and link only, unless the author gives a licence (see STATUS 'Needs approval').",
+      "hw_status": "n/a",
+      "copied": false
+    },
+    {
+      "id": "mmi-individualisierungen",
+      "name": "MMI Individualisierungen / MMI 3D_IMAGE_CHANGE",
+      "version": "unknown",
+      "authors": [
+        "unknown"
+      ],
+      "licence_spdx": "NOASSERTION",
+      "licence_note": "No author, licence or URL in the archives.",
+      "source_urls": [],
+      "local_source": "<project folder>/Audi mods/MMI Individualisierungen.rar, MMI 3D_IMAGE_CHANGE.zip",
+      "platform": "Looks like MMI 3G/3G+ (paths HMICarD4, splashscreens; not checked further). Not MHI2.",
+      "what_it_does": [
+        "Shell scripts that swap splash screens and the car picture"
+      ],
+      "trains": {
+        "source": "none"
+      },
+      "risks": [
+        "Unknown origin and licence",
+        "Different platform"
+      ],
+      "launch": "not_shipped",
+      "launch_detail": "Not listed to users. Look at it again when HN+R (3G+) support starts.",
+      "hw_status": "n/a",
+      "copied": false
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+{ "schema": "oemu.profile/1", "note": "default test car for the emulator (the sandbox RS7), no VIN",
+  "train": "MHI2_US_AU57x_K3341", "mu": "MU1426", "model": "RS7", "year": 2016, "body": "C7",
+  "audi_connect": true, "smartphone_interface": true, "hud": true, "heated_wheel": false,
+  "air_suspension": false, "notes": "" }

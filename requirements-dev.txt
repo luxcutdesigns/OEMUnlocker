@@ -1,0 +1,4 @@
+# Developer extras (not needed to use OEMUnlocker)
+-r requirements.txt
+# cockpit/tools/check_stream.py
+opencv-python-headless

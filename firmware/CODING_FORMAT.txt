@@ -1,0 +1,111 @@
+OEMUnlocker — (c) Realslow.7 — 7.wolslaeR
+Emulator coding file format  (schema 1, owner: firmware team, 2026-12-05)
+==========================================================================
+
+What it is
+----------
+One JSON file per car that tells the screen extractor (tools/j9interp.py, run by
+tools/extract_emulator_data.py --coding FILE) what the car's coding is, so stock screens show/hide the same
+widgets as on that car. Made from the car profile by tools/coding_from_profile.py. PC only; it carries no VIN
+and no owner data. Default car: tools/default_profile.json -> tools/coding_default_profile.json (made by coding_from_profile.py;
+pass it with --coding). tools/coding_default.json (= sandbox coding_rs7.json) is only the base it starts from.
+
+Top level
+---------
+{ "schema": 1,
+  "car": "<label: year model body train>",
+  "note": "...",                       optional
+  "made_from": "...", "mark": "7.wolslaeR",   written by coding_from_profile.py
+  "profile_extras": {model, year, body, heated_wheel},   values with no stock coding effect (see below)
+  "unmapped": ["heated_wheel", ...],
+  "channels": { "<CHANNEL_NAME>": <channel>, ... } }
+
+Channel
+-------
+{ "kind": "eol" | "adaptation" | "userPref",
+  "type": "bool" | "enum",
+  "value": 0/1 or enum value,           true/false are read as 1/0
+  "allowed": [...], "label": "...", "source": "user-entered" | "firmware-confirmed" | "log-confirmed" | "car-profile",
+  "note": "...",                          optional
+  "hideText": [...],                      optional, used by the old sandbox JS only
+  "feeds": {
+     "conditionNames": ["evaluate...Condition", ...]   force that screen-condition method to return value
+     "modelIds":       [<int>, ...]                    seed getModel(id) with value (ChoiceModel default)
+     "sysconst":       ["<KEY>", ...]                  value returned by SysConst.getSysConst(id) when <KEY> matches id
+  } }
+
+How "sysconst" keys match (tools/j9interp.py _resolve_sysconst):
+  "SYSCONST_<n>" -> getSysConst(n) = SysConst.data[n]. No key -> 0 (not coded).
+  The legacy ANP guess was REMOVED 2026-12-05 (coordinator approved; see "Old sandbox bug").
+  coding_from_profile.py writes one SYSCONST_<n> channel per index from the unit's stock table
+  (tools/sysconst.py: lsd.jxe resources/sysconst/map.properties = name->index, sysconst.properties defaults,
+  variant.properties + sysconst.config variant files), then applies the car profile.
+  ANP_* channels now feed nothing in the extractor (they are for the emulator's run-time Car menu list).
+
+Evidence: what getSysConst(n) really is (K3341 rom.classes, j9rom.py disassembly)
+-------------------------------------------------------------------------------
+- SysConst.getSysConst(I)I is `return SysConst.data[n]` (de/audi/atip/sysapp/SysConst.getSysConst pc 0-5).
+- data[] is filled by de/audi/atip/sysapp/SysConstManager from EOL flags / coding, e.g.
+    setOnlineActivation  pc195 data[70]  = Integer.getInteger("EOLFLAG_ONLINE_SERVICES")
+    setOnlineActivation  pc228 data[84]  = Integer.getInteger("EOLFLAG_REMOTEHMI")
+    setOnlineActivation  pc353 data[85]  = EOLFLAG_ONLINE_TRAFFIC, pc386 data[69] = EOLFLAG_ONLINE_SEARCH,
+                         pc162 data[95]  = EOLFLAG_MYAUDI, pc325 data[89] = EOLFLAG_STREET_VIEW,
+                         pc292 data[68]  = EOLFLAG_GOOGLE_EARTH
+    setTerminalModeFlag  pc41/49 data[115] = 1/0 (smartphone interface / terminal mode)
+    setWLANActivation    pc60 data[64] = EOLFLAG_MEDIA_DEVICES_WLAN, pc97 data[44] = EOLFLAG_DEVICES_WLAN
+    readCarCodingOptions pc339 data[23] = isNavigationActive, pc318 data[33] = isVoiceControlSystemActive,
+                         pc263 data[54] = getDriverSide, pc360 data[71] = isTrafficSignDisplayActive
+    setWirelessChargerFlag data[117], setTvTunerFlag data[111], setClusterMap data[105], setMecca data[107]
+  (full list: 105 writes; scratch sysconst_writes.txt, reproducible with j9rom.py on SysConstManager)
+- getSysConst ids used by screen factories: Car {28, 106}; System {23,24,28,29,52,56,63,70,81,84,94,102,111,115};
+  Settings {23,28,29,33,43,63}.
+- Car-menu entries (HUD, air suspension, Drive select, aux heating ...) are NOT screen conditions: the list is built
+  at run time by de/audi/tghu/car/app/CarMenus from SysConstManager.carMenuFlags (byte[], read from storage in
+  SysConstManager.getCarMenuFlags pc1-27, indexed by NamespaceANP ANP_CAR_FUNCTION_MENU_DISPLAY_* ids 0..199).
+  So the ANP_* channels belong to that run-time list, which the emulator must apply itself.
+
+Old sandbox bug (removed from firmware/tools; the sandbox itself is unchanged)
+-------------------------------------------
+The sandbox mapped every getSysConst(n) to the ANP MENU_DISPLAY constant with value n. That is a coincidence of
+numbers, not the firmware's meaning. Examples with the default RS7 coding:
+  ANP_DRIVER_SEAT=1 -> MENU_DISPLAY_SEAT_CONFIGURATION = 70 -> data[70] (online services) = 1
+  ANP_COMPASS=1     -> MENU_DISPLAY_COMPASS_AFTER_DISCLAIMER = 84 -> data[84] (remote HMI) = 1
+  ANP_HEADUP_DISPL  -> ids 110-114 -> data[111] TV tuner, data[113] SDIS, data[114] second phone
+  ANP_AIR_SUSPENSION-> ids 105-109 -> data[105] cluster map, data[106] rear climate (Car Aircond Fond), data[107] Mecca
+  ANP_CHARISMA      -> ids 85-89 -> data[85] online traffic, data[89] street view
+So in the sandbox the MENU "online" tile is visible because of the seat and compass channels, and every
+SysConst index without a colliding ANP channel (e.g. 23 EOLFLAG_NAVI) read 0.
+
+Car profile -> coding mapping (tools/coding_from_profile.py)
+------------------------------------------------------------
+profile key            | coding                                    | stock effect, evidence
+-----------------------+-------------------------------------------+---------------------------------------------
+audi_connect           | EOL_ONLINE_SERVICES  sysconst SYSCONST_70 | MENU tile "online" (System screen 1) visible
+                       | EOL_REMOTEHMI        sysconst SYSCONST_84 | = getSysConst(70)==1 || getSysConst(84)==1
+                       |                                           | (SystemScreenFactory.evaluateMainGroupsWizard
+                       |                                           | ScreenOnlineVisibleCondition pc0-23). VERIFIED in
+                       |                                           | the emulator: false -> online tile hidden.
+smartphone_interface   | EOL_TERMINAL_MODE    sysconst SYSCONST_115| MENU tile "smartphone" visible = getSysConst(115)==1
+                       |                                           | && model 1122 == 0; carPlay tile model 1122==1,
+                       |                                           | androidAuto ==2 (...SmartphoneVisible/CarPlayVisible/
+                       |                                           | AndroidAutoVisibleCondition). Model 1122 = connected
+                       |                                           | device type, left 0 (nothing connected).
+hud                    | ANP_HEADUP_DISPL.value                    | Car menu entry "Head-up display": run-time list
+                       |                                           | (CarMenus/carMenuFlags), NOT a screen condition.
+                       |                                           | Emulator must apply. (Legacy path also touches
+                       |                                           | data[110-114], see Known bug.)
+air_suspension         | ANP_AIR_SUSPENSION.value                  | Car menu entry "Suspension" (AIR_DAMPER ids 105-109):
+                       |                                           | run-time list, same as hud.
+heated_wheel           | NOT MAPPED (profile_extras)               | no stock HMI coding found; only our star-key mod
+                       |                                           | uses it (hold = heated wheel).
+model (A6/S6/RS6/A7..) | NOT MAPPED (profile_extras)               | no screen condition reads the model. The 3D car in
+                       |                                           | the HMI comes from content.kzb (vehicle variant at
+                       |                                           | run time) - unproven which value selects which body.
+body (C7/C7.5), year   | NOT MAPPED                                | Car model 27 (ChoiceModel, values 23-26) selects
+                       |                                           | AU37x/AU370-375 climate layouts (CarScreenFactory.
+                       |                                           | evaluateCarAircondMainScreenCarChoiceAU37x...);
+                       |                                           | data[28] also used there. C7 (AU57x) value unknown.
+train region           | UNITS_SPEED/TEMP/PRESSURE                 | user prefs: _US_ -> mph/F/psi, else km/h/C/bar.
+
+Everything else keeps the base file's values (tools/coding_default.json, RS7). The app may pass --base to use
+another default.

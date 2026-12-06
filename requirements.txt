@@ -1,0 +1,6 @@
+# OEMUnlocker - Python packages (Python 3.10 or newer, 64-bit). "Start OEMUnlocker.bat" installs these into .venv
+Pillow>=10
+numpy>=1.24
+dissect.qnxfs>=1.2
+# optional, faster reading of the MMI update; no Windows wheel for Python 3.12+ (a built-in decoder is used there)
+python-lzo>=1.15; python_version < "3.12" and sys_platform == "win32"

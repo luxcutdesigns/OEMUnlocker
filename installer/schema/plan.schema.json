@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oemu.plan/1",
+  "$comment": "OEMUnlocker — (c) Realslow.7 — 7.wolslaeR. Build plan made by the app from the checked changes + car profile. Canonical form and checksum: installer/PLAN_OPS.md section 1. No VIN, no owner data.",
+  "title": "OEMUnlocker build plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "mark", "train", "car", "options", "changes", "checksum"],
+  "properties": {
+    "schema": { "const": "oemu.plan/1" },
+    "mark": { "const": "7.wolslaeR" },
+    "train": { "type": "string", "pattern": "^[A-Za-z0-9_]+$", "examples": ["MHI2_US_AU57x_K3341"] },
+    "car": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The emulator-relevant car facts. Never the VIN or anything else that names the owner.",
+      "required": ["model", "year", "body"],
+      "properties": {
+        "model": { "type": "string", "pattern": "^[A-Za-z0-9 .+-]{1,24}$" },
+        "year": { "type": "integer", "minimum": 2010, "maximum": 2030 },
+        "body": { "enum": ["C7", "C7.5"] },
+        "mu": { "type": "string", "pattern": "^MU[0-9]{4}$" },
+        "audi_connect": { "type": "boolean" },
+        "smartphone_interface": { "type": "boolean" },
+        "hud": { "type": "boolean" },
+        "heated_wheel": { "type": "boolean" },
+        "air_suspension": { "type": "boolean" }
+      }
+    },
+    "options": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "autorun": { "type": "boolean", "default": true, "description": "Swdlautorun.txt on + checkUpdate=true" },
+        "release": { "type": "string", "pattern": "^[A-Za-z0-9 ._+-]{1,40}$", "default": "OEMUnlocker" },
+        "green_menu": { "type": "boolean", "default": true, "description": "PUT our green-menu screen + launcher" },
+        "debug_logs": { "type": "boolean", "default": false, "description": "put DEBUG_LOGS.txt on the card" },
+        "uninstall_card": { "type": "boolean", "default": false, "description": "card that only uninstalls (UNINSTALL.txt)" },
+        "migrate_clustermap": { "type": "boolean", "default": true, "description": "emit the standard MIG ops (PLAN_OPS.md section 9)" },
+        "migrate": { "type": "array", "items": { "type": "string" }, "description": "unit paths of files an earlier OEMUnlocker left: become DEL ops" }
+      }
+    },
+    "changes": { "type": "array", "items": { "$ref": "#/$defs/change" } },
+    "checksum": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  },
+  "$defs": {
+    "hw_status": { "enum": ["VERIFIED_ON_CAR", "BUILT_UNTESTED", "BROKEN_ON_CAR", "NOT_POSSIBLE", "SANDBOX_ONLY"] },
+    "pcfile": { "type": "string", "description": "PC file: absolute, or relative to the plan.json folder" },
+    "unitpath": { "type": "string", "pattern": "^/mnt/app/[A-Za-z0-9._/+=:,-]+$" },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "kind", "mod", "hw_status", "inputs"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$" },
+        "title": { "type": "string" },
+        "kind": { "enum": ["text", "picture", "carlook", "jar", "config", "file", "font"] },
+        "mod": { "type": "string" },
+        "hw_status": { "$ref": "#/$defs/hw_status" },
+        "inputs": { "type": "object" }
+      },
+      "allOf": [
+        { "if": { "properties": { "kind": { "const": "text" } } }, "then": { "properties": { "inputs": { "$ref": "#/$defs/in_text" } } } },
+        { "if": { "properties": { "kind": { "const": "picture" } } }, "then": { "properties": { "inputs": { "$ref": "#/$defs/in_picture" } } } },
+        { "if": { "properties": { "kind": { "const": "carlook" } } }, "then": { "properties": { "inputs": { "$ref": "#/$defs/in_carlook" } } } },
+        { "if": { "properties": { "kind": { "const": "jar" } } }, "then": { "properties": { "inputs": { "$ref": "#/$defs/in_jar" } } } },
+        { "if": { "properties": { "kind": { "const": "config" } } }, "then": { "properties": { "inputs": { "$ref": "#/$defs/in_config" } } } },
+        { "if": { "properties": { "kind": { "const": "file" } } }, "then": { "properties": { "inputs": { "$ref": "#/$defs/in_file" } } } },
+        { "if": { "properties": { "kind": { "const": "font" } } }, "then": { "properties": { "inputs": { "$ref": "#/$defs/in_font" } } } }
+      ]
+    },
+    "in_text": {
+      "description": "HMI text edits, all merged into ONE patched lang_data.zip",
+      "type": "object", "additionalProperties": false, "required": ["edits"],
+      "properties": { "edits": { "type": "array", "items": {
+        "type": "object", "additionalProperties": false, "required": ["table", "id", "text"],
+        "properties": {
+          "table": { "type": "string", "examples": ["HMICarMIBHigh3D"] },
+          "lang": { "type": "string", "pattern": "^([*]|[a-z]{2}_[A-Z]{2})$", "default": "*", "description": "* = every strings_*.data of the table in THIS train's lang_data.zip" },
+          "id": { "type": "integer", "minimum": 0 },
+          "text": { "$ref": "#/$defs/langtext", "description": "string, or {lang: text} with optional \"*\" fallback; a language with no value is left unchanged" },
+          "expect": { "$ref": "#/$defs/langtext", "description": "stock text (string or {lang: text} map, \"*\" fallback), compared case-insensitively; the builder refuses if it differs" } } } } }
+    },
+    "langtext": {
+      "oneOf": [ { "type": "string" },
+                 { "type": "object", "minProperties": 1, "propertyNames": { "pattern": "^([*]|[a-z]{2}_[A-Z]{2})$" },
+                   "additionalProperties": { "type": "string" } } ]
+    },
+    "in_picture": {
+      "description": "replace one HMI picture (/mnt/app/eso/hmi/lsd/images/.../<id>.png) with a PNG of the SAME size; written in the stock file's colour type (builder/payloads/KINDS.md)",
+      "type": "object", "additionalProperties": false, "required": ["target", "file"],
+      "properties": { "target": { "$ref": "#/$defs/unitpath" }, "file": { "$ref": "#/$defs/pcfile" } }
+    },
+    "in_carlook": {
+      "description": "content.kzb patch recipe; all carlook changes merge into ONE patched content.kzb",
+      "type": "object", "additionalProperties": false, "required": ["recipe"],
+      "properties": { "recipe": { "enum": ["angle", "paint", "caliper", "material_colour", "kzb_png"] },
+                      "params": { "type": "object", "description": "per recipe, integers only: builder/payloads/KINDS.md" } }
+    },
+    "in_jar": {
+      "type": "object", "additionalProperties": false,
+      "properties": { "file": { "$ref": "#/$defs/pcfile", "description": "default oemunlocker/unit/out/OEMUnlocker.jar" },
+                      "target": { "$ref": "#/$defs/unitpath", "default": "/mnt/app/eso/hmi/lsd/jars/oemu_runtime.jar" } }
+    },
+    "in_config": {
+      "description": "config file our Java reads (unit/CONFIG_FORMATS.md); first line 7.wolslaeR is added by the builder",
+      "type": "object", "additionalProperties": false, "required": ["name"],
+      "properties": { "name": { "type": "string", "pattern": "^[a-z0-9_.-]+$" },
+                      "target": { "$ref": "#/$defs/unitpath" },
+                      "content": { "type": ["object", "array", "string"], "description": "object -> KV (.conf) or JSON (.json); see builder/payloads/KINDS.md" },
+                      "file": { "$ref": "#/$defs/pcfile" } }
+    },
+    "in_font": {
+      "description": "cockpit font made at build time from this train's own /mnt/app/eso/hmi/fonts (cockpit/tools/mkfont.py); never shipped",
+      "type": "object", "additionalProperties": false,
+      "properties": { "target": { "$ref": "#/$defs/unitpath", "default": "/mnt/app/eso/oemunlocker/cockpit_font.bin" } }
+    },
+    "in_file": {
+      "description": "a PC file (file) or another stock file of this train (stock, unit path) copied to target",
+      "type": "object", "additionalProperties": false, "required": ["target"],
+      "oneOf": [ { "required": ["file"] }, { "required": ["stock"] } ],
+      "properties": { "file": { "$ref": "#/$defs/pcfile" }, "stock": { "$ref": "#/$defs/unitpath" },
+                      "target": { "$ref": "#/$defs/unitpath" },
+                      "mode": { "type": "string", "pattern": "^[0-7]{3,4}$" } }
+    }
+  }
+}

@@ -1,0 +1,49 @@
+# OEMUnlocker - never commit car data, firmware, builds or logs
+
+# Python / venv
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# your car profiles (VIN, options), exported SD cards, caches (PC only, never shared)
+app/profiles/
+app/exports/
+app/cache/
+app/previews/
+*.log
+DEBUG_LOGS*.txt
+
+# your own MMI firmware and anything extracted from it (Audi files, never shipped)
+firmware/*/unit/
+firmware/*/inventory/
+firmware/*/analysis/
+firmware/*/profile.json
+firmware/tools/_cache/
+*.kzb
+*.jxe
+lang_data*.zip
+*.wlc
+cockpit_font.bin
+
+# third-party copies (link only, see patchers/CATALOG.md)
+patchers/reference/
+patchers/downloads/
+
+# card zips and archives
+*.zip
+*.7z
+*.rar
+
+# Wi-Fi settings of a card
+ds1_wifi.txt
+ds1_wifi.conf
+
+# private test reference files (installer/tests, OEMU_REF_DIR)
+_ref/
+
+# editors / OS
+.idea/
+.vscode/
+Thumbs.db
+desktop.ini

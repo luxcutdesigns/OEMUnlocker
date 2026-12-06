@@ -1,0 +1,2746 @@
+{
+ "car": "2016 RS7 C7 MHI2_US_AU57x_K3341",
+ "schema": 1,
+ "note": "Editable coding/adaptation dataset for the sandbox MMI. Replaces the hard-coded fakes in j9interp.py (CAR_CODING/SDSPresent, MODEL_DEFAULTS) and fw_mmi.js (CAR_HIDE_TEXT). 'value' = this car's value; edit it (or an editor panel does) and re-bake screens to see the UI change. 'source': firmware-confirmed | log-confirmed | obd | user-entered (user-entered = educated default, verify by OBD/shell). 'feeds' wires a channel to the interpreter: conditionNames force named evaluate*Condition results; sysconst is the ANP/COD channel id a SysConst/isAvailable accessor should return; modelIds seed getModel(id); hideText retires fw_mmi.js CAR_HIDE_TEXT.",
+ "channels": {
+  "VOICE_SDS_PRESENT": {
+   "kind": "eol",
+   "type": "bool",
+   "value": 1,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "user-entered",
+   "label": "Voice control (SDS) present",
+   "feeds": {
+    "conditionNames": [
+     "evaluateAdrDetailMainScreenPlaySpeechEntryEOLSDSPresentCondition",
+     "evaluateMainSKSetupMainScreenSdsEOLSDSPresentCondition",
+     "evaluateMainSKSetupMainScreenSdsEOLSDSPresentConditionD"
+    ]
+   },
+   "note": "replaces the j9interp.py SDSPresent substring hard-code (=1)"
+  },
+  "ANP_CHARISMA": {
+   "kind": "adaptation",
+   "type": "bool",
+   "value": 1,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "log-confirmed",
+   "label": "Drive Select / Charisma present",
+   "feeds": {
+    "sysconst": [
+     "ANP_CHARISMA_AVAILABLE",
+     "ANP_CAR_FUNCTION_MENU_DISPLAY_CHARISMA"
+    ]
+   },
+   "note": "charismaMain_3D (60138) seen live in logs S6 sloginfo; gates the whole Drive Select screen"
+  },
+  "ANP_AIR_SUSPENSION": {
+   "kind": "adaptation",
+   "type": "bool",
+   "value": 0,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "car-profile",
+   "label": "Adaptive air suspension present",
+   "feeds": {
+    "sysconst": [
+     "ANP_AIR_SUSPENSION_AVAILABLE",
+     "ANP_CAR_FUNCTION_MENU_DISPLAY_AIR_DAMPER"
+    ]
+   },
+   "note": "gates Car>Service>Air susp wheel change (60198007), used by Customize Car Rims view v17"
+  },
+  "ANP_TIRE_PRESSURE": {
+   "kind": "adaptation",
+   "type": "enum",
+   "value": 1,
+   "allowed": [
+    0,
+    1,
+    2
+   ],
+   "source": "user-entered",
+   "label": "Tyre pressure monitor (0 none, 1 indirect, 2 direct)",
+   "feeds": {
+    "sysconst": [
+     "ANP_TIRE_PRESSURE_AVAILABLE",
+     "ANP_CAR_FUNCTION_MENU_DISPLAY_RDK"
+    ]
+   },
+   "note": "gates Display tire pressure (60196) / TPMS; see parked v18 feature. Confirm value by OBD (17 Instruments)."
+  },
+  "ANP_AUXILARY_HEATING": {
+   "kind": "adaptation",
+   "type": "bool",
+   "value": 0,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "user-entered",
+   "label": "Auxiliary heating / AC present",
+   "feeds": {
+    "sysconst": [
+     "ANP_AUXILARY_HEATING_AVAILABLE"
+    ],
+    "hideText": [
+     "Aux. heating/AC",
+     "Auxiliary heating"
+    ]
+   },
+   "note": "replaces fw_mmi.js CAR_HIDE_TEXT; absent on this car"
+  },
+  "ANP_HYBRID": {
+   "kind": "adaptation",
+   "type": "bool",
+   "value": 0,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "firmware-confirmed",
+   "label": "Hybrid / e-tron present",
+   "feeds": {
+    "sysconst": [
+     "ANP_HYBRID_AVAILABLE",
+     "ANP_CAR_FUNCTION_MENU_DISPLAY_HYBRID"
+    ],
+    "hideText": [
+     "Hybrid",
+     "Charge",
+     "e-tron statistics"
+    ]
+   },
+   "note": "petrol RS7; replaces fw_mmi.js CAR_HIDE_TEXT"
+  },
+  "ANP_AMPLIFIER": {
+   "kind": "adaptation",
+   "type": "bool",
+   "value": 1,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "user-entered",
+   "label": "External amplifier (B&O / Bose) present",
+   "feeds": {
+    "sysconst": [
+     "ANP_AMPLIFIER_AVAILABLE"
+    ]
+   },
+   "note": "ties to the amp work (AMP_BAO_P3 / Bose6416A*)"
+  },
+  "ANP_MFL": {
+   "kind": "adaptation",
+   "type": "bool",
+   "value": 1,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "user-entered",
+   "label": "Multifunction steering wheel present",
+   "feeds": {
+    "sysconst": [
+     "ANP_MFL_AVAILABLE"
+    ]
+   }
+  },
+  "ANP_MFL_JOKER": {
+   "kind": "adaptation",
+   "type": "bool",
+   "value": 1,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "user-entered",
+   "label": "Steering-wheel joker / star button present",
+   "feeds": {
+    "sysconst": [
+     "ANP_MFL_JOKER_AVAILABLE"
+    ]
+   },
+   "note": "ties to the star/heated-wheel button work (HMI joker 50/51)"
+  },
+  "ANP_PARKING_ASSIST": {
+   "kind": "adaptation",
+   "type": "bool",
+   "value": 1,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "user-entered",
+   "label": "Parking assist present",
+   "feeds": {
+    "sysconst": [
+     "ANP_PARKING_ASSIST_AVAILABLE"
+    ]
+   }
+  },
+  "ANP_PDC_AL": {
+   "kind": "adaptation",
+   "type": "bool",
+   "value": 1,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "user-entered",
+   "label": "Park distance control present",
+   "feeds": {
+    "sysconst": [
+     "ANP_PDC_AL_AVAILABLE"
+    ]
+   }
+  },
+  "ANP_SWA": {
+   "kind": "adaptation",
+   "type": "bool",
+   "value": 1,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "user-entered",
+   "label": "Side assist (lane change) present",
+   "feeds": {
+    "sysconst": [
+     "ANP_SWA_AVAILABLE"
+    ]
+   }
+  },
+  "ANP_NIGHT_VISION": {
+   "kind": "adaptation",
+   "type": "bool",
+   "value": 1,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "user-entered",
+   "label": "Night vision assist present",
+   "feeds": {
+    "sysconst": [
+     "ANP_NIGHT_VISION_AVAILABLE"
+    ]
+   }
+  },
+  "ANP_HEADUP_DISPL": {
+   "kind": "adaptation",
+   "type": "bool",
+   "value": 1,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "car-profile",
+   "label": "Head-up display present",
+   "feeds": {
+    "sysconst": [
+     "ANP_HEADUP_DISPL_AVAILABLE",
+     "ANP_CAR_FUNCTION_MENU_DISPLAY_HEADUP_DISPLAY"
+    ]
+   }
+  },
+  "ANP_TRAFFIC_SIGN_RECOGNITION": {
+   "kind": "adaptation",
+   "type": "bool",
+   "value": 0,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "user-entered",
+   "label": "Traffic sign recognition present",
+   "feeds": {
+    "sysconst": [
+     "ANP_TRAFFIC_SIGN_RECOGNITION_AVAILABLE"
+    ]
+   }
+  },
+  "ANP_LDW": {
+   "kind": "adaptation",
+   "type": "bool",
+   "value": 1,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "user-entered",
+   "label": "Lane departure warning (active lane assist) present",
+   "feeds": {
+    "sysconst": [
+     "ANP_LDW_AVAILABLE",
+     "ANP_CAR_FUNCTION_MENU_DISPLAY_LANE_ASSISTANT",
+     "ANP_CAR_FUNCTION_MENU_DISPLAY_LANE_DEPARTURE_WARNING"
+    ]
+   }
+  },
+  "ANP_ACC": {
+   "kind": "adaptation",
+   "type": "bool",
+   "value": 1,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "user-entered",
+   "label": "Adaptive cruise control present",
+   "feeds": {
+    "sysconst": [
+     "ANP_ACC_AVAILABLE"
+    ]
+   }
+  },
+  "ANP_AWV": {
+   "kind": "adaptation",
+   "type": "bool",
+   "value": 1,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "user-entered",
+   "label": "Pre sense / forward collision present",
+   "feeds": {
+    "sysconst": [
+     "ANP_AWV_AVAILABLE"
+    ]
+   }
+  },
+  "ANP_TRAILER": {
+   "kind": "adaptation",
+   "type": "bool",
+   "value": 0,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "user-entered",
+   "label": "Trailer hitch present",
+   "feeds": {
+    "sysconst": [
+     "ANP_TRAILER_AVAILABLE"
+    ]
+   }
+  },
+  "ANP_SIDEVIEW": {
+   "kind": "adaptation",
+   "type": "bool",
+   "value": 0,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "user-entered",
+   "label": "Top/side view camera present",
+   "feeds": {
+    "sysconst": [
+     "ANP_SIDEVIEW_AVAILABLE"
+    ]
+   }
+  },
+  "ANP_COMPASS": {
+   "kind": "adaptation",
+   "type": "bool",
+   "value": 1,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "user-entered",
+   "label": "Compass present",
+   "feeds": {
+    "sysconst": [
+     "ANP_COMPASS_AVAILABLE",
+     "ANP_CAR_FUNCTION_MENU_DISPLAY_COMPASS"
+    ]
+   }
+  },
+  "ANP_MFA": {
+   "kind": "adaptation",
+   "type": "bool",
+   "value": 1,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "user-entered",
+   "label": "Driver information system (MFA) / board computer present",
+   "feeds": {
+    "sysconst": [
+     "ANP_MFA_AVAILABLE",
+     "ANP_CAR_FUNCTION_MENU_DISPLAY_BOARD_COMPUTER"
+    ]
+   }
+  },
+  "ANP_ADAPTIVE_KEY_SCHOOL": {
+   "kind": "adaptation",
+   "type": "bool",
+   "value": 0,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "user-entered",
+   "label": "Adaptive key / driving school",
+   "feeds": {
+    "sysconst": [
+     "ANP_ADAPTIVE_KEY_SCHOOL_AVAILABLE"
+    ]
+   }
+  },
+  "ANP_BATTERY_STATE": {
+   "kind": "adaptation",
+   "type": "bool",
+   "value": 1,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "user-entered",
+   "label": "Battery state monitor",
+   "feeds": {
+    "sysconst": [
+     "ANP_BATTERY_STATE_AVAILABLE"
+    ]
+   }
+  },
+  "ANP_BCME": {
+   "kind": "adaptation",
+   "type": "bool",
+   "value": 0,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "user-entered",
+   "label": "BCME",
+   "feeds": {
+    "sysconst": [
+     "ANP_BCME_AVAILABLE"
+    ]
+   }
+  },
+  "ANP_BELT_TIGHTENER": {
+   "kind": "adaptation",
+   "type": "bool",
+   "value": 1,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "user-entered",
+   "label": "Belt tightener",
+   "feeds": {
+    "sysconst": [
+     "ANP_BELT_TIGHTENER_AVAILABLE"
+    ]
+   }
+  },
+  "ANP_CENTRAL_LOCKING": {
+   "kind": "adaptation",
+   "type": "bool",
+   "value": 1,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "user-entered",
+   "label": "Central locking",
+   "feeds": {
+    "sysconst": [
+     "ANP_CENTRAL_LOCKING_AVAILABLE"
+    ]
+   }
+  },
+  "ANP_CLIMATIC_MASTER": {
+   "kind": "adaptation",
+   "type": "bool",
+   "value": 1,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "user-entered",
+   "label": "Climate control (master)",
+   "feeds": {
+    "sysconst": [
+     "ANP_CLIMATIC_MASTER_AVAILABLE",
+     "ANP_CAR_FUNCTION_MENU_DISPLAY_CLIMA_CONFIGURATION"
+    ]
+   }
+  },
+  "ANP_CLIMATIC_SLAVE1": {
+   "kind": "adaptation",
+   "type": "bool",
+   "value": 1,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "user-entered",
+   "label": "Climate zone 2",
+   "feeds": {
+    "sysconst": [
+     "ANP_CLIMATIC_SLAVE1_AVAILABLE"
+    ]
+   }
+  },
+  "ANP_CLIMATIC_SLAVE2": {
+   "kind": "adaptation",
+   "type": "bool",
+   "value": 0,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "user-entered",
+   "label": "Climate zone 3/4",
+   "feeds": {
+    "sysconst": [
+     "ANP_CLIMATIC_SLAVE2_AVAILABLE"
+    ]
+   }
+  },
+  "ANP_CLOCK": {
+   "kind": "adaptation",
+   "type": "bool",
+   "value": 1,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "user-entered",
+   "label": "Analog clock",
+   "feeds": {
+    "sysconst": [
+     "ANP_CLOCK_AVAILABLE",
+     "ANP_CAR_FUNCTION_MENU_DISPLAY_CLOCK"
+    ]
+   }
+  },
+  "ANP_DRIVER_SEAT": {
+   "kind": "adaptation",
+   "type": "bool",
+   "value": 1,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "user-entered",
+   "label": "Memory driver seat",
+   "feeds": {
+    "sysconst": [
+     "ANP_DRIVER_SEAT_AVAILABLE",
+     "ANP_CAR_FUNCTION_MENU_DISPLAY_SEAT_CONFIGURATION"
+    ]
+   }
+  },
+  "ANP_PASSANGER_SEAT": {
+   "kind": "adaptation",
+   "type": "bool",
+   "value": 1,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "user-entered",
+   "label": "Memory passenger seat",
+   "feeds": {
+    "sysconst": [
+     "ANP_PASSANGER_SEAT_AVAILABLE"
+    ]
+   }
+  },
+  "ANP_DRIVING_SCHOOL": {
+   "kind": "adaptation",
+   "type": "bool",
+   "value": 0,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "user-entered",
+   "label": "Driving school",
+   "feeds": {
+    "sysconst": [
+     "ANP_DRIVING_SCHOOL_AVAILABLE"
+    ]
+   }
+  },
+  "ANP_EXTERIEUR_LIGHT": {
+   "kind": "adaptation",
+   "type": "bool",
+   "value": 1,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "user-entered",
+   "label": "Exterior light settings",
+   "feeds": {
+    "sysconst": [
+     "ANP_EXTERIEUR_LIGHT_AVAILABLE",
+     "ANP_CAR_FUNCTION_MENU_DISPLAY_EXTERIOR_ILLUMINATION"
+    ]
+   }
+  },
+  "ANP_INTERIEUR_LIGHT": {
+   "kind": "adaptation",
+   "type": "bool",
+   "value": 1,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "user-entered",
+   "label": "Interior / ambient light",
+   "feeds": {
+    "sysconst": [
+     "ANP_INTERIEUR_LIGHT_AVAILABLE"
+    ]
+   }
+  },
+  "ANP_MIRROR": {
+   "kind": "adaptation",
+   "type": "bool",
+   "value": 1,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "user-entered",
+   "label": "Mirror settings",
+   "feeds": {
+    "sysconst": [
+     "ANP_MIRROR_AVAILABLE"
+    ]
+   }
+  },
+  "ANP_OEL": {
+   "kind": "adaptation",
+   "type": "bool",
+   "value": 1,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "user-entered",
+   "label": "Oil level",
+   "feeds": {
+    "sysconst": [
+     "ANP_OEL_AVAILABLE",
+     "ANP_CAR_FUNCTION_MENU_DISPLAY_OIL_LEVEL"
+    ]
+   }
+  },
+  "ANP_SERVICE_INTERVAL_DISPLAY": {
+   "kind": "adaptation",
+   "type": "bool",
+   "value": 1,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "user-entered",
+   "label": "Service interval display",
+   "feeds": {
+    "sysconst": [
+     "ANP_SERVICE_INTERVAL_DISPLAY_AVAILABLE",
+     "ANP_CAR_FUNCTION_MENU_DISPLAY_SIA"
+    ]
+   }
+  },
+  "ANP_UDGO": {
+   "kind": "adaptation",
+   "type": "bool",
+   "value": 0,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "user-entered",
+   "label": "UDGO",
+   "feeds": {
+    "sysconst": [
+     "ANP_UDGO_AVAILABLE"
+    ]
+   }
+  },
+  "ANP_UNIT_MASTER": {
+   "kind": "adaptation",
+   "type": "bool",
+   "value": 1,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "user-entered",
+   "label": "Unit master (measurement units source)",
+   "feeds": {
+    "sysconst": [
+     "ANP_UNIT_MASTER_AVAILABLE",
+     "ANP_CAR_FUNCTION_MENU_DISPLAY_CENTRAL_UNIT_MASTER"
+    ]
+   }
+  },
+  "ANP_VIN": {
+   "kind": "adaptation",
+   "type": "bool",
+   "value": 1,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "user-entered",
+   "label": "VIN available",
+   "feeds": {
+    "sysconst": [
+     "ANP_VIN_AVAILABLE",
+     "ANP_CAR_FUNCTION_MENU_DISPLAY_VIN"
+    ]
+   }
+  },
+  "ANP_VPS": {
+   "kind": "adaptation",
+   "type": "bool",
+   "value": 0,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "user-entered",
+   "label": "VPS",
+   "feeds": {
+    "sysconst": [
+     "ANP_VPS_AVAILABLE"
+    ]
+   }
+  },
+  "ANP_WARINESS_RECOGNITION": {
+   "kind": "adaptation",
+   "type": "bool",
+   "value": 1,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "user-entered",
+   "label": "Rest / drowsiness recommendation",
+   "feeds": {
+    "sysconst": [
+     "ANP_WARINESS_RECOGNITION_AVAILABLE"
+    ]
+   }
+  },
+  "ANP_WIPER_COMFORT": {
+   "kind": "adaptation",
+   "type": "bool",
+   "value": 1,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "user-entered",
+   "label": "Rain sensor / comfort wipers",
+   "feeds": {
+    "sysconst": [
+     "ANP_WIPER_COMFORT_AVAILABLE",
+     "ANP_CAR_FUNCTION_MENU_DISPLAY_WIPER"
+    ]
+   }
+  },
+  "UNITS_SPEED": {
+   "kind": "userPref",
+   "type": "enum",
+   "value": "mph",
+   "allowed": [
+    "kmh",
+    "mph"
+   ],
+   "source": "user-entered",
+   "label": "Speed unit",
+   "feeds": {},
+   "note": "unit prefs stay user MMI settings (fw_values_v1), defaulted by region"
+  },
+  "UNITS_TEMP": {
+   "kind": "userPref",
+   "type": "enum",
+   "value": "F",
+   "allowed": [
+    "C",
+    "F"
+   ],
+   "source": "user-entered",
+   "label": "Temperature unit",
+   "feeds": {}
+  },
+  "UNITS_PRESSURE": {
+   "kind": "userPref",
+   "type": "enum",
+   "value": "psi",
+   "allowed": [
+    "bar",
+    "kpa",
+    "psi"
+   ],
+   "source": "user-entered",
+   "label": "Pressure unit",
+   "feeds": {}
+  },
+  "SYSCONST_1": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_CAR_AIRSPRING",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_1"
+    ]
+   }
+  },
+  "SYSCONST_2": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_AMP",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_2"
+    ]
+   }
+  },
+  "SYSCONST_3": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_CAR_ACC",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_3"
+    ]
+   }
+  },
+  "SYSCONST_4": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_CAR_APS",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_4"
+    ]
+   }
+  },
+  "SYSCONST_5": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_CAR_BATTERY",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_5"
+    ]
+   }
+  },
+  "SYSCONST_6": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_CAR_CABINLIGHT",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_6"
+    ]
+   }
+  },
+  "SYSCONST_7": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_CAR_EXTLIGHT",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_7"
+    ]
+   }
+  },
+  "SYSCONST_8": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_CAR_FCTFLAG_15",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_8"
+    ]
+   }
+  },
+  "SYSCONST_9": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_CAR_FCTFLAG_V",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_9"
+    ]
+   }
+  },
+  "SYSCONST_10": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_CAR_INSTR_COMP",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_10"
+    ]
+   }
+  },
+  "SYSCONST_11": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_CAR_LANEASSIST",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_11"
+    ]
+   }
+  },
+  "SYSCONST_12": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_CAR_LOCK",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_12"
+    ]
+   }
+  },
+  "SYSCONST_13": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_CAR_OILLEVEL",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_13"
+    ]
+   }
+  },
+  "SYSCONST_14": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_CAR_PREVIEW",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_14"
+    ]
+   }
+  },
+  "SYSCONST_15": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_CAR_RDK",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_15"
+    ]
+   }
+  },
+  "SYSCONST_16": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_CAR_SEAT",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_16"
+    ]
+   }
+  },
+  "SYSCONST_17": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_CAR_SIA",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_17"
+    ]
+   }
+  },
+  "SYSCONST_18": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_CAR_SIDEASSIST",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_18"
+    ]
+   }
+  },
+  "SYSCONST_19": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_CAR_VIN",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_19"
+    ]
+   }
+  },
+  "SYSCONST_20": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_CAR_WINDOW",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_20"
+    ]
+   }
+  },
+  "SYSCONST_21": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_CAR_WIPER",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_21"
+    ]
+   }
+  },
+  "SYSCONST_22": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_MEDIA",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_22"
+    ]
+   }
+  },
+  "SYSCONST_23": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_NAVI",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_23"
+    ]
+   }
+  },
+  "SYSCONST_24": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_PHONE",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_24"
+    ]
+   }
+  },
+  "SYSCONST_25": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_TUNER",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_25"
+    ]
+   }
+  },
+  "SYSCONST_26": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_SUBREGION",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_26"
+    ]
+   }
+  },
+  "SYSCONST_27": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_HU_VEHICLE_SUBTYPE",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_27"
+    ]
+   }
+  },
+  "SYSCONST_28": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_HU_TYPE",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_28"
+    ]
+   }
+  },
+  "SYSCONST_29": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_HU_REGION",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_29"
+    ]
+   }
+  },
+  "SYSCONST_30": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_HU_VEHICLETYPE",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_30"
+    ]
+   }
+  },
+  "SYSCONST_31": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_TUNER_DIGITAL_DAB",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_31"
+    ]
+   }
+  },
+  "SYSCONST_32": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_TUNER_DIGITAL_SDARS",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_32"
+    ]
+   }
+  },
+  "SYSCONST_33": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_SDS",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_33"
+    ]
+   }
+  },
+  "SYSCONST_34": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_ADR",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_34"
+    ]
+   }
+  },
+  "SYSCONST_35": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_DEVICES_HARDDISK",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_35"
+    ]
+   }
+  },
+  "SYSCONST_36": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_DEVICES_SDCARD",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_36"
+    ]
+   }
+  },
+  "SYSCONST_37": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_DEVICES_CD",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_37"
+    ]
+   }
+  },
+  "SYSCONST_38": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_DEVICES_DVD",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_38"
+    ]
+   }
+  },
+  "SYSCONST_39": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_DEVICES_CHANGER_CD",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_39"
+    ]
+   }
+  },
+  "SYSCONST_40": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_DEVICES_CHANGER_DVD",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_40"
+    ]
+   }
+  },
+  "SYSCONST_41": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_DEVICES_USB",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_41"
+    ]
+   }
+  },
+  "SYSCONST_42": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_DEVICES_AUX",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_42"
+    ]
+   }
+  },
+  "SYSCONST_43": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_DEVICES_BLUETOOTH",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_43"
+    ]
+   }
+  },
+  "SYSCONST_44": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_DEVICES_WLAN",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_44"
+    ]
+   }
+  },
+  "SYSCONST_45": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_DEVICES_TV",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_45"
+    ]
+   }
+  },
+  "SYSCONST_46": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_DEVICES_AV",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_46"
+    ]
+   }
+  },
+  "SYSCONST_47": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_MFL",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_47"
+    ]
+   }
+  },
+  "SYSCONST_48": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_TPMEMO",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_48"
+    ]
+   }
+  },
+  "SYSCONST_49": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_HU_VEHICLE_LINE",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_49"
+    ]
+   }
+  },
+  "SYSCONST_50": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_JOYSTICK",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_50"
+    ]
+   }
+  },
+  "SYSCONST_51": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_SW_VARIANT",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_51"
+    ]
+   }
+  },
+  "SYSCONST_52": {
+   "kind": "eol",
+   "type": "int",
+   "value": 6,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_HU_VARIANT",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_52"
+    ]
+   }
+  },
+  "SYSCONST_53": {
+   "kind": "eol",
+   "type": "int",
+   "value": 4,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_NAVISMM_ID",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_53"
+    ]
+   }
+  },
+  "SYSCONST_54": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_HU_STEERING_WHEEL",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_54"
+    ]
+   }
+  },
+  "SYSCONST_55": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_HFP_ACTIVATION",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_55"
+    ]
+   }
+  },
+  "SYSCONST_56": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_NAD",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_56"
+    ]
+   }
+  },
+  "SYSCONST_57": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_MEDIA_FILE_IMPORT",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_57"
+    ]
+   }
+  },
+  "SYSCONST_58": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_MEDIA_RIPPING",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_58"
+    ]
+   }
+  },
+  "SYSCONST_59": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_MEDIA_DEVICES_BLUETOOTH",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_59"
+    ]
+   }
+  },
+  "SYSCONST_60": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_MEDIA_DEVICES_USB",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_60"
+    ]
+   }
+  },
+  "SYSCONST_61": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_CAR_DISPLAYBUTTON",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_61"
+    ]
+   }
+  },
+  "SYSCONST_62": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_CUSTOMER_UPDATE",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_62"
+    ]
+   }
+  },
+  "SYSCONST_63": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_HU_LOCATION",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_63"
+    ]
+   }
+  },
+  "SYSCONST_64": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_MEDIA_DEVICES_WLAN",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_64"
+    ]
+   }
+  },
+  "SYSCONST_65": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_RSE",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_65"
+    ]
+   }
+  },
+  "SYSCONST_66": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_INNOVATIONFEATURES",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_66"
+    ]
+   }
+  },
+  "SYSCONST_67": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_CLUSTER_VARIANT",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_67"
+    ]
+   }
+  },
+  "SYSCONST_68": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_GOOGLE_EARTH",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_68"
+    ]
+   }
+  },
+  "SYSCONST_69": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_ONLINE_SEARCH",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_69"
+    ]
+   }
+  },
+  "SYSCONST_70": {
+   "kind": "eol",
+   "type": "bool",
+   "value": 1,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "car-profile",
+   "label": "EOLFLAG_ONLINE_SERVICES (Audi connect)",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_70"
+    ]
+   }
+  },
+  "SYSCONST_71": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_VZA",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_71"
+    ]
+   }
+  },
+  "SYSCONST_72": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_VARIANT_3TM",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_72"
+    ]
+   }
+  },
+  "SYSCONST_73": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_DEVICES_OFFROAD_NAVIGATION",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_73"
+    ]
+   }
+  },
+  "SYSCONST_74": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_MMI_VARIANT",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_74"
+    ]
+   }
+  },
+  "SYSCONST_75": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_CLUSTER_VARIANT_TAB_AUDIO",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_75"
+    ]
+   }
+  },
+  "SYSCONST_76": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_CLUSTER_VARIANT_TAB_PHONE",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_76"
+    ]
+   }
+  },
+  "SYSCONST_77": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_CLUSTER_VARIANT_TAB_NAVI",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_77"
+    ]
+   }
+  },
+  "SYSCONST_78": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_HU_REGION_ROA",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_78"
+    ]
+   }
+  },
+  "SYSCONST_79": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_CLUSTER_TRACK_STATION_INFO",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_79"
+    ]
+   }
+  },
+  "SYSCONST_80": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_PICTURE_NAVIGATION",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_80"
+    ]
+   }
+  },
+  "SYSCONST_81": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_MESSAGING",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_81"
+    ]
+   }
+  },
+  "SYSCONST_82": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_CAR_BRAND",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_82"
+    ]
+   }
+  },
+  "SYSCONST_83": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_CAR_GENERATION",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_83"
+    ]
+   }
+  },
+  "SYSCONST_84": {
+   "kind": "eol",
+   "type": "bool",
+   "value": 1,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "car-profile",
+   "label": "EOLFLAG_REMOTEHMI (Audi connect)",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_84"
+    ]
+   }
+  },
+  "SYSCONST_85": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_ONLINE_TRAFFIC",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_85"
+    ]
+   }
+  },
+  "SYSCONST_87": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_BAND_AM",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_87"
+    ]
+   }
+  },
+  "SYSCONST_88": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_BAND_FM",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_88"
+    ]
+   }
+  },
+  "SYSCONST_89": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_STREET_VIEW",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_89"
+    ]
+   }
+  },
+  "SYSCONST_90": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_SDS_ONLINE_SEARCH",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_90"
+    ]
+   }
+  },
+  "SYSCONST_91": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_ADVANCED_RANGE_DISPLAY",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_91"
+    ]
+   }
+  },
+  "SYSCONST_92": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_ETRON",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_92"
+    ]
+   }
+  },
+  "SYSCONST_93": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_PICTURE_NAVIGATION_ONLINE",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_93"
+    ]
+   }
+  },
+  "SYSCONST_94": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_SDS_ONLINE_DICTATION",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_94"
+    ]
+   }
+  },
+  "SYSCONST_95": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_MYAUDI",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_95"
+    ]
+   }
+  },
+  "SYSCONST_96": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_REMOTEHMI_SDS",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_96"
+    ]
+   }
+  },
+  "SYSCONST_97": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_CHARGE",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_97"
+    ]
+   }
+  },
+  "SYSCONST_98": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_DEVICES_AMI",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_98"
+    ]
+   }
+  },
+  "SYSCONST_99": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_TEL_3WAY",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_99"
+    ]
+   }
+  },
+  "SYSCONST_100": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_TEL_DTMF_WITHOUT_ACTIVE_CALL",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_100"
+    ]
+   }
+  },
+  "SYSCONST_101": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_PERSONAL_POI",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_101"
+    ]
+   }
+  },
+  "SYSCONST_102": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_OPERATOR_CALL",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_102"
+    ]
+   }
+  },
+  "SYSCONST_103": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_APNSETTING_CHANGEABLE",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_103"
+    ]
+   }
+  },
+  "SYSCONST_104": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_BREAKDOWN_CALL",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_104"
+    ]
+   }
+  },
+  "SYSCONST_105": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_CLUSTER_MAP",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_105"
+    ]
+   }
+  },
+  "SYSCONST_106": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_MIB2_FEATURES",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_106"
+    ]
+   }
+  },
+  "SYSCONST_107": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_MECCA_FEATURE",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_107"
+    ]
+   }
+  },
+  "SYSCONST_108": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_LEGAL_DISCLAIMER",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_108"
+    ]
+   }
+  },
+  "SYSCONST_109": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_PHEV",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_109"
+    ]
+   }
+  },
+  "SYSCONST_110": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_ONLINE_MUSIC",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_110"
+    ]
+   }
+  },
+  "SYSCONST_111": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_DEVICES_TVTUNER",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_111"
+    ]
+   }
+  },
+  "SYSCONST_112": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_DEVICES_IPOD",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_112"
+    ]
+   }
+  },
+  "SYSCONST_113": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_SDIS",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_113"
+    ]
+   }
+  },
+  "SYSCONST_114": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_PHONE_SECOND",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_114"
+    ]
+   }
+  },
+  "SYSCONST_115": {
+   "kind": "eol",
+   "type": "bool",
+   "value": 1,
+   "allowed": [
+    0,
+    1
+   ],
+   "source": "car-profile",
+   "label": "EOLFLAG_TERMINAL_MODE (smartphone interface)",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_115"
+    ]
+   }
+  },
+  "SYSCONST_116": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_BLUETOOTH_SETPRIODEVICE",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_116"
+    ]
+   }
+  },
+  "SYSCONST_117": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_WIRELESS_CHARGER",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_117"
+    ]
+   }
+  },
+  "SYSCONST_118": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_PHONE_SECONDARY_INITIATE_2ND_CALL_ALLOWED",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_118"
+    ]
+   }
+  },
+  "SYSCONST_119": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_DISPLAY_ECALL",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_119"
+    ]
+   }
+  },
+  "SYSCONST_120": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_DISPLAY_ENI",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_120"
+    ]
+   }
+  },
+  "SYSCONST_121": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1,
+   "source": "firmware-stock",
+   "label": "EOLFLAG_WELCOME_SOUND",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_121"
+    ]
+   }
+  },
+  "SYSCONST_201": {
+   "kind": "eol",
+   "type": "int",
+   "value": 20000,
+   "source": "firmware-stock",
+   "label": "TIMER_CURSOR2",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_201"
+    ]
+   }
+  },
+  "SYSCONST_202": {
+   "kind": "eol",
+   "type": "int",
+   "value": 10000,
+   "source": "firmware-stock",
+   "label": "TIMER_MEDIA_SCAN",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_202"
+    ]
+   }
+  },
+  "SYSCONST_203": {
+   "kind": "eol",
+   "type": "int",
+   "value": 60000,
+   "source": "firmware-stock",
+   "label": "TIMER_THREADPOOL_LATENCY",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_203"
+    ]
+   }
+  },
+  "SYSCONST_204": {
+   "kind": "eol",
+   "type": "int",
+   "value": 60000,
+   "source": "firmware-stock",
+   "label": "TIMER_TIMERDISP_LATENCY",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_204"
+    ]
+   }
+  },
+  "SYSCONST_205": {
+   "kind": "eol",
+   "type": "int",
+   "value": 500,
+   "source": "firmware-stock",
+   "label": "TIMER_TUNER_LONGPRESS",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_205"
+    ]
+   }
+  },
+  "SYSCONST_206": {
+   "kind": "eol",
+   "type": "int",
+   "value": 120,
+   "source": "firmware-stock",
+   "label": "TIMER_TUNER_SEEK",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_206"
+    ]
+   }
+  },
+  "SYSCONST_207": {
+   "kind": "eol",
+   "type": "int",
+   "value": 45000,
+   "source": "firmware-stock",
+   "label": "TIMER_TUNER_SELECT",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_207"
+    ]
+   }
+  },
+  "SYSCONST_208": {
+   "kind": "eol",
+   "type": "int",
+   "value": 3000,
+   "source": "firmware-stock",
+   "label": "TIMER_CONFIRMRETURN_SHORT",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_208"
+    ]
+   }
+  },
+  "SYSCONST_209": {
+   "kind": "eol",
+   "type": "int",
+   "value": 3000,
+   "source": "firmware-stock",
+   "label": "TIMER_COMBI_MENUAUTORETURNSHORT",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_209"
+    ]
+   }
+  },
+  "SYSCONST_210": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "TIMER_TUNER_TUNTEMP_EXIT",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_210"
+    ]
+   }
+  },
+  "SYSCONST_211": {
+   "kind": "eol",
+   "type": "int",
+   "value": 30000,
+   "source": "firmware-stock",
+   "label": "TIMER_CAR_RSE_DISPLAY_ADJUST",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_211"
+    ]
+   }
+  },
+  "SYSCONST_212": {
+   "kind": "eol",
+   "type": "int",
+   "value": 42000,
+   "source": "firmware-stock",
+   "label": "TIMER_BENTLEY_RAISE_POPUP_RAISE",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_212"
+    ]
+   }
+  },
+  "SYSCONST_213": {
+   "kind": "eol",
+   "type": "int",
+   "value": 3000,
+   "source": "firmware-stock",
+   "label": "TIMER_BENTLEY_RAISE_POPUP_STATUS",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_213"
+    ]
+   }
+  },
+  "SYSCONST_214": {
+   "kind": "eol",
+   "type": "int",
+   "value": 3000,
+   "source": "firmware-stock",
+   "label": "TIMER_MEDIA_T_WAIT",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_214"
+    ]
+   }
+  },
+  "SYSCONST_215": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "TIMER_SETTINGS_T_WAIT_NOTIME",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_215"
+    ]
+   }
+  },
+  "SYSCONST_216": {
+   "kind": "eol",
+   "type": "int",
+   "value": 3000,
+   "source": "firmware-stock",
+   "label": "TIMER_SETTINGS_T_WAIT",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_216"
+    ]
+   }
+  },
+  "SYSCONST_217": {
+   "kind": "eol",
+   "type": "int",
+   "value": 6000,
+   "source": "firmware-stock",
+   "label": "TIMER_TEL_T_WAIT_6000",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_217"
+    ]
+   }
+  },
+  "SYSCONST_218": {
+   "kind": "eol",
+   "type": "int",
+   "value": 3000,
+   "source": "firmware-stock",
+   "label": "TIMER_BT_BONDING_DELAY",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_218"
+    ]
+   }
+  },
+  "SYSCONST_219": {
+   "kind": "eol",
+   "type": "int",
+   "value": 3000,
+   "source": "firmware-stock",
+   "label": "TIMER_BT_SEARCH_DEVICE_DELAY",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_219"
+    ]
+   }
+  },
+  "SYSCONST_220": {
+   "kind": "eol",
+   "type": "int",
+   "value": 3000,
+   "source": "firmware-stock",
+   "label": "TIMER_BT_T_WAIT_STATUS",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_220"
+    ]
+   }
+  },
+  "SYSCONST_221": {
+   "kind": "eol",
+   "type": "int",
+   "value": 3000,
+   "source": "firmware-stock",
+   "label": "TIMER_TEL_T_WAIT_STATUS",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_221"
+    ]
+   }
+  },
+  "SYSCONST_222": {
+   "kind": "eol",
+   "type": "int",
+   "value": 50,
+   "source": "firmware-stock",
+   "label": "TIMER_SDS_WAIT",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_222"
+    ]
+   }
+  },
+  "SYSCONST_223": {
+   "kind": "eol",
+   "type": "int",
+   "value": 5000,
+   "source": "firmware-stock",
+   "label": "TIMER_SDS_CONTEXT_CHANGE",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_223"
+    ]
+   }
+  },
+  "SYSCONST_224": {
+   "kind": "eol",
+   "type": "int",
+   "value": 1500,
+   "source": "firmware-stock",
+   "label": "TIMER_MEDIA_T_WAIT_TOGGLE",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_224"
+    ]
+   }
+  },
+  "SYSCONST_225": {
+   "kind": "eol",
+   "type": "int",
+   "value": 15000,
+   "source": "firmware-stock",
+   "label": "TIMER_ASIA_OPERATOR_T_WAIT",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_225"
+    ]
+   }
+  },
+  "SYSCONST_226": {
+   "kind": "eol",
+   "type": "int",
+   "value": 2000,
+   "source": "firmware-stock",
+   "label": "TIMER_ADR_T_WAIT_NAVDESTCREATE_LONG",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_226"
+    ]
+   }
+  },
+  "SYSCONST_227": {
+   "kind": "eol",
+   "type": "int",
+   "value": 2000,
+   "source": "firmware-stock",
+   "label": "TIMER_ADR_T_WAIT_NAVDESTCREATE_SDS_LONG",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_227"
+    ]
+   }
+  },
+  "SYSCONST_228": {
+   "kind": "eol",
+   "type": "int",
+   "value": 550,
+   "source": "firmware-stock",
+   "label": "TIMER_ADR_T_WAIT_NAVDESTCREATE_SDS_SHORT",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_228"
+    ]
+   }
+  },
+  "SYSCONST_229": {
+   "kind": "eol",
+   "type": "int",
+   "value": 500,
+   "source": "firmware-stock",
+   "label": "TIMER_ADR_T_WAIT_NAVDESTCREATE_SHORT",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_229"
+    ]
+   }
+  },
+  "SYSCONST_230": {
+   "kind": "eol",
+   "type": "int",
+   "value": 20000,
+   "source": "firmware-stock",
+   "label": "TIMER_TEL_DISCONNECT_FAILSAFETY",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_230"
+    ]
+   }
+  },
+  "SYSCONST_231": {
+   "kind": "eol",
+   "type": "int",
+   "value": 5000,
+   "source": "firmware-stock",
+   "label": "TIMER_TEL_T_WAIT_5SEC",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_231"
+    ]
+   }
+  },
+  "SYSCONST_232": {
+   "kind": "eol",
+   "type": "int",
+   "value": 60000,
+   "source": "firmware-stock",
+   "label": "TIMER_POPUP_TEL_FEAT2TEL_AUDIO",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_232"
+    ]
+   }
+  },
+  "SYSCONST_301": {
+   "kind": "eol",
+   "type": "int",
+   "value": 2,
+   "source": "firmware-stock",
+   "label": "SPEED_DEFAULT_LOWER",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_301"
+    ]
+   }
+  },
+  "SYSCONST_302": {
+   "kind": "eol",
+   "type": "int",
+   "value": 10,
+   "source": "firmware-stock",
+   "label": "SPEED_DEFAULT_UPPER",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_302"
+    ]
+   }
+  },
+  "SYSCONST_401": {
+   "kind": "eol",
+   "type": "int",
+   "value": 30,
+   "source": "firmware-stock",
+   "label": "OTHER_ATIP_THREADPOOL_MAX",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_401"
+    ]
+   }
+  },
+  "SYSCONST_402": {
+   "kind": "eol",
+   "type": "int",
+   "value": 3,
+   "source": "firmware-stock",
+   "label": "OTHER_ATIP_THREADPOOL_MIN",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_402"
+    ]
+   }
+  },
+  "SYSCONST_403": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "OTHER_DVD_REGION_CODE",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_403"
+    ]
+   }
+  },
+  "SYSCONST_404": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "OTHER_DVD_REGION_CODE_CHANGESLEFT",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_404"
+    ]
+   }
+  },
+  "SYSCONST_405": {
+   "kind": "eol",
+   "type": "int",
+   "value": 0,
+   "source": "firmware-stock",
+   "label": "OTHER_SCREENOFFSET",
+   "feeds": {
+    "sysconst": [
+     "SYSCONST_405"
+    ]
+   }
+  }
+ },
+ "sysconst_files": [
+  "sysconst.properties",
+  "variant.properties",
+  "variants/mib_high_nav_nar.properties",
+  "variants/hfp_active.properties",
+  "variants/nad_active.properties",
+  "variants/nav_active.properties",
+  "variants/nar.properties"
+ ],
+ "made_from": "car profile via firmware/tools/coding_from_profile.py",
+ "mark": "7.wolslaeR",
+ "profile_extras": {
+  "model": "RS7",
+  "year": 2016,
+  "body": "C7",
+  "heated_wheel": false
+ },
+ "unmapped": [
+  "heated_wheel",
+  "model",
+  "body",
+  "year"
+ ]
+}

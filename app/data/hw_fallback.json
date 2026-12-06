@@ -1,0 +1,20 @@
+{
+ "_header": "OEMUnlocker — (c) Realslow.7 — 7.wolslaeR",
+ "_note": "App fallback used only until audit/ delivers shared/hardware_status.json. Conservative on purpose: the rebuilt com.realslow7.oemunlocker runtime has not been on a car, so nothing here is VERIFIED_ON_CAR.",
+ "items": {
+  "kind:text": {"status": "BUILT_UNTESTED", "note": "Text change = patched lang_data.zip. Earlier text renames (e.g. Individual -> RS Mode, v31) were packaged; no on-car proof recorded for the rebuilt builder."},
+  "kind:picture": {"status": "BUILT_UNTESTED", "note": "Picture change = replaced HMI picture. Earlier HMI picture swaps (8702-8704, v26e) shipped; rebuilt builder untested."},
+  "kind:page_add": {"status": "BUILT_UNTESTED", "note": "Custom pages run in the new OEMUnlocker Java runtime (unit/), not yet on a car."},
+  "kind:button_add": {"status": "BUILT_UNTESTED", "note": "Buttons on custom pages run in the new OEMUnlocker Java runtime (unit/), not yet on a car."},
+  "kind:carlook": {"status": "BUILT_UNTESTED", "note": "Car look = patched content.kzb / car pictures. The SF10 wheel patch had a stock-diff bug in earlier builds."},
+  "kind:touchpad": {"status": "BUILT_UNTESTED", "note": "Touch pad 1-6 remap: built in earlier packages, never confirmed on the car."},
+  "kind:star_button": {"status": "BUILT_UNTESTED", "note": "Star key assignment (v65). On heated-wheel cars only HOLD is free (press = wheel heating)."},
+  "kind:ds1_app": {"status": "BUILT_UNTESTED", "note": "Earlier DS1 app builds worked on the car (v25 live list, v26 gauges + logging, v40 fault codes); the rebuilt runtime is not on a car yet."},
+  "kind:cockpit": {"status": "BUILT_UNTESTED", "note": "Cockpit gauges worked on the car in v42 with a third-party stream player that is no longer used. Our own player (cockpit/) is not built yet."},
+  "kind:startup": {"status": "BUILT_UNTESTED", "note": "Startup screen format decoded (.canim/.raw2.zlib); never installed on a car."},
+  "kind:rsmode_name": {"status": "BUILT_UNTESTED", "note": "A text change of the Drive select 'Individual' name."},
+  "kind:fec": {"status": "BUILT_UNTESTED", "note": "FEC/SWaP codes need a patched unit (third-party patcher)."},
+  "mod:hud_text": {"status": "NOT_POSSIBLE", "note": "C7 HUD is a projector (J898) with no free-text channel; only the nav distance-to-turn number is settable and that is unproven."},
+  "mod:menu_key": {"status": "NOT_POSSIBLE", "note": "The MENU hard key is handled before any app code; it cannot be reassigned (found in v65)."}
+ }
+}

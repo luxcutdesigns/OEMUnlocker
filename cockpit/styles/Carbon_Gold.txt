@@ -1,0 +1,23 @@
+# OEMUnlocker — (c) Realslow.7 — 7.wolslaeR
+# OEMUnlocker cockpit style (copy to the SD card: OEMUnlocker/cockpit_styles/). Format: key=value, see CockpitArt.parseStyle
+# every key written out (no base=): a full example
+name=Carbon Gold
+bg=141414,030303
+track=2c2a26
+accent=e0b040
+ring=gradient
+depth=70
+tube=70
+bezel=4
+bezelhi=f3e3b0
+bezello=3a3220
+face=2a2824
+faceedge=070706
+glass=30
+glow=6
+glowa=35
+tick=e6d6a6
+minor=1
+needle=ffffff
+text=fff6dc
+label=b8ab88
