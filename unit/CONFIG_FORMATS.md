@@ -44,7 +44,7 @@ Unknown members are ignored. Member order is irrelevant.
 | Key | Type | Default | Meaning |
 |---|---|---|---|
 | `DS1_APP` | flag | off | Dyno Spectrum app (MENU entry, page, Wi-Fi, logging, fault codes) |
-| `DS1_COCKPIT` | flag | off | DS1 gauges on the virtual cockpit (needs `DS1_APP` and the cockpit team's player) |
+| `DS1_COCKPIT` | flag | off | DS1 gauges on the virtual cockpit (needs `DS1_APP`; our own output, cockpit/ `DisplayableOutput`) |
 | `TOUCHPAD` | flag | off | touch pad fields 1-6 remapping + swipes |
 | `BUTTONS` | flag | off | customizable star (★, joker) key |
 | `CUSTOMIZE_CAR` | flag | off | Customize Car pages |
@@ -140,6 +140,10 @@ the app (the emulator may show defaults).
 | `COCKPIT_GAUGES` | flag | off | gauges shown (the DS1 page toggles it; the toggle is kept in `state/cockpit.conf`) |
 | `COCKPIT_STYLE` | text | `stock` | look name |
 | `FPS` | number | 10 (1..25) | pictures per second handed to the cockpit output (the cockpit team's DisplayableOutput paces itself; DESIGN.md section 7) |
+
+The app's export (kind `cockpit`, only together with the DS1 app) writes `COCKPIT_GAUGES=1`, `COCKPIT_STYLE=stock`,
+`FPS=5` (the output's design target) and adds the per-car `cockpit_font.bin` (installer `font` kind, from the car's
+own firmware fonts; without them the runtime uses PlainFont). Without the cockpit none of these is on the card.
 
 ## 6. `pages.json` — custom pages (the app's edit mode)
 

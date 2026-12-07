@@ -26,7 +26,7 @@ ALIAS = {
     "touchpad": ["mod.touchpad_fields"],
     "star_button": ["mod.star_button", "mod.button_customization", "mod.star_hold_rsfocus"],
     "ds1_app": ["mod.ds1_app"],
-    "cockpit": ["mod.cockpit_gauges"],
+    "cockpit": ["mod.cockpit_own_path", "mod.cockpit_gauges"],   # export = our own output path
     "startup": ["mod.startup_screen"],
     "carlook": ["mod.paint_caliper_livery"],
     "customize_car": ["mod.customize_car_driveselect"],

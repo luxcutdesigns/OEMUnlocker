@@ -2,7 +2,7 @@
 """App changes -> installer build plan (installer/schema/plan.schema.json, oemu.plan/1).
 
 The app keeps the user's changes in its own words (text, picture, touchpad, page_add, ...). translate() turns the
-CHECKED ones into the installer's plan kinds (text, picture, carlook, jar, config). Changes it cannot turn into a plan
+CHECKED ones into the installer's plan kinds (text, picture, carlook, jar, config, file, font). Changes it cannot turn into a plan
 op are left out with a reason, and because the preview (lib/vu.py) is made from the same `included` list, a change
 that cannot be exported is not shown in the preview either.
 
@@ -199,6 +199,27 @@ def menu_tile_changes(prof, status):
     return out, skipped
 
 
+# Cockpit gauges (kind "cockpit"): the runtime reads conf/features.conf DS1_COCKPIT + conf/cockpit.conf (configs.py) and
+# the font core.Paths.COCKPIT_FONT. The font is never shipped: the builder's "font" kind makes it from THIS car's own
+# firmware fonts (cockpit/tools/mkfont.py, needs Pillow). Without them the runtime draws with its built-in PlainFont.
+COCKPIT_FONTS = ("AudiTypeSemiExt_93_100_v22_high_2.ttf", "AudiTypeSemiExtBold_93_100_v11_high_3.ttf")
+COCKPIT_FONT_TARGET = "/mnt/app/eso/oemunlocker/cockpit_font.bin"
+
+
+def cockpit_font_changes(prof, st):
+    """-> (plan changes, [(pseudo change, reason)]) for the cockpit font of this car's train."""
+    import importlib.util
+    what = {"id": "cockpit-font", "title": "Cockpit font (made from this car's own firmware fonts)", "kind": "font"}
+    fonts = os.path.join(paths.FIRMWARE, prof["train"], "unit", "mnt", "app", "eso", "hmi", "fonts")
+    missing = [f for f in COCKPIT_FONTS if not os.path.isfile(os.path.join(fonts, f))]
+    if missing:
+        return [], [(what, "the firmware profile has no %s; the cockpit uses the built-in plain font" % missing[0])]
+    if importlib.util.find_spec("PIL") is None:
+        return [], [(what, "Pillow (PIL) is not installed; the cockpit uses the built-in plain font")]
+    return [{"id": what["id"], "title": what["title"], "kind": "font", "mod": "cockpit", "hw_status": st,
+             "inputs": {"target": COCKPIT_FONT_TARGET}}], []
+
+
 def _modules(fw_dir):
     if not fw_dir:                     # first start: the stock screens of this train are still being extracted
         return {}
@@ -277,6 +298,9 @@ def translate(prof, app_changes, stock_texts, fw_dir, hmi_dir=None):
                                 % inp.get("recipe")))
                 continue
         elif k in RUNTIME_KINDS:
+            if k == "cockpit" and not any(x.get("kind") == "ds1_app" and x.get("checked", True) for x in app_changes):
+                skipped.append((c, "needs the DS1 app (Dyno Spectrum) in the same update"))
+                continue
             runtime.append((c, st))
             included.append(c)
             continue
@@ -298,6 +322,11 @@ def translate(prof, app_changes, stock_texts, fw_dir, hmi_dir=None):
             out.append({"id": _pid("cfg-" + name), "title": "Runtime config %s" % name, "kind": "config",
                         "mod": "runtime", "hw_status": worst,
                         "inputs": {"name": name, "target": "%s/%s" % (configs.CONF_DIR, name), "content": body}})
+        ck = [(c, s) for c, s in runtime if c["kind"] == "cockpit"]
+        if ck:
+            more, why_not = cockpit_font_changes(prof, _worst([s for _, s in ck]))
+            out += more
+            skipped += why_not
         tile = [c for c in rc if c["kind"] == "ds1_app" and (c.get("inputs") or {}).get("launch") != "button"]
         if tile:
             more, why_not = menu_tile_changes(prof, status)

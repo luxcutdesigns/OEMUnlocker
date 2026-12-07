@@ -235,7 +235,7 @@ def _team_status():
         "config_formats": os.path.isfile(j(paths.UNIT, "CONFIG_FORMATS.md")),
         "fec": os.path.isfile(j(paths.PATCHERS, "FEC.json")),
         "patchers": os.path.isfile(j(paths.PATCHERS, "CATALOG.json")),
-        "cockpit": os.path.isfile(j(paths.COCKPIT, "READY")),
+        "cockpit": os.path.isfile(j(paths.COCKPIT, "tools", "mkfont.py")),     # own output path: built, untested on a car
     }
 
 

@@ -101,6 +101,9 @@ build time from THIS train's own `/mnt/app/eso/hmi/fonts` (Audi Type ttf files i
 `<python> -I oemunlocker/cockpit/tools/mkfont.py <fonts dir> <out>` (format: see that tool). PayloadError when
 Pillow is missing (named in the message), the tool or the fonts are missing, or the tool fails.
 Deterministic for one Pillow/FreeType version (checked by the test); another Pillow version may rasterise differently.
+The app planner (2026-12-06) adds one font change (`{"target": "/mnt/app/eso/oemunlocker/cockpit_font.bin"}`) when the
+plan has the cockpit gauges and this train's profile has both Audi Type ttf files and Pillow is installed; else it
+leaves the font out with the reason (the runtime then draws with PlainFont).
 
 ## file -> any unit path
 

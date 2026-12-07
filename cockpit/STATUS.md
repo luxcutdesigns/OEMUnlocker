@@ -26,9 +26,15 @@ OEMUnlocker — (c) Realslow.7 — 7.wolslaeR
 - Displayable id 99 is accepted.
 - The window size: the layout is fitted to the RS7's 800x480 picture; the A7 C7.5 window 33 is 800x298 (*upstream doc*).
 
+- **In the export (2026-12-06):** the app offers "Cockpit gauges" (with the DS1 app) as `BUILT_UNTESTED`
+  (`mod.cockpit_own_path`); no READY file gate any more. A card with it carries `oemu_runtime.jar` (Ds1Cockpit +
+  this package), `conf/features.conf` `DS1_COCKPIT=1`, `conf/cockpit.conf` (`COCKPIT_GAUGES=1`, `FPS=5`) and
+  `cockpit_font.bin` made from the car's own firmware fonts (installer `font` kind). Checked: K3341 export, check_card OK,
+  virtual install + uninstall back to stock; an export without it has none of these files.
+- Old-system cards (third-party player, not ours): cockpit gauges work on the RS7, S6 and S7 (user 2026-12-06).
+
 ## In progress / next
-- Unit runtime team: wire `DisplayableOutput` and the DS1 data into `CockpitData`, and add the `cockpit.conf` format to `unit/CONFIG_FORMATS.md`.
-- Installer team: the unit path for `cockpit_font.bin`, and how the builder calls `mkfont.py` from `firmware/<TRAIN>/unit/mnt/app/eso/hmi/fonts`.
+- A car test of our own path (section 7 of DESIGN).
 
 ## Blocked
 - A car test (section 7 of DESIGN).

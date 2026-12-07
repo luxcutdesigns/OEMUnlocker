@@ -330,22 +330,40 @@
    "notes": ""
   },
   "mod.cockpit_gauges": {
-   "title": "DS1 gauges on the virtual cockpit (H.264 into stream-player + libgal_hook)",
+   "title": "DS1 gauges on the virtual cockpit, old-system cards (H.264 into stream-player + libgal_hook)",
    "kind": "mod",
    "status": "VERIFIED_ON_CAR",
    "per_car": {
     "rs7": "VERIFIED_ON_CAR (v42 11-28, own player v89 12-02: 'player_running=yes')",
-    "s6": "no evidence ('cockpit: gauges off')",
-    "s7": "no evidence (DS1_COCKPIT=0)"
+    "s6": "VERIFIED_ON_CAR (user 2026-12-06: cockpit gauges work on the car (old-system card))",
+    "s7": "VERIFIED_ON_CAR (user 2026-12-06: cockpit gauges work on the car (old-system card))"
    },
    "evidence": [
     "PROJECT_STATUS.md L204 photo",
     "PROJECT_STATUS.md L65 'OWN COCKPIT PLAYER WORKS on the RS7'",
-    "RS7_card_2026-12-02\\run_logs_v89b_2\\context_check.txt"
+    "RS7_card_2026-12-02\\run_logs_v89b_2\\context_check.txt",
+    "user report 2026-12-06: the cockpit gauges work on the S6 and the S7 too (old-system cards)"
    ],
-   "what_the_car_does": "Gauges show in the cluster; boost digits overlapped (photo); player ends on 'no DS1 data'/'Bad socket'.",
+   "what_the_car_does": "Gauges show in the cluster (RS7, S6, S7, old-system cards); boost digits overlapped (photo); player ended on 'no DS1 data'/'Bad socket'. OEMUnlocker's export uses its own output instead (untested).",
    "evidence_older_than_v101": "yes: v66 cockpit.txt, v70/v90 styles",
-   "notes": "The working path uses mib-cluster-map parts that the contract forbids, so the rebuild's own cockpit path has NO car status yet. Art fitted to RS7 dials only. Sandbox defaults gauges ON; Java defaults OFF."
+   "notes": "Works on the car (RS7, S6, S7) with the old-system cards. That path uses mib-cluster-map parts the contract forbids, so OEMUnlocker does not ship it: its export uses its own output path, mod.cockpit_own_path (built, not yet confirmed on a car). Art fitted to RS7 dials only. Sandbox defaults gauges ON; Java defaults OFF."
+  },
+  "mod.cockpit_own_path": {
+   "title": "DS1 gauges on the virtual cockpit, OEMUnlocker's own output (DSI image displayable on the NAV/map tab)",
+   "kind": "mod",
+   "status": "BUILT_UNTESTED",
+   "per_car": {
+    "rs7": "no evidence (not on a car yet)",
+    "s6": "no evidence (not on a car yet)",
+    "s7": "no evidence (not on a car yet)"
+   },
+   "evidence": [
+    "cockpit/DESIGN.md option A (Ds1Cockpit -> cockpit.output.DisplayableOutput)",
+    "cockpit/STATUS.md: PC decode checks only"
+   ],
+   "what_the_car_does": "Built, not tested on a car yet. Needs the virtual cockpit with map in the cluster already coded; shows on the NAV/map tab.",
+   "evidence_older_than_v101": "",
+   "notes": "Built, not tested on a car yet. Needs the virtual cockpit with map in the cluster already coded; shows on the NAV/map tab. The old-system cards' cockpit gauges (mod.cockpit_gauges) work on RS7, S6 and S7."
   },
   "issue.cockpit_digits_overlap": {
    "title": "Cockpit boost digits drawn over each other",
@@ -1187,5 +1205,5 @@
    "notes": ""
   }
  },
- "items_sha256": "e448527bc14a0c5e51a375a3ae48959ba019dcc747be3933367ff76589d557b2"
+ "items_sha256": "ab830d5bc8a9881ec48dfd480136f07a8e4790f3cc2e1e878650267bbfe28780"
 }

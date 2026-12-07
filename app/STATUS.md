@@ -116,6 +116,14 @@ paint only with a paint change).
   percent, error); progress bar above the emulator + indicator in the top bar, polled every second.
 - Faster preview: vu._fast_fw makes the extraction output directly when lsd.jxe and lang_data.zip are unchanged
   (byte-identical to the tool's output, checked file by file). K3341 S7 plan: 56 s -> 13 s.
+- Cockpit gauges in Export (no cockpit/READY gate): available with the DS1 app, badge BUILT_UNTESTED
+  (registry `mod.cockpit_own_path`, hw.ALIAS cockpit), note "Built, not tested on a car yet. Needs the virtual cockpit
+  with map in the cluster already coded; shows on the NAV/map tab." Planner adds `conf/cockpit.conf`
+  (COCKPIT_GAUGES=1, COCKPIT_STYLE=stock, FPS=5) and a `font` change (cockpit_font.bin from the train's own fonts;
+  left out with the reason if the fonts or Pillow are missing); cockpit without the DS1 app is left out with the
+  reason. The old-system cards' gauges work on RS7/S6/S7 (`mod.cockpit_gauges` VERIFIED_ON_CAR, user 2026-12-06).
+  Test: throwaway K3341 profile, export on -> check_card OK, conf+font+jar on the card, virtual install + uninstall =
+  stock; export off -> none of them; profile and exports deleted.
 
 ## Contract questions
 1. Installer: `virtual_install.py` refuses a `--plan-only` card ("no oemunlocker/sha256.awk"), so the preview

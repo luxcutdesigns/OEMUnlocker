@@ -31,7 +31,7 @@
   {"id": "ds1_app", "title": "DS1 app (Dyno Spectrum)", "kinds": ["ds1_app"], "how": "form",
    "desc": "Live data, gauges, logging and fault codes from a DS1 over Wi-Fi. Launch from a bottom-left button (default) or from a MENU tile (needs Audi connect)."},
   {"id": "cockpit", "title": "Cockpit gauges (virtual cockpit)", "kinds": ["cockpit"], "how": "form", "requires_mod": "ds1_app",
-   "waits_for": "cockpit", "desc": "DS1 gauges on the virtual cockpit's map area. Needs our own cockpit player (cockpit team)."},
+   "desc": "DS1 gauges on the virtual cockpit's NAV/map tab (OEMUnlocker's own output; the font is made from your car's own firmware). Untested on a car: built, not tested on a car yet. Needs the DS1 app and the virtual cockpit with map in the cluster already coded."},
   {"id": "customize_car", "title": "Customize Car", "kinds": ["carlook"], "how": "edit_car",
    "desc": "Paint, wheels, trims and other car-look choices shown by the MMI car model."},
   {"id": "startup", "title": "Startup screen", "kinds": ["startup"], "how": "form",

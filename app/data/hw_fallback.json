@@ -10,7 +10,7 @@
   "kind:touchpad": {"status": "BUILT_UNTESTED", "note": "Touch pad 1-6 remap: built in earlier packages, never confirmed on the car."},
   "kind:star_button": {"status": "BUILT_UNTESTED", "note": "Star key assignment (v65). On heated-wheel cars only HOLD is free (press = wheel heating)."},
   "kind:ds1_app": {"status": "BUILT_UNTESTED", "note": "Earlier DS1 app builds worked on the car (v25 live list, v26 gauges + logging, v40 fault codes); the rebuilt runtime is not on a car yet."},
-  "kind:cockpit": {"status": "BUILT_UNTESTED", "note": "Cockpit gauges worked on the car in v42 with a third-party stream player that is no longer used. Our own player (cockpit/) is not built yet."},
+  "kind:cockpit": {"status": "BUILT_UNTESTED", "note": "Built, not tested on a car yet: OEMUnlocker's own output path (DSI image on the NAV/map tab). The old-system cards' cockpit gauges work on the car (RS7 v42; S6 and S7, user 2026-12-06)."},
   "kind:startup": {"status": "BUILT_UNTESTED", "note": "Startup screen format decoded (.canim/.raw2.zlib); never installed on a car."},
   "kind:rsmode_name": {"status": "BUILT_UNTESTED", "note": "A text change of the Drive select 'Individual' name."},
   "kind:fec": {"status": "BUILT_UNTESTED", "note": "FEC/SWaP codes need a patched unit (third-party patcher)."},

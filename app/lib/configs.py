@@ -18,7 +18,7 @@ PAGE_ID = re.compile(r"^[a-z0-9_]{1,24}$")
 def build(changes, car):
     """changes = the app changes that go into the plan (dicts with kind, inputs)."""
     feat = {}
-    tp, ds1 = {}, {}
+    tp, ds1, cockpit = {}, {}, {}
     entries, pages, items = [], [], []
     for c in changes:
         k, inp = c["kind"], c.get("inputs") or {}
@@ -41,6 +41,9 @@ def build(changes, car):
             ds1["LAUNCH_MODE"] = "button" if inp.get("launch") == "button" else "app"
         elif k == "cockpit":
             feat["DS1_COCKPIT"] = "1"
+            # CONFIG_FORMATS section 5: chosen in the export = gauges on (the DS1 page can switch them off, kept in
+            # state/cockpit.conf); FPS 5 = the cockpit output's design target (cockpit/DESIGN.md, maxFps 5)
+            cockpit.update({"COCKPIT_GAUGES": "1", "COCKPIT_STYLE": "stock", "FPS": "5"})
         elif k == "page_add" and isinstance(inp.get("page"), dict):
             p = inp["page"]
             if PAGE_ID.match(str(p.get("id", ""))):
@@ -70,6 +73,8 @@ def build(changes, car):
         files["touchpad.conf"] = _kv(tp)
     if ds1:
         files["ds1.conf"] = _kv(ds1)
+    if cockpit:
+        files["cockpit.conf"] = _kv(cockpit)
     if pages:
         files["pages.json"] = json.dumps({"schema": "oemu.pages/1", "entries": entries, "pages": pages},
                                          ensure_ascii=False, indent=1) + "\n"

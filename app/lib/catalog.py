@@ -12,6 +12,9 @@ import os
 from . import hw, paths
 
 _TEXT_EXT = (".txt", ".md", ".license", ".licence", "")
+COCKPIT_NOTE = ("Built, not tested on a car yet. Needs the virtual cockpit with map in the cluster already coded; shows "
+                "on the NAV/map tab. (The old-system cards' cockpit gauges work on the RS7, S6 and S7; this export uses "
+                "OEMUnlocker's own output path.)")
 
 
 def _json(p):
@@ -42,9 +45,8 @@ def mods_for(prof):
             e["available"], e["why"] = False, "Preview only: it cannot go into an update yet. " + (h.get("note") or "")
         if h["status"] == "NOT_POSSIBLE":
             e["available"], e["why"] = False, h.get("note") or h.get("why") or "not possible on this unit"
-        if m.get("waits_for") == "cockpit" and not os.path.isfile(os.path.join(paths.COCKPIT, "READY")):
-            e["available"], e["why"] = False, ("Waiting for the cockpit team's own player (no third-party player is "
-                                               "used any more). Shown so you know it is coming.")
+        if m["id"] == "cockpit":
+            e["note_car"] = COCKPIT_NOTE
         if m["id"] == "star_button" and prof.get("heated_wheel"):
             e["note_car"] = ("Your car has a heated steering wheel: only HOLD can be assigned (heated-wheel button hold and "
                              "'Teach the steering wheel button': built, not yet tested on a car).")

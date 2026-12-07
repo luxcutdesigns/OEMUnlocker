@@ -28,10 +28,7 @@ TRAINS = [
 
 # the registry keeps what the car showed with the earlier packages; where the release ships a NEW way of doing it
 # (ARCHITECTURE.md section 8), the README shows the release's status
-RELEASE_OVERRIDE = {
-    "mod.cockpit_gauges": ("BUILT_UNTESTED", "Only the old third-party player path was seen working on a car; "
-                           "OEMUnlocker's own cockpit path is built and untested."),
-}
+RELEASE_OVERRIDE = {}       # none now: the registry itself splits the cockpit into the old cards' path and our own
 
 
 def esc(s):

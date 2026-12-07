@@ -74,7 +74,7 @@ shows the same status beside every change and warns on anything that is not veri
 | `HN+R_US_AU_K0942` | MMI 3G+ | Not yet (coming later). |
 | `other MHI2 trains` | MHI2 High | Add your firmware and try; please report (see CONTRIBUTING.md). |
 
-### Mods (19 Verified, 19 Untested, 6 Broken, 4 Not possible, 4 Preview only)
+### Mods (20 Verified, 19 Untested, 6 Broken, 4 Not possible, 4 Preview only)
 
 **Verified** = seen working on at least one real car. **Untested** = built, never confirmed on a car. **Broken** = known not to work on a car. **Not possible** = the MMI cannot do it. **Preview only** = shown in the emulator, never exported.
 
@@ -84,6 +84,7 @@ Important: "Verified" means the feature was seen working on a real car with an e
 |---|---|---|
 | 3D car angle on drive select (angle list) | **Verified** |  |
 | RealSlow.7 car body (v6 mesh, grille, titanium trim) in content.kzb | **Verified** |  |
+| DS1 gauges on the virtual cockpit, old-system cards (H.264 into stream-player + libgal_hook) | **Verified** | Gauges show in the cluster (RS7, S6, S7, old-system cards); boost digits overlapped (photo); player ended on 'no DS1 data'/'Bad socket'. OEMUnlocker's export uses its own output instead (untested). |
 | Customize Car key + own glass pages on Audi drive select | **Verified** |  |
 | DS1 (Dyno Spectrum) gauge page in the MMI browser (ds1ui.html via Ds1Web) | **Verified** | The DS1 app works on the car (RS7, S7; user 2026-12-06). On cars without Audi connect only the MENU label positions are off (issue.menu_labels_shifted_no_connect), not the app. customer S6 v80 (no Wi-Fi creds on the card |
 | Corner soft keys -> 4 DS1 screens / knob control | **Verified** |  |
@@ -104,7 +105,7 @@ Important: "Verified" means the feature was seen working on a real car with an e
 | Auto-run on card insert (Swdlautorun.txt) | **Untested** |  |
 | 'Teach the steering wheel button' (learn the button's key code, Setup MMI) | **Untested** |  |
 | Camera/parking screen car picture (RealSlow.7 bonnet) | **Untested** |  |
-| DS1 gauges on the virtual cockpit (H.264 into stream-player + libgal_hook) | **Untested** | Only the old third-party player path was seen working on a car; OEMUnlocker's own cockpit path is built and untested. |
+| DS1 gauges on the virtual cockpit, OEMUnlocker's own output (DSI image displayable on the NAV/map tab) | **Untested** | Built, not tested on a car yet. Needs the virtual cockpit with map in the cluster already coded; shows on the NAV/map tab. |
 | Trace logs only with DEBUG_LOGS.txt on the card (v101) | **Untested** |  |
 | DS1 warnings as MMI pop-up dialog (#albar, v97) | **Untested** |  |
 | DS1 page extras: presets, gauge styles/sizes, maps switch, dyno/compare/flash/history/timers, splash, status line | **Untested** |  |
