@@ -59,11 +59,11 @@ tick it**.
 | 3D car (drive select, CAR menu) | your car's own Audi model, read from your firmware | the lowered RealSlow.7 RS 7 body (grille restore, trim split, texture-seam fix) |
 | Wheels | stock wheels; Customize Car > Rims offers the other C7 cars' wheels | add **Stance SF10** wheels (separate tick) with the "SF10 Grey" rim finish |
 | How to turn it on | nothing to do | car panel > **RealSlow.7 options**: tick "RealSlow.7 body" and/or "Stance SF10 wheels" |
-| Setup MMI > Customize Car > **Car model** | first row = your own model, e.g. **"RS 7 Sportback (Factory)"**, then the other C7 cars (A6/S6 sedan, A6/S6/RS 6 Avant, A6 allroad, A7/S7/RS 7 Sportback) | first row = **"RealSlow.7 RS 7 body"**; the other C7 cars as usual |
-| Back to standard | Car model > your "(Factory)" row | export again without the tick, or uninstall |
+| Setup MMI > Customize Car > **Car model** | first row = the model your car shows from the factory, then the other C7 cars. A stock **RS 7 shows the A7 model**, so its menu reads **"A7 Sportback (Factory)"** and offers **"RS 7 Sportback"** | the RS 7 row reads **"RealSlow.7 RS 7 body"**: pick it to see the body |
+| Back to standard | Car model > "RS 7 Sportback" (standard RS 7) or the "(Factory)" row | export again without the tick, or uninstall |
 | Status | the Setup MMI Customize Car menu of this release: not tested on a car yet | body and SF10 = the same bytes as the owner's RS 7 (seen working on that car); not tested on another car |
 
-Every stock car (A6, S6, A7, S7, RS 6...) also gets the **standard RS 7 Sportback** in Car model. The RealSlow.7
+Every stock car (A6, S6, A7, S7, RS 6, and the RS 7 itself) gets the **standard RS 7 Sportback** in Car model. The RealSlow.7
 files only change the RS 7 3D model, never the rest of the MMI, and need the stock RS 7 `content.kzb` of the
 K3341/K3324/K3663 firmware (the builder checks the whole file first and refuses anything else).
 

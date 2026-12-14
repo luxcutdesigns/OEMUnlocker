@@ -11,11 +11,11 @@ confirmed on a car yet. Most of v1.5 is **built, not tested on a car**.
   your firmware has (A6/S6 sedan, A6 hybrid, A6 L, A6 L e-tron, A6/S6/RS 6 Avant, A6 allroad, A7/S7/RS 7
   Sportback). The car panel and the CAR key / drive select show **your car's own stock 3D car**, exported from your
   own firmware (no old sandbox data any more).
-- **Standard RS 7 for stock cars**: Setup MMI > Customize Car > Car model lists every other C7 car, the stock
-  **RS 7 Sportback** included. The first row is your own car by name, e.g. **"RS 7 Sportback (Factory)"**, so a stock
-  RS 7 can always go back to the standard Audi model.
+- **Standard RS 7 for stock cars**: Setup MMI > Customize Car > Car model offers the stock **RS 7 Sportback** on
+  every car. A stock RS 7 shows the A7 model from the factory, so its menu is built on that scene: **"A7 Sportback
+  (Factory)"** first, **"RS 7 Sportback"** to show the RS 7 (same as the customer cards' fix of 2026-12-14).
 - **RealSlow.7 options** (car panel, RS 7 only, **off unless you tick them**): the RealSlow.7 RS 7 body and the Stance
-  SF10 wheels (+ "SF10 Grey" rim finish). With the body ticked, the first Car model row reads "RealSlow.7 RS 7 body".
+  SF10 wheels (+ "SF10 Grey" rim finish). With the body ticked, the RS 7 row in Car model reads "RealSlow.7 RS 7 body".
   The public recipes hold only the new bytes, no Audi bytes: the builder checks your whole stock `content.kzb` first.
   See "Stock car or the RealSlow.7 RS 7" in the README.
 

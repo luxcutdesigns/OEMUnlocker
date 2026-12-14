@@ -120,8 +120,8 @@ function form(m) {
     const o = (f, lbl) => `<span>${lbl}</span><select data-f="${f}"><option value="1" ${v[f] !== '0' ? 'selected' : ''}>In the menu</option><option value="0" ${v[f] === '0' ? 'selected' : ''}>Left out</option></select>`;
     return `<div class="form-grid">${o('model', 'Car model (the other 3D cars of the firmware)')}${o('paint', 'Paint (9 Audi colours)')}${o('rims', 'Rims (the other cars\' wheels, 20-spoke; SF10 with the RS 7 opt-in)')}${o('rim_finish', 'Rim finish (9 finishes; SF10 Grey with SF10)')}${o('caliper', 'Brake calipers (7 colours)')}${o('brake_disc', 'Brake discs (3 finishes)')}${o('grille', 'Grille (5 colours)')}${o('trim', 'Exterior trim, RS 7 body (7 finishes)')}${o('interior', 'Interior (7 colours)')}${o('angle', 'Car angle (-8..+45 deg, every car)')}</div>
       <p class="hint">Every group also has "Factory" (and "As exported" when Edit the car changed it). In Car model the
-      Factory row carries your car's own model name, e.g. "RS 7 Sportback (Factory)": the standard Audi model, so a stock car
-      can always go back to it (the RealSlow.7 body is a separate opt-in, RS 7 only). A choice is written on the car;
+      Factory row names the model your car shows from the factory. A stock RS 7 shows the A7 model, so its menu reads
+      "A7 Sportback (Factory)" with "RS 7 Sportback" as a choice (with the RealSlow.7 body opt-in, that choice is "RealSlow.7 RS 7 body"). A choice is written on the car;
       restart the MMI (the menu's last line, press twice) to see it. Car model is left out on the A6 allroad (its drive select
       scene has its own copy of the body, nothing to point at another car). The groups are the car panel's own choices, so a look
       exported from Edit the car shows by name. The RealSlow.7 body is not a menu line: its 141 KB of mesh bytes do not fit the

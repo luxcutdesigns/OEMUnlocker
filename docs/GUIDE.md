@@ -80,9 +80,9 @@ You can keep several cars; the wizard lists them.
   cockpit gauges, FEC codes...). Each shows its status: **Verified**, **Untested**, **Broken**, **Not possible**,
   **Preview only**.
 - **Customize Car** (Available mods, on by default): adds Setup MMI > Customize Car on the car: Car model, paint,
-  rims, rim finish, calipers, brake discs, grille, trim, interior, car angle. In **Car model** the first row is your
-  own car, e.g. "RS 7 Sportback (Factory)" = the standard Audi model; every other C7 car (the RS 7 Sportback
-  included) is offered too.
+  rims, rim finish, calipers, brake discs, grille, trim, interior, car angle. In **Car model** the first row is the
+  model your car shows from the factory. A stock RS 7 shows the A7 model, so it reads "A7 Sportback (Factory)" and
+  "RS 7 Sportback" puts the standard RS 7 on screen; every other C7 car is offered too.
 - **RealSlow.7 options** (car panel, RS 7 only, off unless ticked): the RealSlow.7 RS 7 body and Stance SF10
   wheels. Leave them off for the standard RS 7. See "Stock car or the RealSlow.7 RS 7" in the README.
 - **DS1 app**: enter the DS1's own Wi-Fi name and password if you want the card to join it (joining from the MMI

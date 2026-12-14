@@ -125,6 +125,12 @@ def _value_choices(T):
     return ch
 
 
+# the drive select scene a car really SHOWS, when it is not its own variant's scene (user 2026-12-14, own RS 7: a stock
+# RS 7 shows the A7 model; the old Car look Model line also wrote the A7 scene). So an RS 7's Customize Car groups are
+# built on the A7 scene: "A7 Sportback (Factory)" + "RS 7 Sportback". S7 / S6: not known yet, own scene kept.
+SHOWN_SCENE = {"AU573_RS7_PA": "AU573_A7_PA"}
+
+
 def carlook_menu_params(inp=None, variant=None, sf10=False, body=False):
     """the Customize Car menu groups (paint presets of web/js/car/carlook_data.json, caliper colours, car angle;
     custmenu: Car model, Rims, Rim finish); inp may switch a group off (paint / caliper / angle / model / rims /
@@ -136,15 +142,16 @@ def carlook_menu_params(inp=None, variant=None, sf10=False, body=False):
     groups = []
     on = lambda k: str(inp.get(k, "1")) != "0"
     models = []
+    car_variant, variant = variant, SHOWN_SCENE.get(variant, variant)
     if variant:
         _, cars = _carlook_variants()
         if on("model") and variant != "AU572_Allroad_PA":       # the allroad drive select has no Exterior placeholder
             models = [v for v, _ in cars if v != variant]
-            own = dict(cars).get(variant)                         # stock cars: their own model by name, e.g.
+            own = dict(cars).get(variant)                         # the model the car shows by name, e.g.
             groups.append({"name": "Car model", "recipe": "model",  # "RS 7 Sportback (Factory)" = the standard model
-                           **({"factory": "RealSlow.7 RS 7 body" if body else ("%s (Factory)" % own)[:40]} if own else {}),
-                           "choices": [{"name": lbl, "params": {"variant": variant, "model": v}} for v, lbl in cars
-                                       if v != variant]})
+                           **({"factory": ("%s (Factory)" % own)[:40]} if own else {}),
+                           "choices": [{"name": "RealSlow.7 RS 7 body" if body and v == "AU573_RS7_PA" else lbl,
+                                        "params": {"variant": variant, "model": v}} for v, lbl in cars if v != variant]})
     if str(inp.get("paint", "1")) != "0":
         ch = []
         try:
@@ -157,7 +164,7 @@ def carlook_menu_params(inp=None, variant=None, sf10=False, body=False):
         if ch:
             groups.append({"name": "Paint", "recipe": "paint", "choices": ch})
     if variant and on("rims"):
-        designs = RIM_DESIGNS + ([SF10_RIM] if sf10 and variant == "AU573_RS7_PA" else [])
+        designs = RIM_DESIGNS + ([SF10_RIM] if sf10 and car_variant == "AU573_RS7_PA" else [])
         groups.append({"name": "Rims", "recipe": "rims", "choices": [
             {"name": lbl, "params": {"variant": variant, "wheels": w, "models": models}} for w, lbl in designs]})
     if on("rim_finish"):
