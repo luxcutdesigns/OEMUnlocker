@@ -2,7 +2,8 @@
 """OEMUnlocker by Realslow.7 (Instagram @realslow.7) - desktop launcher.
 
 Double-click. Starts the local server (port 8777, no console window), opens the app in its own Edge/Chrome app
-window and stops the server when that window is closed. If it is already running, opens another window.
+window and stops the server when that window is closed. If it is already running, opens another window, unless
+that server runs older code than the files on disk (lib/codever.py): then it is stopped and a fresh one started.
 Log: app/oemunlocker_app.log
 """
 import os
@@ -56,11 +57,62 @@ def open_window():
     return True
 
 
+def running_code():
+    """The code fingerprint of the server on PORT (lib/codever.py), or None (old server without it / no answer)."""
+    import json
+    import urllib.request
+    try:
+        with urllib.request.urlopen("http://127.0.0.1:%d/api/info" % PORT, timeout=5) as r:
+            return json.loads(r.read().decode("utf-8")).get("code")
+    except Exception:
+        return None
+
+
+def port_owner():
+    """PID of the process listening on 127.0.0.1:PORT (netstat -ano), or None."""
+    try:
+        out = subprocess.run(["netstat", "-ano", "-p", "TCP"], capture_output=True, text=True, timeout=20,
+                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout
+    except Exception:
+        return None
+    for ln in out.splitlines():
+        f = ln.split()
+        if len(f) >= 5 and f[0] == "TCP" and f[1].endswith(":%d" % PORT) and f[3] == "LISTENING":
+            return int(f[4])
+    return None
+
+
+def stop_stale_server():
+    """A server started before the app's code changed keeps the old code (2026-12-07: the RS7 card was exported by a
+    server from the day before and missed cockpit.conf). Stop it (only a python process) so a fresh one starts."""
+    pid = port_owner()
+    if not pid:
+        return False
+    try:
+        info = subprocess.run(["tasklist", "/FI", "PID eq %d" % pid, "/FO", "CSV", "/NH"], capture_output=True,
+                              text=True, timeout=20, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout
+    except Exception:
+        info = ""
+    if "python" not in info.lower():
+        print("port %d is used by another program (%s); not stopped" % (PORT, info.strip()[:80]))
+        return False
+    subprocess.run(["taskkill", "/PID", str(pid), "/F"], capture_output=True,
+                   creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    for _ in range(50):
+        if not port_in_use():
+            print("stopped the old server (pid %d): it was running older code" % pid)
+            return True
+        time.sleep(0.2)
+    return False
+
+
 def main():
     if port_in_use():
-        print("server already running, opening window only")
-        open_window()
-        return
+        from lib import codever
+        if running_code() == codever.fingerprint() or not stop_stale_server():
+            print("server already running, opening window only")
+            open_window()
+            return
     import server
     srv = server.make_server(PORT)
     threading.Thread(target=srv.serve_forever, daemon=True).start()

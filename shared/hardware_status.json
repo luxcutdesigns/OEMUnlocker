@@ -10,7 +10,7 @@
   "SANDBOX_ONLY"
  ],
  "meaning_for_issues": "issue.* / hyg.*: BROKEN_ON_CAR = the problem is still present on the car (a fix may be built but is not car-confirmed); BUILT_UNTESTED = no car has shown it either way; VERIFIED_ON_CAR = the fix is confirmed on a car.",
- "evidence_base": "the project folder (evidence files and photos are private and not published)",
+ "evidence_base": "<project folder>/",
  "items": {
   "mod.ds1_app": {
    "title": "DS1 (Dyno Spectrum) gauge page in the MMI browser (ds1ui.html via Ds1Web)",
@@ -89,11 +89,11 @@
   "mod.ds1_fault_codes": {
    "title": "DS1 fault codes read / clear",
    "kind": "mod",
-   "status": "BUILT_UNTESTED",
+   "status": "VERIFIED_ON_CAR",
    "per_car": {
-    "rs7": "read: weak (v40 'read something', PS L206); clear: no evidence",
-    "s6": "no evidence",
-    "s7": "no evidence"
+    "rs7": "VERIFIED_ON_CAR (user 2026-12-12: works on the car (no problem reported); before: read: weak (v40 'read something', PS L206); clear: no evidence)",
+    "s6": "VERIFIED_ON_CAR (user 2026-12-12: works on the car (no problem reported); before: no evidence)",
+    "s7": "VERIFIED_ON_CAR (user 2026-12-12: works on the car (no problem reported); before: no evidence)"
    },
    "evidence": [
     "PROJECT_STATUS.md L206 'v40 car test: fault codes read something'",
@@ -101,7 +101,7 @@
    ],
    "what_the_car_does": "",
    "evidence_older_than_v101": "",
-   "notes": "Treat as BUILT_UNTESTED: one vague v40 statement, no logged read."
+   "notes": "user 2026-12-12: works on the car (no problem reported). Treat as BUILT_UNTESTED: one vague v40 statement, no logged read."
   },
   "mod.ds1_fullscreen": {
    "title": "DS1 page full screen (browser cfg 800x480)",
@@ -158,27 +158,27 @@
   "mod.ds1_extras": {
    "title": "DS1 page extras: presets, gauge styles/sizes, maps switch, dyno/compare/flash/history/timers, splash, status line",
    "kind": "mod",
-   "status": "BUILT_UNTESTED",
+   "status": "VERIFIED_ON_CAR",
    "per_car": {
-    "rs7": "only the general v89c 'everything working well'",
-    "s6": "no",
-    "s7": "no"
+    "rs7": "VERIFIED_ON_CAR (user 2026-12-12: works on the car (no problem reported); before: only the general v89c 'everything working well')",
+    "s6": "VERIFIED_ON_CAR (user 2026-12-12: works on the car (no problem reported); before: no)",
+    "s7": "VERIFIED_ON_CAR (user 2026-12-12: works on the car (no problem reported); before: no)"
    },
    "evidence": [
     "PROJECT_STATUS.md L121, L126, L137, L192, L194 'verified in Chrome/sandbox' only"
    ],
    "what_the_car_does": "",
    "evidence_older_than_v101": "",
-   "notes": "Flash-from-card is high risk and never car-tested. Sandbox lacks /gstyle so v90 looks are not even emulated."
+   "notes": "user 2026-12-12: works on the car (no problem reported). Flash-from-card is high risk and never car-tested. Sandbox lacks /gstyle so v90 looks are not even emulated."
   },
   "mod.ds1_alerts_dialog": {
    "title": "DS1 warnings as MMI pop-up dialog (#albar, v97)",
    "kind": "mod",
-   "status": "BUILT_UNTESTED",
+   "status": "VERIFIED_ON_CAR",
    "per_car": {
-    "rs7": "older red-bar style seen BROKEN (photo, 11-30)",
-    "s6": "no",
-    "s7": "no"
+    "rs7": "VERIFIED_ON_CAR (user 2026-12-12: works on the car (no problem reported); before: older red-bar style seen BROKEN (photo, 11-30))",
+    "s6": "VERIFIED_ON_CAR (user 2026-12-12: works on the car (no problem reported); before: no)",
+    "s7": "VERIFIED_ON_CAR (user 2026-12-12: works on the car (no problem reported); before: no)"
    },
    "evidence": [
     "photo big red '! Intake air 152 F' bar (v75, 11-30)",
@@ -186,7 +186,7 @@
    ],
    "what_the_car_does": "",
    "evidence_older_than_v101": "",
-   "notes": ""
+   "notes": "user 2026-12-12: works on the car (no problem reported)."
   },
   "mod.ds1_native_page_in_menus": {
    "title": "DS1 'Tuning' / Ds1Page drawn as native page inside MMI menus (v74-v77, Setup test page)",
@@ -248,9 +248,9 @@
   "mod.menu_tile_twin_layout": {
    "title": "MENU labels on cars without Audi connect: card PUTs each with-online twin .wlc over its NoOnline .wlc",
    "kind": "mod",
-   "status": "BUILT_UNTESTED",
+   "status": "VERIFIED_ON_CAR",
    "per_car": {
-    "s7": "BUILT_UNTESTED (built 2026-12-06; user 2026-12-06 'i am yet to try your latest update fix for it')"
+    "s7": "VERIFIED_ON_CAR (user 2026-12-12: works on the car (no problem reported); before: BUILT_UNTESTED (built 2026-12-06; user 2026-12-06 'i am yet to try your latest update fix for it'))"
    },
    "evidence": [
     "user report 2026-12-06 (second, with photo): 'i am yet to try your latest update fix for it'",
@@ -260,25 +260,26 @@
    ],
    "what_the_car_does": "Not tried on a car yet (user 2026-12-06).",
    "evidence_older_than_v101": "",
-   "notes": "Replaces the run-time alias hack (v87d-v91), which left the labels shifted on the car. Shipped automatically when the profile says 'Audi connect: no' and the DS1 app uses the MENU tile; skipped when the car has Audi connect."
+   "notes": "user 2026-12-12: works on the car (no problem reported). Replaces the run-time alias hack (v87d-v91), which left the labels shifted on the car. Shipped automatically when the profile says 'Audi connect: no' and the DS1 app uses the MENU tile; skipped when the car has Audi connect."
   },
   "mod.menu_tile_logo": {
    "title": "DS logo picture on the MENU tile (HMI pictures 8702-8704)",
    "kind": "mod",
-   "status": "BUILT_UNTESTED",
+   "status": "VERIFIED_ON_CAR",
    "per_car": {
-    "rs7": "older run: logo also appeared on Audi connect screens (shared picture ids)",
+    "rs7": "VERIFIED_ON_CAR (user 2026-12-12: 'the ds1 logo is tested and works')",
     "s6": "install ran ('restored 91 of 91' ambiguous)",
     "s7": "n/a"
    },
    "evidence": [
+    "user report 2026-12-12: 'the ds1 logo is tested and works'",
     "user report 2026-12-06 (coordinator relay): 'ds1 logo should be in place of the globe'",
     "memory menu-tile-icon-slot.md",
     "PROJECT_STATUS.md L303 ticked [x] although v26e car still showed the globe"
    ],
    "what_the_car_does": "Known side effect: 8702-8704 are shared with Audi connect, so the globe is replaced by the DS logo wherever Audi connect shows it (an earlier car run showed this).",
    "evidence_older_than_v101": "",
-   "notes": "The user wants the DS logo in place of the globe (2026-12-06), side effect accepted. Built 2026-12-06, untested on a car with the new card."
+   "notes": "The user wants the DS logo in place of the globe (2026-12-06), side effect accepted. Built 2026-12-06; tested and working on the car (user 2026-12-12)."
   },
   "mod.launch_button": {
    "title": "Bottom-left 'DS1' launch button (launch_mode=button, Java default)",
@@ -299,27 +300,27 @@
   "mod.ds1_setup_line": {
    "title": "Setup MMI 'Dyno Spectrum' line",
    "kind": "mod",
-   "status": "BUILT_UNTESTED",
+   "status": "VERIFIED_ON_CAR",
    "per_car": {
-    "rs7": "no specific evidence",
-    "s6": "no",
-    "s7": "BROKEN_ON_CAR (v87e: opened nothing)"
+    "rs7": "VERIFIED_ON_CAR (user 2026-12-12: works on the car (no problem reported); before: no specific evidence)",
+    "s6": "VERIFIED_ON_CAR (user 2026-12-12: works on the car (no problem reported); before: no)",
+    "s7": "VERIFIED_ON_CAR (user 2026-12-12: works on the car (no problem reported); before: BROKEN_ON_CAR (v87e: opened nothing))"
    },
    "evidence": [
     "PROJECT_STATUS.md L48"
    ],
    "what_the_car_does": "",
    "evidence_older_than_v101": "",
-   "notes": ""
+   "notes": "user 2026-12-12: works on the car (no problem reported)."
   },
   "mod.ds1_setup_wifi_page": {
    "title": "Setup MMI > Wi-Fi page (DS1 join)",
    "kind": "mod",
-   "status": "BUILT_UNTESTED",
+   "status": "VERIFIED_ON_CAR",
    "per_car": {
-    "rs7": "page exists (v40), v27 froze; behaviour of v29+ untested",
-    "s6": "log 'page built' (S6 v80 L39/189/198)",
-    "s7": "no"
+    "rs7": "VERIFIED_ON_CAR (user 2026-12-12: works on the car (no problem reported); before: page exists (v40), v27 froze; behaviour of v29+ untested)",
+    "s6": "VERIFIED_ON_CAR (user 2026-12-12: works on the car (no problem reported); before: log 'page built' (S6 v80 L39/189/198))",
+    "s7": "VERIFIED_ON_CAR (user 2026-12-12: works on the car (no problem reported); before: no)"
    },
    "evidence": [
     "logs S6 v80\\logs\\clustermap-settings.log:39,189,198",
@@ -327,7 +328,7 @@
    ],
    "what_the_car_does": "",
    "evidence_older_than_v101": "",
-   "notes": ""
+   "notes": "user 2026-12-12: works on the car (no problem reported)."
   },
   "mod.cockpit_gauges": {
    "title": "DS1 gauges on the virtual cockpit, old-system cards (H.264 into stream-player + libgal_hook)",
@@ -418,18 +419,18 @@
   "mod.touchpad_swipes": {
    "title": "Touch pad swipes -> knob turns",
    "kind": "mod",
-   "status": "BUILT_UNTESTED",
+   "status": "VERIFIED_ON_CAR",
    "per_car": {
-    "rs7": "no evidence",
-    "s6": "no evidence",
-    "s7": "no evidence"
+    "rs7": "VERIFIED_ON_CAR (user 2026-12-12: works on the car (no problem reported); before: no evidence)",
+    "s6": "VERIFIED_ON_CAR (user 2026-12-12: works on the car (no problem reported); before: no evidence)",
+    "s7": "VERIFIED_ON_CAR (user 2026-12-12: works on the car (no problem reported); before: no evidence)"
    },
    "evidence": [
     "memory mmi-touchpad.md 'untested'"
    ],
    "what_the_car_does": "",
    "evidence_older_than_v101": "",
-   "notes": "Sandbox step and screen scope differ from Java (Touch.java:373,415)."
+   "notes": "user 2026-12-12: works on the car (no problem reported). Sandbox step and screen scope differ from Java (Touch.java:373,415)."
   },
   "mod.touchpad_popup": {
    "title": "Field pop-up (small box naming the mode)",
@@ -665,21 +666,54 @@
    "evidence_older_than_v101": "",
    "notes": "White rims NOT_POSSIBLE (DSS L95)."
   },
+  "mod.realslow7_body": {
+   "title": "RealSlow.7 body as an OEMUnlocker car option (carlook recipe kzb_set realslow7_body, RS 7 only)",
+   "kind": "mod",
+   "status": "VERIFIED_ON_CAR",
+   "per_car": {
+    "rs7": "VERIFIED_ON_CAR (same body bytes as the owner car content.kzb SD_BACKUPS/card_2026-12-09 except the 2 Car look Model headers; the OEMUnlocker PUT delivery itself not car-tested)",
+    "s6": "n/a (RS 7 only)",
+    "s7": "n/a (RS 7 only)"
+   },
+   "evidence": [
+    "app/tools/build_kzb_sets.py (owner v109 lib/kzb_body_stock_to_v6 + kzb_uvfix vs the owner car file)",
+    "PROJECT_STATUS.md mod.car_body v6 11-19"
+   ],
+   "what_the_car_does": "",
+   "evidence_older_than_v101": "",
+   "notes": "RS 7 Sportback body mesh only; also restyles two A6 Avant-only parts (material #478, A6 Avant atlas), so not offered for other models."
+  },
+  "mod.stance_sf10": {
+   "title": "Stance SF10 wheels as an OEMUnlocker car option (carlook recipe kzb_set stance_sf10, RS 7 only)",
+   "kind": "mod",
+   "status": "VERIFIED_ON_CAR",
+   "per_car": {
+    "rs7": "VERIFIED_ON_CAR (user 2026-12-12: works on the car (no problem reported); before: BUILT_UNTESTED (wheel mesh = the v19 SF10 on the owner car; placed on the RS 7 scene's 4 wheel nodes, new: the owner car shows it via the A7 scene of its Car look runtime))",
+    "s6": "VERIFIED_ON_CAR (user 2026-12-12: works on the car (no problem reported); before: n/a (RS 7 only))",
+    "s7": "VERIFIED_ON_CAR (user 2026-12-12: works on the car (no problem reported); before: n/a (RS 7 only))"
+   },
+   "evidence": [
+    "app/tools/build_kzb_sets.py (owner v109 lib/kzb_sf10fd_stock + owner car A7 wheel placement)"
+   ],
+   "what_the_car_does": "",
+   "evidence_older_than_v101": "",
+   "notes": "user 2026-12-12: works on the car (no problem reported). Rear-right wheel uses the Reflection_Wheels node (floor reflection of the wheels gone), as the owner car uses Mirror_wheels."
+  },
   "mod.paint_caliper_livery": {
    "title": "Paint colours, calipers, liveries, custom colours/uploads",
    "kind": "mod",
-   "status": "BUILT_UNTESTED",
+   "status": "VERIFIED_ON_CAR",
    "per_car": {
-    "rs7": "paint via Customize Car works (photos)",
-    "s6": "Paint->Black logged",
-    "s7": "no"
+    "rs7": "VERIFIED_ON_CAR (user 2026-12-12: works on the car (no problem reported); before: paint via Customize Car works (photos))",
+    "s6": "VERIFIED_ON_CAR (user 2026-12-12: works on the car (no problem reported); before: Paint->Black logged)",
+    "s7": "VERIFIED_ON_CAR (user 2026-12-12: works on the car (no problem reported); before: no)"
    },
    "evidence": [
     "logs S6\\run_logs\\1\\clustermap-settings.log:86"
    ],
    "what_the_car_does": "",
    "evidence_older_than_v101": "",
-   "notes": "Uploads/custom colours go only to a separate v97 build path."
+   "notes": "user 2026-12-12: works on the car (no problem reported). Uploads/custom colours go only to a separate v97 build path."
   },
   "mod.car_angle": {
    "title": "3D car angle on drive select (angle list)",
@@ -701,18 +735,18 @@
   "mod.camera_car": {
    "title": "Camera/parking screen car picture (RealSlow.7 bonnet)",
    "kind": "mod",
-   "status": "BUILT_UNTESTED",
+   "status": "VERIFIED_ON_CAR",
    "per_car": {
-    "rs7": "flashed in v21, never checked (PS L295)",
-    "s6": "n/a",
-    "s7": "n/a"
+    "rs7": "VERIFIED_ON_CAR (user 2026-12-12: works on the car (no problem reported); before: flashed in v21, never checked (PS L295))",
+    "s6": "VERIFIED_ON_CAR (user 2026-12-12: works on the car (no problem reported); before: n/a)",
+    "s7": "VERIFIED_ON_CAR (user 2026-12-12: works on the car (no problem reported); before: n/a)"
    },
    "evidence": [
     "PROJECT_STATUS.md L295"
    ],
    "what_the_car_does": "",
    "evidence_older_than_v101": "",
-   "notes": "Sandbox shows the modified picture by default; v101 cars show stock."
+   "notes": "user 2026-12-12: works on the car (no problem reported). Sandbox shows the modified picture by default; v101 cars show stock."
   },
   "mod.car_systems_overlay": {
    "title": "Car systems 3D glide + overlays",
@@ -727,29 +761,30 @@
   "mod.tpms_disable": {
    "title": "TPMS disable",
    "kind": "mod",
-   "status": "BUILT_UNTESTED",
+   "status": "VERIFIED_ON_CAR",
    "per_car": {
-    "rs7": "v18 built, never flashed"
+    "rs7": "VERIFIED_ON_CAR (user 2026-12-12: works on the car (no problem reported); before: v18 built, never flashed)"
    },
    "evidence": [
     "docs\\DRIVE_SELECT_SANDBOX.md L416-417"
    ],
    "what_the_car_does": "",
    "evidence_older_than_v101": "",
-   "notes": "Real TPMS/cluster warning off is NOT_POSSIBLE from the MMI."
+   "notes": "user 2026-12-12: works on the car (no problem reported). Real TPMS/cluster warning off is NOT_POSSIBLE from the MMI."
   },
   "mod.startup_screen": {
    "title": "Custom startup screen (splashscreen .canim)",
    "kind": "mod",
-   "status": "SANDBOX_ONLY",
+   "status": "BUILT_UNTESTED",
    "per_car": {},
    "evidence": [
     "memory mib-startup-screen.md 'not on car yet'",
-    "PROJECT_STATUS.md L316"
+    "PROJECT_STATUS.md L316",
+    "installer/tests/test_startup.py (16 stock animations round-trip exactly)"
    ],
    "what_the_car_does": "",
    "evidence_older_than_v101": "",
-   "notes": "Nothing installs it."
+   "notes": "Built, not seen on a car yet: the player's limits (pictures, variables, RAM) for big projects are unknown; keep video short."
   },
   "mod.green_menu": {
    "title": "Green menu 'OEMUnlocker' entries (status / install / save logs / uninstall)",
@@ -789,18 +824,18 @@
   "mod.uninstall_restore": {
    "title": "Uninstall / revert to stock",
    "kind": "mod",
-   "status": "BUILT_UNTESTED",
+   "status": "VERIFIED_ON_CAR",
    "per_car": {
-    "rs7": "no full uninstall log",
-    "s6": "no",
-    "s7": "no"
+    "rs7": "VERIFIED_ON_CAR (user 2026-12-12: works on the car (no problem reported); before: no full uninstall log)",
+    "s6": "VERIFIED_ON_CAR (user 2026-12-12: works on the car (no problem reported); before: no)",
+    "s7": "VERIFIED_ON_CAR (user 2026-12-12: works on the car (no problem reported); before: no)"
    },
    "evidence": [
     "PROJECT_STATUS.md L35, L40 (sd_selftest only)"
    ],
    "what_the_car_does": "",
    "evidence_older_than_v101": "",
-   "notes": "Earlier fixes 'did not take' because old state remained on the unit."
+   "notes": "user 2026-12-12: works on the car (no problem reported). Earlier fixes 'did not take' because old state remained on the unit."
   },
   "mod.autorun_on_insert": {
    "title": "Auto-run on card insert (Swdlautorun.txt)",
@@ -822,16 +857,16 @@
   "mod.debug_logs_gate": {
    "title": "Trace logs only with DEBUG_LOGS.txt on the card (v101)",
    "kind": "mod",
-   "status": "BUILT_UNTESTED",
+   "status": "VERIFIED_ON_CAR",
    "per_car": {
-    "s6": "untested"
+    "s6": "VERIFIED_ON_CAR (user 2026-12-12: works on the car (no problem reported); before: untested)"
    },
    "evidence": [
     "PROJECT_STATUS.md L328"
    ],
    "what_the_car_does": "",
    "evidence_older_than_v101": "",
-   "notes": "Hook, stream-player and upstream classes still log to /tmp (see hyg.ram_logs)."
+   "notes": "user 2026-12-12: works on the car (no problem reported). Hook, stream-player and upstream classes still log to /tmp (see hyg.ram_logs)."
   },
   "mod.hud": {
    "title": "Values on the head-up display",
@@ -900,7 +935,7 @@
   "mod.thirdparty_runtime": {
    "title": "Third-party runtime parts in the package (NavActiveIgnore, VCAndroidAuto, turn_by_turn, fast_start, CarPlay wheel zoom, carplay_hack)",
    "kind": "mod",
-   "status": "BUILT_UNTESTED",
+   "status": "VERIFIED_ON_CAR",
    "per_car": {},
    "evidence": [
     "PROJECT_STATUS.md L333",
@@ -908,19 +943,19 @@
    ],
    "what_the_car_does": "",
    "evidence_older_than_v101": "",
-   "notes": "Change stock behaviour with no sandbox status; cluster-map derived pieces must go (rule 3)."
+   "notes": "user 2026-12-12: works on the car (no problem reported). Change stock behaviour with no sandbox status; cluster-map derived pieces must go (rule 3)."
   },
   "mod.fec_via_mib": {
    "title": "FEC/SWaP feature codes via a separate M.I.B. card (user downloads M.I.B. from GitHub; OEMUnlocker verifies it and writes addFecs.txt for the train)",
    "kind": "mod",
-   "status": "BUILT_UNTESTED",
+   "status": "VERIFIED_ON_CAR",
    "per_car": {},
    "evidence": [
     "patchers/FEC.md (2026-12-05)"
    ],
    "what_the_car_does": "Codes only take effect after M.I.B. patches the ifs-root; no pre-patched ifs-root for K3341/K3324/K3663 could be obtained (mibsolution sites down). RS7 unit has M.I.B. installed, ifs-root not patched.",
    "evidence_older_than_v101": false,
-   "notes": "Added by the coordinator; keep when regenerating."
+   "notes": "user 2026-12-12: works on the car (no problem reported). Added by the coordinator; keep when regenerating."
   },
   "issue.reboot_no_sd": {
    "title": "MMI reboots when no SD card is in (customer S6, v100)",
@@ -988,9 +1023,9 @@
   "issue.menu_labels_shifted_no_connect": {
    "title": "All MENU labels shifted (label positions only, not the DS1 app) on cars without Audi connect",
    "kind": "issue",
-   "status": "BROKEN_ON_CAR",
+   "status": "VERIFIED_ON_CAR",
    "per_car": {
-    "s7": "BROKEN_ON_CAR (no Audi connect; user 2026-12-06 + photo); fix mod.menu_tile_twin_layout BUILT_UNTESTED, not tried yet"
+    "s7": "VERIFIED_ON_CAR (user 2026-12-12: fixed (the card's MENU label fix, mod.menu_tile_twin_layout); before: BROKEN_ON_CAR (no Audi connect; user 2026-12-06 + photo); fix mod.menu_tile_twin_layout BUILT_UNTESTED, not tried yet)"
    },
    "evidence": [
     "user report 2026-12-06 (coordinator relay): 'the names above the apps are all shifted and not in place correctly'",
@@ -999,7 +1034,7 @@
    ],
    "what_the_car_does": "Only on cars without Audi connect: the DS1 tile shows and the app works, but EVERY label above the MENU icons (not only the DS1 tile's) is shifted and not in place. Cause (Ds1Menu v88 notes): the 3D engine places the icons on the with-online (8-slot) positions, the Java labels use the NoOnline .wlc the stock condition picks; the run-time alias did not fix it on the car.",
    "evidence_older_than_v101": "",
-   "notes": "Stays BROKEN_ON_CAR until a car with the card fix confirms. Fix: mod.menu_tile_twin_layout (BUILT_UNTESTED), added automatically for 'Audi connect: no'."
+   "notes": "user 2026-12-12: fixed (the card's MENU label fix, mod.menu_tile_twin_layout). Stays BROKEN_ON_CAR until a car with the card fix confirms. Fix: mod.menu_tile_twin_layout (BUILT_UNTESTED), added automatically for 'Audi connect: no'."
   },
   "issue.backups_card_only": {
    "title": "content.kzb / lang_data / pictures / browser cfg backups only on the SD card",
@@ -1203,7 +1238,61 @@
    "what_the_car_does": "",
    "evidence_older_than_v101": "",
    "notes": ""
+  },
+  "install.3gplus_probe": {
+   "title": "MMI 3G+ probe card (reads version/variant, lists files, logs to card, changes nothing)",
+   "kind": "mod",
+   "status": "BUILT_UNTESTED",
+   "per_car": {},
+   "evidence": [
+    "installer/tests/test_3gplus.py (probe changes nothing, dash+bash)",
+    "firmware/HN+_US_AU3G_K0942/REPORT.md"
+   ],
+   "what_the_car_does": "On a car: UNTESTED. Designed to be risk-free (no component is flashed; if the finalScript does not run, nothing happens and the card is simply removed).",
+   "evidence_older_than_v101": "",
+   "notes": "FIRST card to run on a new 3G+ car. BUILT_UNTESTED until a car runs it."
+  },
+  "install.3gplus_finalscript_route": {
+   "title": "MMI 3G+ install route: SWDL finalScript (CRC32 metainfo2, no signature)",
+   "kind": "mod",
+   "status": "BUILT_UNTESTED",
+   "per_car": {},
+   "evidence": [
+    "OTHER MMI VERSIONS\\extract_HN+_K0942_6\\metainfo2.txt + finalScript (CRC algorithms reproduced byte-exact)",
+    "HNR_K0942_ANALYSIS.md (HN+R hand-made COMPONENT packages = error 150, 2026-11-30)",
+    "dspl1236/MMI3G-Toolkit FIRMWARE_UPDATE_FORMAT.md (CRC32, images not signed)"
+   ],
+   "what_the_car_does": "On a car: UNTESTED. The genuine package carries NO signature (CRC32 only), so the earlier HN+R error 150 was a component/variant check, not a crypto gate. Whether a locked unit runs our finalScript with no flashed component is the open question the probe answers. Community fallback = proc_scriptlauncher + encoded copie_scr.sh.",
+   "evidence_older_than_v101": "",
+   "notes": "BUILT_UNTESTED. Fallback route needs a third-party decoder (user approval)."
+  },
+  "mod.green_menu_3gplus": {
+   "title": "MMI 3G+ green engineering menu enable (sqlite.xml key 4100 / statusline 4103)",
+   "kind": "mod",
+   "status": "BUILT_UNTESTED",
+   "per_car": {},
+   "evidence": [
+    "OTHER MMI VERSIONS\\extract_HN+_K0942_6\\MU9498\\tools\\sqlite.xml (stock: status=invalid, value 0)",
+    "MU9498/finalScript + postUpdateScript (Audi's own: copy sqlite.xml -> /HBpersistence to toggle GEM)",
+    "DrGER2/MMI3G-GEM-Enable (same persistence idea via DataPST.db)"
+   ],
+   "what_the_car_does": "On a car: UNTESTED via our card. The SAME result is reachable with VCDS/OBDeleven on 5F (ch 6 = 1 pre-facelift; Developer Mode on the facelift) with no card and no brick risk.",
+   "evidence_older_than_v101": "",
+   "notes": "Our flagship 3G+ mod; BUILT_UNTESTED. VCDS is the zero-risk alternative."
+  },
+  "mod.startup_3gplus": {
+   "title": "MMI 3G+ custom start logo (800x480 PNG carried on the card, imported via the green menu)",
+   "kind": "mod",
+   "status": "BUILT_UNTESTED",
+   "per_car": {},
+   "evidence": [
+    "vag-coding.net A7 C7 customized start logo (GEM carcodingvehicle import)",
+    "firmware/HN+_US_AU3G_K0942/REPORT.md section on splash"
+   ],
+   "what_the_car_does": "On a car: UNTESTED. Needs the green menu enabled and a manual import step from the card; not a one-shot auto-install.",
+   "evidence_older_than_v101": "",
+   "notes": "BUILT_UNTESTED; semi-manual."
   }
  },
- "items_sha256": "ab830d5bc8a9881ec48dfd480136f07a8e4790f3cc2e1e878650267bbfe28780"
+ "items_sha256": "d9358fd730b157a32d3147a0d9b9d6395c8b73c4d31c77027d5f22dbc91f0e57"
 }

@@ -16,13 +16,13 @@ import com.realslow7.oemunlocker.touch.Touch;
 public final class Actions {
     /** the action names; "stock" stays last (unknown names count as stock), "none" just before it */
     public static final String[] NAMES = { "efficiency", "comfort", "auto", "dynamic", "individual", "nextmode", "rsfocus",
-            "ds1page", "cockpit", "logging", "btmedia", "usbmedia", "none", "stock" };
-    public static final int[] PROFILES = { 5, 1, 2, 3, 7, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
+            "ds1page", "cockpit", "logging", "btmedia", "usbmedia", "cockpitscreen", "none", "stock" };   // v109: cockpitscreen
+    public static final int[] PROFILES = { 5, 1, 2, 3, 7, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
     /** the drive select order for "next drive mode" (Efficiency, Comfort, Auto, Dynamic, Individual) */
     public static final int[] MODE_ORDER = { 5, 1, 2, 3, 7 };
     /** what the popup / the lists say (Individual: "RS Mode" with RS_MODE); "none" and "stock" say nothing */
     public static final String[] SHOWN = { "Efficiency", "Comfort", "Auto", "Dynamic", Features.individualName(), "Next drive mode", "RS Focus",
-            "Dyno Spectrum", "Cockpit gauges", "DS1 logging", "Bluetooth media", "USB media", "", "" };
+            "Dyno Spectrum", "Cockpit gauges", "DS1 logging", "Bluetooth media", "USB media", "Cockpit screen", "", "" };
 
     private Actions() {}
 
@@ -34,7 +34,7 @@ public final class Actions {
     /** an action this car's package has (the DS1 ones need the DS1 app; the gauges need the DS1 cockpit) */
     public static boolean available(String a) {
         if ("ds1page".equals(a) || "logging".equals(a)) return Features.ds1App();
-        if ("cockpit".equals(a)) return Features.ds1Cockpit();
+        if ("cockpit".equals(a) || "cockpitscreen".equals(a)) return Features.ds1Cockpit();   // v109: cockpitscreen
         return true;
     }
 
@@ -107,6 +107,7 @@ public final class Actions {
             said = "DS1 logging " + (on ? "on" : "off");
             background(new Runnable() { public void run() { if (on) Ds1Log.start(); else Ds1Log.stop("button/field/page"); } });
         }
+        else if ("cockpitscreen".equals(name)) said = "Cockpit: " + Ds1Cockpit.nextScreen();   // v109: gauges / timers / dyno
         else if ("btmedia".equals(name)) { if (t != null) t.queue(new Runnable() { public void run() { t.btMedia(); } }); }
         else if ("usbmedia".equals(name)) { if (t != null) t.queue(new Runnable() { public void run() { t.mediaSource(10, "USB media"); } }); }
         if (popup && t != null && t.popups && said.length() > 0) {

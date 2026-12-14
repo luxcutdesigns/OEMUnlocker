@@ -44,6 +44,24 @@ def build(changes, car):
             # CONFIG_FORMATS section 5: chosen in the export = gauges on (the DS1 page can switch them off, kept in
             # state/cockpit.conf); FPS 5 = the cockpit output's design target (cockpit/DESIGN.md, maxFps 5)
             cockpit.update({"COCKPIT_GAUGES": "1", "COCKPIT_STYLE": "stock", "FPS": "5"})
+            if inp.get("sources") is not None:                # Cluster screen mod (2026-12-12)
+                cockpit["CLUSTER_SOURCES"] = str(inp.get("sources"))
+                d = str(inp.get("default") or "auto").lower()
+                cockpit["CLUSTER_DEFAULT"] = d if d in ("auto", "ds1", "phone", "camera", "stock") else "auto"
+        elif k == "ds1_units":                            # v109: the ONE units switch's default (CONFIG_FORMATS section 4)
+            ds1["UNITS"] = "metric" if str(inp.get("units")).lower() == "metric" else "us"
+        elif k == "cockpit_timers":                       # v109: launch timer / Timers / Dyno cockpit screens (section 5)
+            scr = str(inp.get("screen") or "gauges").lower()
+            cockpit["COCKPIT_SCREEN"] = scr if scr in ("gauges", "timers", "dyno") else "gauges"
+            cockpit["LAUNCH_HUD"] = "0" if str(inp.get("launch_hud")) in ("0", "off", "false") else "1"
+            try:
+                rpm = int(inp.get("shift_rpm") or 6500)
+            except (TypeError, ValueError):
+                rpm = 6500
+            cockpit["SHIFT_RPM"] = str(max(3000, min(9000, rpm)))
+        elif k == "carlook_setup":                        # v109 public: Setup MMI > Customize Car (car/CarLookSetup)
+            feat["CUSTOMIZE_CAR"] = "1"
+            feat["CARLOOK_IN_SETUP"] = "1"
         elif k == "page_add" and isinstance(inp.get("page"), dict):
             p = inp["page"]
             if PAGE_ID.match(str(p.get("id", ""))):

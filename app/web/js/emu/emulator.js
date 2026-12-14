@@ -8,6 +8,7 @@ import { createFw, W, H, txt, FONT } from './fw_mmi.js';
 import { loadLayouts, loadWizardLayouts, buildMenu, codingFromProfile } from './menu_layouts.js';
 import { loadConfig, effectiveAction, actionName, ACTION_IDS, MARK } from './config.js';
 import { mountEdit } from './edit.js';
+import { mountInstallCheck } from './install_check.js';
 
 const HERE = new URL('.', import.meta.url).href;
 // Named firmware entry states. The System key dispatcher's own transitions run through "Initializing <app>..." states
@@ -38,9 +39,10 @@ export async function mount(host, ctx) {
     <div class="emu-warn" hidden></div>
     <div class="emu-prog" hidden><div class="emu-prog-head"><b class="emu-prog-step"></b><span class="emu-prog-time"></span></div>
       <div class="emu-prog-bar"><i></i></div><div class="emu-prog-detail hint"></div></div>
-    <div class="emu-frame"><canvas width="${W}" height="${H}"></canvas><div class="emu-ds1" hidden><iframe title="Dyno Spectrum (DS1 page, simulated live data)"></iframe><div class="emu-ds1-tag"></div></div><div class="emu-pop"></div></div>
+    <div class="emu-frame"><canvas width="${W}" height="${H}"></canvas><div class="emu-ds1" hidden><iframe title="Dyno Spectrum (latest DS1 page v109, simulated live data)"></iframe><div class="emu-ds1-tag"></div></div><div class="emu-pop"></div></div>
     <div class="emu-hint"></div>
     <div class="emu-strip"></div>
+    <details class="emu-inst" hidden></details>
     <div class="emu-controls">${panelSvg()}
       <div class="emu-side">
         <button class="emu-star" title="Steering wheel star key (★, joker). Press = short press; hold = hold. Key: J">★<small>wheel</small></button>
@@ -141,6 +143,8 @@ export async function mount(host, ctx) {
     if (F.DS1_APP) out.push({ text: 'Dyno Spectrum', beforeLast: true, change: ds1, runtime: true, action: () => openDs1() });
     if (F.DS1_APP) out.push({ text: 'Wi-Fi', beforeLast: true, change: ds1, runtime: true, action: () => go(noteScreen('Wi-Fi', ['Joins the DS1 hotspot with the name and password on the card.', 'Networks found and the connection are live data: not emulated.'], ds1, 'Setup MMI')) });
     if (F.TOUCHPAD || F.BUTTONS) out.push({ text: 'Touch pad & buttons', beforeLast: true, change: tp, runtime: true, action: () => go(pageScreen(touchSetupPage(), 'Setup MMI')) });
+    // v109 public: car/CarLookSetup.java "Customize Car" (CUSTOMIZE_CAR + CARLOOK_IN_SETUP), groups from carlook_menu.conf
+    if (F.CUSTOMIZE_CAR && F.CARLOOK_IN_SETUP) out.push({ text: 'Customize Car', beforeLast: true, change: kindChange('carlook_setup'), runtime: true, action: () => go(pageScreen(carlookSetupPage(), 'Setup MMI')) });
     for (const en of C.pages.entries) {
       const ch = pageChange(en.page);
       out.push({ text: en.label, beforeLast: true, change: ch, entry: en, pageId: en.page, flag: isBad(ch) ? '#e0402a' : null,
@@ -255,8 +259,9 @@ export async function mount(host, ctx) {
     };
     return s;
   }
-  // DS1 app: the REAL page our runtime ships (ds1ui.html, served by the app at /ds1/) full screen, as the car's browser
-  // window shows it; its live data are SIMULATED by the app server (lib/ds1sim.py) and labelled so.
+  // DS1 app: the LATEST DS1 page (v109 ds1ui.html from work/customize/page_v109, served by the app at /ds1/; the jar's
+  // older copy only when it is missing) full screen, as the car's browser window shows it; its live data (incl. units,
+  // timers, dyno, cockpit screens, 8-cylinder knock) are SIMULATED by the app server (lib/ds1sim.py) and labelled so.
   // Corner keys = the page's four screens (ds1Key tl/tr/bl/br), BACK = one level up inside the page, MENU leaves.
   function openDs1() {
     const ch = kindChange('ds1_app');
@@ -272,7 +277,14 @@ export async function mount(host, ctx) {
       start() {
         if (!ds1Frame.src || !/\/ds1\//.test(ds1Frame.src)) ds1Frame.src = '/ds1/?r=' + Date.now();
         ds1El.hidden = false;
-        ds1Tag.textContent = isBad(ch) ? 'simulated data · broken on car' : 'simulated data'; ds1Tag.title = 'Live values are SIMULATED by the app (no DS1 on a PC).' + (isBad(ch) ? ` Broken on car: ${badWhy(ch)}` : '');
+        // which page /ds1/ serves: the LATEST DS1 page (v109, work/customize/page_v109, read fresh per load) or the jar copy
+        const tag = (pg) => {
+          const what = pg && pg.latest ? `Latest DS1 page (${pg.version}) · simulated data` : 'DS1 page (jar copy, older) · simulated data';
+          ds1Tag.textContent = what + (isBad(ch) ? ' · broken on car' : '');
+          ds1Tag.title = `${pg && pg.path ? 'Page: ' + pg.path + '. ' : ''}Live values (gauges, units, timers, dyno, cockpit screens, 8-cylinder knock) are SIMULATED by the app (lib/ds1sim.py; no DS1 on a PC).` + (isBad(ch) ? ` Broken on car: ${badWhy(ch)}` : '');
+        };
+        tag({ latest: true, version: 'v109' });
+        fetch('/ds1/info', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then(tag).catch(() => {});
         ds1Tag.classList.toggle('bad', isBad(ch));
         if (isBad(ch)) hint(`DS1 app on this car: BROKEN ON CAR - ${badWhy(ch)}`);
       },
@@ -285,15 +297,26 @@ export async function mount(host, ctx) {
       } };
   }
 
+  async function carDriveModes() {
+    try {
+      const r = await fetch(`/car/${encodeURIComponent(S.profile.vin)}/info.json`, { cache: 'no-store' });
+      const i = r.ok ? await r.json() : null;
+      return i && i.model && Array.isArray(i.model.drive_modes) && i.model.drive_modes.length ? i.model.drive_modes : null;
+    } catch (e) { return null; }
+  }
   // Audi drive select (CAR key; CarScreenBag9.charismaMain3D) over the 3D car: the modes on the ring at the positions
   // of the unit's charisma<N>_MIBHigh3D.wlc, the active mode's segment of the ring lit (its highlight angle), the
   // knob focus in the wizard focus box, red theme (title, soft key lines) as on the car.
   async function driveSelectScreen() {
     const sc = (await E.fw.screens('car'))['60138'];
     const modes = [], keyIds = {};
-    const allroad = /allroad/i.test((S.profile && S.profile.model) || '');
+    // which modes: the car's own 3D scene's drive select layouter in content.kzb (lib/carmodels.py drive_modes; A6 allroad =
+    // LayouterCharisma6Allroad: allroad + the 5 standard modes); fallback: allroad models get offroad/allroad
+    const fwModes = await carDriveModes();
+    const allroad = /allroad/i.test(`${(S.profile && S.profile.model) || ''} ${(S.profile && S.profile.body_style) || ''}`);
+    const wantMode = (nm) => (fwModes ? fwModes.includes(nm) : (allroad || !/^(offroad|allroad)$/.test(nm)));
     const walk = (n) => { if (!n) return; const p = n.p || {};
-      if (n.t === 'ButtonWidget3D' && p.setWidgetName && (allroad || !/^(offroad|allroad)$/.test(p.setWidgetName))) modes.push({ name: p.setWidgetName, textId: p.setTextID ?? p.setTextId ?? null });
+      if (n.t === 'ButtonWidget3D' && p.setWidgetName && wantMode(p.setWidgetName)) modes.push({ name: p.setWidgetName, textId: p.setTextID ?? p.setTextId ?? null });
       if (/^sk(NE|SW|SE|NW)Label$/.test(p.setWidgetName || '')) keyIds[p.setWidgetName.slice(2, 4).toLowerCase()] = p.setTextId ?? null;
       if (p.setWidgetName === 'titleDriveSelect') keyIds.title = p.setTextId ?? null;
       (n.c || []).forEach(walk); };
@@ -352,6 +375,16 @@ export async function mount(host, ctx) {
     if (F.BUTTONS && !F.HEATED_WHEEL) items.push({ kind: 'choice', label: 'Star key (press)', key: 'touchpad.BTN_STAR_PRESS', options: opts, runtime: true });
     if (F.BUTTONS) items.push({ kind: 'choice', label: 'Star key (hold)', key: 'touchpad.BTN_STAR_HOLD', options: opts, runtime: true });
     return { id: '__touch', title: 'Touch pad & buttons', items, builtin: true };
+  }
+  // v109 public: Customize Car page (car/CarLookSetup.java): one choice line per group, then Restart MMI
+  function carlookSetupPage() {
+    const items = (E.cfg.carlook || []).map((g, i) => {
+      const k = 'carlook_g' + i;
+      if (E.state.user[k] === undefined) E.state.user[k] = g.choices.includes('As exported') ? 'As exported' : g.choices[0];
+      return { kind: 'choice', label: g.name, key: 'carlook.' + k, options: g.choices.map((c) => ({ value: c, label: c })), synthetic: true };
+    });
+    items.push({ kind: 'info', label: items.length ? 'Restart MMI (press twice; the new look shows after it)' : 'Nothing to customize (no menu on this unit)', synthetic: true });
+    return { id: '__carlook', title: 'Customize Car', items, builtin: true };
   }
   function keyValue(key) {
     const [ns, k] = key.split('.');
@@ -437,6 +470,7 @@ export async function mount(host, ctx) {
       case 'rsfocus': E.state.mode = 'individual'; if (C.features.DS1_APP) openDs1(); return 'RS Focus';
       case 'ds1page': openDs1(); return 'Dyno Spectrum';
       case 'cockpit': case 'logging': E.state.toggles[a] = !E.state.toggles[a]; return `${actionName(C, a)} ${E.state.toggles[a] ? 'on' : 'off'}`;
+      case 'cockpitscreen': { const L = ['Gauges', 'Timers', 'Dyno']; E.state.cockpitScreen = ((E.state.cockpitScreen || 0) + 1) % 3; return 'Cockpit: ' + L[E.state.cockpitScreen]; }   // v109
       case 'btmedia': case 'usbmedia': home(fwScreen(ENTRY.MEDIA)); return actionName(C, a);
       default: return '';
     }
@@ -717,6 +751,8 @@ export async function mount(host, ctx) {
     },
   };
   const editUi = mountEdit(document.getElementById('edit-panel'), ctx, emu);
+  // Install check (US / ER): the two install routes' gates for this car's train, as the unit scripts run them
+  try { mountInstallCheck($('.emu-inst'), ctx); } catch (e) { console.error('install check', e); }
 
   requestAnimationFrame(frame);
   if (S.profile) await init();

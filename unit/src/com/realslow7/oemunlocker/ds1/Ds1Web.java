@@ -29,8 +29,10 @@ import com.realslow7.oemunlocker.data.*;
 public final class Ds1Web {
     public static int port = 8090;
     public static String bind = "127.0.0.1";
-    /** no card copy of the page is read any more (no card-root reads); the jar's copy only */
-    public static final String[] PAGE = {};
+    /** no card copy of the page is read any more (no card-root reads). v109 (public): the page the card installed on
+     *  the unit (HOME/ds1ui.html, a plan "file" change, so a newer page ships without a jar rebuild) first, else the
+     *  jar's copy */
+    public static final String[] PAGE = { Paths.HOME + "/ds1ui.html" };
     public static final String RESOURCE = "com/realslow7/oemunlocker/ds1/ds1ui.html";   // TODO(unit): build_jar must jar .html (RESOURCE_EXT)
 
     private static java.net.ServerSocket server;
@@ -326,6 +328,23 @@ public final class Ds1Web {
                 if (k != null) { String v = Ds1Prefs.param(query, "v"); return json("{\"r\":" + q(Ds1Prefs.set(k, v == null ? "" : Ds1Prefs.decode(v))) + "}"); }
                 return json(Ds1Prefs.json());
             }
+            if ("/units".equals(path)) {                                  // v109: THE units switch (UNITS_CONTRACT.md)
+                String u = Ds1Prefs.param(query, "set");
+                if (u != null) {
+                    u = Ds1Prefs.decode(u).trim().toLowerCase();
+                    if (!"metric".equals(u) && !"us".equals(u)) return json("{\"r\":\"bad units\",\"metric\":" + Ds1Live.metric + "}");
+                    return json("{\"r\":" + q(Ds1Prefs.set(Ds1Prefs.UNITS, u)) + ",\"metric\":" + Ds1Live.metric + "}");
+                }
+                return json("{\"metric\":" + Ds1Live.metric + "}");
+            }
+            if ("/act".equals(path)) {                                    // v104/v109: an action from the page (Actions vocabulary)
+                String a = Ds1Prefs.param(query, "do");
+                a = a == null ? "" : Ds1Prefs.decode(a).trim().toLowerCase();
+                if (!com.realslow7.oemunlocker.pages.Actions.runnable(a))
+                    return json("{\"r\":" + q("not available: " + a + " (ESC / traction changes are not possible from the MMI)") + "}");
+                com.realslow7.oemunlocker.pages.Actions.run(a);
+                return json("{\"r\":\"ok\"}");
+            }
             if ("/gstyle".equals(path)) return json(Ds1Prefs.styleList());   // v90: the page's looks on the card (OEMUnlocker/gauge_styles)
             if ("/cockpit".equals(path)) {                                // v42: DS1 gauges on the virtual cockpit
                 String cd = Ds1Prefs.param(query, "do");                  // v69: cockpit presets on the card
@@ -343,10 +362,15 @@ public final class Ds1Web {
                     String l = Ds1Prefs.cockpitList();
                     return json("{\"r\":" + q(r) + "," + l.substring(1));
                 }
+                String scr = Ds1Prefs.param(query, "screen");            // v109: gauges | timers | dyno
+                String sr = scr == null ? null : Ds1Cockpit.setScreen(Ds1Prefs.decode(scr));
+                String lhp = Ds1Prefs.param(query, "launch_hud");        // v109: on | off (same as /prefs?set=launch_hud)
+                if (lhp != null) { String lv = Ds1Prefs.decode(lhp).trim(); sr = Ds1Prefs.set(Ds1Timers.PREF, Ds1Timers.on(lv) ? "on" : "off"); }
+                if (scr != null || lhp != null) return json("{\"r\":" + q(sr) + "," + cockpitState().substring(1));
                 if (query.indexOf("on=1") >= 0) Ds1Cockpit.set(true);
                 else if (query.indexOf("on=0") >= 0) Ds1Cockpit.set(false);
                 else Ds1Cockpit.init();
-                return json("{\"avail\":" + Features.ds1Cockpit() + ",\"on\":" + Ds1Cockpit.enabled + ",\"state\":" + q(Ds1Cockpit.state) + ",\"frames\":" + Ds1Cockpit.sentFrames + "}");
+                return json(cockpitState());
             }
             if ("/codes".equals(path)) {                                  // v40: fault codes through the DS1 (Ds1Codes)
                 String r = "";
@@ -413,10 +437,31 @@ public final class Ds1Web {
      *  rule for a petrol engine, about 1.25 hp per g/s of air; torque (lb-ft) = hp x 5252 / rpm. Only above 1200 rpm
      *  with air flowing; NaN (shown as --) when the DS1 does not send the mass flow. {hp, lb-ft} */
     public static final double HP_PER_GPS = 1.25;
+
+    /** v109: /cockpit's status: on / state / frames as before + screen, screens, launchHud, launchActive, metric */
+    public static String cockpitState() {
+        return "{\"avail\":" + Features.ds1Cockpit() + ",\"on\":" + Ds1Cockpit.enabled + ",\"state\":" + q(Ds1Cockpit.state) + ",\"frames\":" + Ds1Cockpit.sentFrames
+                + ",\"screen\":" + q(Ds1Cockpit.screenName()) + ",\"screens\":[\"gauges\",\"timers\",\"dyno\"],\"launchHud\":" + Ds1Timers.prefOn()
+                + ",\"launchActive\":" + Ds1Timers.hud(System.currentTimeMillis()) + ",\"metric\":" + Ds1Live.metric + "}";
+    }
+
+    /** v105: SAE J1349 correction factor from ambient pressure (pu_w, hPa) and intake air temp (tans, C), the way a dyno
+     *  normalises a pull to a standard day (25 C / 990 hPa). 1.0 when dyno_sae=0 (the default, so the estimate is
+     *  unchanged) or a channel is missing; clamped 0.8..1.2. Uses ambient pressure directly (no vapour-pressure term). */
+    public static double saeFactor() {
+        if (Ds1Prefs.num("dyno_sae", 0) == 0) return 1.0;
+        double p = Ds1Live.v("pu_w"), t = Ds1Live.v("tans");
+        if (Double.isNaN(p) || Double.isNaN(t) || p < 500 || p > 1100) return 1.0;
+        double cf = 1.180 * (990.0 / p * Math.sqrt((t + 273.0) / 298.0)) - 0.18;
+        if (cf < 0.8) cf = 0.8;
+        if (cf > 1.2) cf = 1.2;
+        return cf;
+    }
     public static double[] power(double kgh, double rpm) {
         if (Double.isNaN(kgh) || Double.isNaN(rpm)) return new double[] { Double.NaN, Double.NaN };
         if (rpm < 1200 || kgh <= 0) return new double[] { 0, 0 };
-        double hp = kgh / 3.6 * HP_PER_GPS;
+        double hp = kgh / 3.6 * Ds1Prefs.num("dyno_hp_per_gps", HP_PER_GPS);   // v105: hp-per-airflow is calibratable
+        hp *= saeFactor();                                                     // v105: normalise to the SAE day (dyno_sae=1)
         return new double[] { hp, hp * 5252 / rpm };
     }
 
@@ -748,6 +793,10 @@ public final class Ds1Web {
         b.append(",\"knk\":").append(n(k[0], 2));
         b.append(",\"knkw\":").append(n(k[1], 2));
         b.append(",\"knkc\":").append((int) k[2]);
+        double[] kv = Ds1Live.knockCyl();                                             // v105: per-cylinder knock retard, cyl 1..8
+        b.append(",\"knkv\":[");
+        for (int i = 0; i < kv.length; i++) b.append(i > 0 ? "," : "").append(n(kv[i], 2));
+        b.append(']');
         b.append(",\"wgd\":").append(n(Ds1Live.v("tvldste_w"), 1));
         b.append(",\"iat\":").append(n(metric ? iat : iat * 1.8 + 32, 1));
         b.append(",\"rpm\":").append(n(Ds1Live.v("nmot_w"), 0));

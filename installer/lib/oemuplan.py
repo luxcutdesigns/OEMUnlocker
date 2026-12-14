@@ -18,8 +18,13 @@ LSD_ANCHOR = 'BOOTCLASSPATH="$BOOTCLASSPATH:$LSD_DIR/lsd.jxe"'
 LSD_LAUNCH = "-Xbootclasspath:$BOOTCLASSPATH"
 FIELD_RE = re.compile(r"^[A-Za-z0-9._/+=:,-]+$")
 HEADER_KEYS = ("OEMU", "MARK", "TRAIN", "PLAN", "BUILD")
-OPS = {"EXPECT": 3, "PUT": 4, "DEL": 1, "LSDJAR": 1,
+OPS = {"ADDON": 1, "EXPECT": 3, "PUT": 4, "DEL": 1, "LSDJAR": 1, "BOOTSPLASH": 1,
        "MIGRESTORE": 3, "MIGLSD": 1, "MIGDEL": 1, "MIGGLOB": 2, "MIGRMDIR": 2, "MIGSTOCK": 3}
+SPLASH_DIR = "/mnt/app/eso/hmi/splashscreen/"
+BOOT_SPLASH = "/mnt/persist/var/splash.canim"      # the display manager's boot copy (PLAN_OPS.md section 15)
+SPLASH_NAME_RE = re.compile(r"^[A-Za-z0-9._-]+[.]canim$")
+MIG_OPS = ("MIGRESTORE", "MIGLSD", "MIGDEL", "MIGGLOB", "MIGRMDIR", "MIGSTOCK")
+ADDON_RE = re.compile(r"^[a-z0-9_-]{1,32}$")
 MIG_ROOTS = ("/mnt/app/", "/mnt/system/etc/eso/production/")
 
 
@@ -124,14 +129,24 @@ def validate_lines(lines):
         if len(l) != 2:
             raise PlanError(f"header {l[0]} needs 1 field")
     targets = set()
-    has_lsd = False
-    for l in lines[5:]:
+    put_targets = set()
+    has_lsd = has_mig = addon = False
+    n_boot = 0
+    for i, l in enumerate(lines[5:]):
         op = l[0]
         if op not in OPS:
             raise PlanError(f"unknown op {op}")
         if len(l) != 1 + OPS[op]:
             raise PlanError(f"{op} needs {OPS[op]} fields: {l}")
-        if op == "EXPECT":
+        if op in MIG_OPS:
+            has_mig = True
+        if op == "ADDON":
+            if i != 0:
+                raise PlanError("ADDON must be the first op (line 6), and only once")
+            if not ADDON_RE.match(l[1]):
+                raise PlanError(f"bad ADDON name {l[1]!r} (a-z 0-9 _ -, 1-32)")
+            addon = True
+        elif op == "EXPECT":
             check_unit_path(l[1])
             if not re.match(r"^(-1|[0-9]+)$", l[2]) or l[3] not in ("warn", "stop"):
                 raise PlanError(f"bad EXPECT {l}")
@@ -145,6 +160,19 @@ def validate_lines(lines):
             if dst in targets:
                 raise PlanError(f"unit path twice: {dst}")
             targets.add(dst)
+            put_targets.add(dst)
+        elif op == "BOOTSPLASH":
+            # narrow on purpose: the only write outside /mnt/app, and only the boot copy of a startup animation this
+            # plan PUTs (earlier) into the splashscreen folder; at most once (there is one boot copy)
+            check_unit_path(l[1])
+            name = l[1][len(SPLASH_DIR):] if l[1].startswith(SPLASH_DIR) else ""
+            if not SPLASH_NAME_RE.match(name):
+                raise PlanError(f"BOOTSPLASH takes a .canim of {SPLASH_DIR}: {l[1]}")
+            if l[1] not in put_targets:
+                raise PlanError(f"BOOTSPLASH {l[1]} is not the target of an earlier PUT")
+            n_boot += 1
+            if n_boot > 1:
+                raise PlanError("BOOTSPLASH at most once (there is one boot copy)")
         elif op == "DEL":
             check_unit_path(l[1])
             if l[1] in targets:
@@ -167,6 +195,18 @@ def validate_lines(lines):
                 raise PlanError(f"MIGLSD takes a jar file name: {l[1]}")
     if has_lsd and LSD_SH in targets:
         raise PlanError("lsd.sh cannot be PUT/DEL in a plan with LSDJAR")
+    if addon:                                   # PLAN_OPS.md section 13
+        if has_lsd:
+            raise PlanError("an ADDON card cannot have LSDJAR")
+        if has_mig:
+            raise PlanError("an ADDON card cannot have MIG ops")
+        if LSD_SH in targets:
+            raise PlanError("an ADDON card cannot PUT/DEL lsd.sh")
+
+
+def addon_name(ops):
+    """The ADDON name of a plan's ops (PLAN_OPS.md section 13), or None for a full card."""
+    return ops[0][1] if ops and ops[0][0] == "ADDON" else None
 
 
 def render_card_plan(lines) -> str:
@@ -201,3 +241,13 @@ def plan_targets(ops):
         if p and p not in t:
             t.append(p)
     return t
+
+
+def boot_splash(ops):
+    """(unit path, card src, size) of the plan's BOOTSPLASH op and its PUT (PLAN_OPS.md section 15), or None."""
+    for l in ops:
+        if l[0] == "BOOTSPLASH":
+            for q in ops:
+                if q[0] == "PUT" and q[2] == l[1]:
+                    return l[1], q[1], int(q[4])
+    return None

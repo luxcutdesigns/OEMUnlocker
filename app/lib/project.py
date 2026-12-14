@@ -19,8 +19,12 @@ TRAINS = [
     {"train": "MHI2_US_AU57x_K3341", "label": "MHI2 US AU57x K3341", "platform": "mhi2", "ready": True},
     {"train": "MHI2_US_AU57x_K3324", "label": "MHI2 US AU57x K3324", "platform": "mhi2", "ready": True},
     {"train": "MHI2_ER_AU57x_K3663", "label": "MHI2 ER AU57x K3663", "platform": "mhi2", "ready": True},
-    {"train": "HN+R_US_AU_K0942", "label": "MMI 3G+ HN+R K0942", "platform": "mmi3gplus", "ready": False,
-     "note": "coming later"},
+    {"train": "HN+_US_AU3G_K0942", "label": "Audi RS5 2013 (B8.5, MMI 3G+ High HN+)", "platform": "mmi3gplus",
+     "ready": True, "note": "MMI 3G+: green engineering menu + startup logo build now (untested on a car); other mods not yet ported",
+     "models": ["A4 B8.5", "S4 B8.5", "A5 B8.5", "S5 B8.5", "RS5 B8.5", "Q5 8R", "SQ5 8R"]},
+    {"train": "HN+R_US_AU_K0942", "label": "MMI 3G+ HN+R K0942 (Q3/A6/A7/A8)", "platform": "mmi3gplus",
+     "ready": False, "note": "3G+ profile only; same install route as HN+ once a probe card is confirmed",
+     "models": ["Q3 8U", "A6 C7", "A7 C7", "A8 D4"]},
     {"train": "A8_S8", "label": "A8 / S8", "platform": "mhi2", "ready": False, "note": "coming later"},
 ]
 TRAIN_IDS = {t["train"] for t in TRAINS}
@@ -37,11 +41,15 @@ def trains():
             out.append({"train": t, "label": t.replace("_", " "), "platform": "mhi2", "ready": True, "firmware": True,
                         "note": "your firmware, not tested by OEMUnlocker yet"})
     return out
+PLATFORM_OF = {t["train"]: t.get("platform", "mhi2") for t in TRAINS}
 PROFILE_KEYS = ["vin", "train", "mu", "model", "year", "body", "audi_connect", "smartphone_interface", "hud",
-                "heated_wheel", "air_suspension", "lang", "notes"]
+                "heated_wheel", "air_suspension", "lang", "notes",
+                # 2026-12-11: the firmware's own vehicle variant (lib/carmodels.py) + equipment the coding supports
+                "variant", "body_style", "aux_heating"]
 # kinds the app knows; anything else is refused (installer/PLAN_OPS.md may add more later)
 KINDS = {"text", "picture", "page_add", "button_add", "carlook", "touchpad", "star_button", "ds1_app", "cockpit",
-         "startup", "rsmode_name", "fec"}
+         "startup", "rsmode_name", "fec", "green_menu", "gauge_design",   # gauge_design: Cockpit tab (no card recipe)
+         "ds1_units", "cockpit_timers", "carlook_setup"}                  # v109 public port
 VIN_RE = re.compile(r"^[A-HJ-NPR-Z0-9]{17}$")
 ID_RE = re.compile(r"^[A-Za-z0-9_-]{3,40}$")
 
@@ -103,10 +111,16 @@ def save_profile(d):
         prof[k] = d.get(k)
     prof["vin"] = vin
     prof["year"] = int(prof["year"]) if str(prof.get("year") or "").isdigit() else None
-    if prof.get("body") not in ("C7", "C7.5"):           # facelift from model year 2016
+    if PLATFORM_OF.get(prof["train"]) == "mmi3gplus":    # 3G+ cars are B8.5/8R/8U/C7/D4, not the MHI2 C7/C7.5 split
+        if prof.get("body") not in ("B8", "B8.5", "8R", "8U", "C7", "D4"):
+            prof["body"] = "B8.5"
+    elif prof.get("body") not in ("C7", "C7.5"):         # MHI2 (C7) facelift from model year 2016
         prof["body"] = "C7.5" if (prof["year"] or 0) >= 2016 else "C7"
-    for k in ("audi_connect", "smartphone_interface", "hud", "heated_wheel", "air_suspension"):
+    for k in ("audi_connect", "smartphone_interface", "hud", "heated_wheel", "air_suspension", "aux_heating"):
         prof[k] = bool(prof.get(k))
+    if not re.match(r"^[a-z0-9_]{1,24}$", str(prof.get("variant") or "")):
+        prof["variant"] = None
+    prof["body_style"] = str(prof.get("body_style") or "")[:24] or None
     prof["notes"] = str(prof.get("notes") or "")
     if not re.match(r"^[a-z]{2}_[A-Z]{2}$", str(prof.get("lang") or "")):
         prof["lang"] = "en_US"
@@ -129,8 +143,38 @@ def delete_profile(vin):
 
 
 # ---------------------------------------------------------------- changes
+# Mods every car gets by default (user 2026-12-12: "I thought we added it to all the cars"). Added ONCE per car;
+# the id is then remembered in "defaults", so a car whose owner removes the mod keeps it removed.
+DEFAULT_MODS = [
+    ("carlook_setup", "Customize Car menu (Setup MMI)", {"key": "carlook_setup", "paint": "1", "caliper": "1", "angle": "1"}),
+]
+
+
+def _apply_default_mods(vin, d):
+    prof = load_profile(vin)
+    if not prof or PLATFORM_OF.get(prof.get("train")) != "mhi2":   # Customize Car needs the MHI2 Kanzi car (no 3G+)
+        return d
+    done = list(d.get("defaults") or [])
+    ch = list(d.get("changes") or [])
+    added = False
+    for kind, title, inputs in DEFAULT_MODS:
+        if kind in done:
+            continue
+        done.append(kind)
+        added = True
+        if any(c.get("kind") == kind for c in ch):
+            continue
+        ch.append({"id": "dflt" + kind.replace("_", "")[:16], "title": title, "kind": kind, "mod": kind,
+                   "inputs": dict(inputs), "checked": True, "created": time.strftime("%Y-%m-%d %H:%M:%S")})
+    if added:
+        d = {"schema": "oemu.changes/1", "changes": ch, "defaults": done}
+        _write(_p(vin, ".changes.json"), d)
+    return d
+
+
 def load_changes(vin):
     d = _read(_p(vin, ".changes.json"), {"schema": "oemu.changes/1", "changes": []})
+    d = _apply_default_mods(vin, d)
     return d.get("changes", [])
 
 
@@ -149,7 +193,8 @@ def save_changes(vin, changes):
             "inputs": c.get("inputs") or {}, "checked": bool(c.get("checked", True)),
             "created": c.get("created") or time.strftime("%Y-%m-%d %H:%M:%S"),
         })
-    _write(_p(vin, ".changes.json"), {"schema": "oemu.changes/1", "changes": clean})
+    prev = _read(_p(vin, ".changes.json"), {})
+    _write(_p(vin, ".changes.json"), {"schema": "oemu.changes/1", "changes": clean, "defaults": prev.get("defaults") or []})
     return clean
 
 
@@ -185,4 +230,4 @@ def asset_path(vin, name):
 def car_of(prof):
     """The car facts (never the VIN, contract rule 4)."""
     return {k: prof.get(k) for k in ("train", "mu", "model", "year", "body", "audi_connect", "smartphone_interface",
-                                     "hud", "heated_wheel", "air_suspension")}
+                                     "hud", "heated_wheel", "air_suspension", "variant", "body_style", "aux_heating")}

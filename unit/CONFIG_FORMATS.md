@@ -91,13 +91,14 @@ Installed: `conf/touchpad.conf` (the plan's choices). On the car: Setup MMI > "T
 | `cockpit` | DS1 gauges on the cockpit on/off | `DS1_COCKPIT` |
 | `logging` | DS1 logging on/off | `DS1_APP` |
 | `btmedia` / `usbmedia` | switch audio source to Bluetooth / USB media | always |
+| `cockpitscreen` | (v109) next DS1 cockpit screen: gauges, timers, dyno (popup says which) | `DS1_COCKPIT` |
 | `page:<id>` | open custom page `<id>` from `pages.json` | `PAGES` and the page exists |
 
 Unknown action names, and actions not available on this car, behave as `stock` (and the emulator shows them as
 "stock (not in this package)"). Action names are lower case; the runtime lower-cases what it reads.
 The on-screen name of each action (popup, option lists): Efficiency, Comfort, Auto, Dynamic, Individual (or "RS Mode"
 with `RS_MODE`), Next drive mode, RS Focus, Dyno Spectrum, Cockpit gauges, DS1 logging, Bluetooth media, USB media,
-Nothing, Stock; `page:<id>` shows the page title.
+Cockpit screen, Nothing, Stock; `page:<id>` shows the page title.
 
 ## 4. `ds1.conf` — Dyno Spectrum (DS1) link
 
@@ -117,7 +118,7 @@ app for their own build. Networks joined on the car are kept in `state/ds1_netwo
 | `LINK_HOLD_S` | number | as old | seconds the link is held after the page closes |
 | `BROWSER_INSTANCE` / `BROWSER_MODE` | number / text | as old | stock browser instance used for the page |
 | `UI_PORT` / `UI_BIND` | number / text | as old | local port/bind address the runtime serves the DS1 page on |
-| `UNITS` | `metric`/`us` | as old | units on the page |
+| `UNITS` | `metric`/`us` | `us` | default units for everything (page, live data, timers, dyno, cockpit); v109: the page's `units` pref (`/units?set=`) wins once set |
 | `FULLSCREEN` | flag | as old | page without the status bar |
 | `CURSOR_SPEED`, `CURSOR_INVERT_X`, `CURSOR_INVERT_Y`, `CURSOR_PAD_MODE` | number / flag / flag / number | as old | touch pad cursor on the page |
 | `LOG_DIR` | text | `/fs/sdb0/DS1_logs` | CSV logs (falls back to the other card) |
@@ -140,10 +141,34 @@ the app (the emulator may show defaults).
 | `COCKPIT_GAUGES` | flag | off | gauges shown (the DS1 page toggles it; the toggle is kept in `state/cockpit.conf`) |
 | `COCKPIT_STYLE` | text | `stock` | look name |
 | `FPS` | number | 10 (1..25) | pictures per second handed to the cockpit output (the cockpit team's DisplayableOutput paces itself; DESIGN.md section 7) |
+| `COCKPIT_SCREEN` | `gauges`/`timers`/`dyno` | `gauges` | (v109) first cockpit screen; the page / action `cockpitscreen` change it (pref `cockpit_screen`) |
+| `LAUNCH_HUD` | flag | on | (v109) a launch (0-60 / 0-100 run) takes over the cockpit picture while it runs, also with the gauges off (pref `launch_hud`) |
+| `SHIFT_RPM` | number | 6500 | (v109) shift light rpm on the launch timer (pref `shift_rpm`) |
 
 The app's export (kind `cockpit`, only together with the DS1 app) writes `COCKPIT_GAUGES=1`, `COCKPIT_STYLE=stock`,
 `FPS=5` (the output's design target) and adds the per-car `cockpit_font.bin` (installer `font` kind, from the car's
 own firmware fonts; without them the runtime uses PlainFont). Without the cockpit none of these is on the card.
+
+## 5b. `carlook_menu.conf` — Setup MMI > Customize Car (v109, `CUSTOMIZE_CAR=1` + `CARLOOK_IN_SETUP=1`)
+
+Made ONLY by the builder (carlook recipe `menu`, installer/builder/payloads/KINDS.md) from the train's stock
+content.kzb; the app never writes the bytes. After the magic line:
+
+```
+FILE /mnt/app/eso/content.kzb <size>      the file and the size the offsets are for
+GROUP <name>                              one Setup MMI line ("<name>: <current choice>")
+CHOICE <name>                             first "Factory" (stock bytes), then "As exported" if the card differs
+W <offset> <hex>                          the bytes this choice writes (every choice of a group: same offsets/lengths)
+```
+Groups the app puts in (custmenu 2026-12-12): Car model (drive select + car menu placeholder references; not on the A6
+allroad), Paint, Rims (wheel node mesh references + Transformations), Rim finish (alloy material colours), Brake calipers,
+Brake discs, Grille, Exterior trim (RS 7), Interior (menuall: the car panel's value groups, its own bytes), Car angle (angleall:
+the car's own drive select + car menu placeholders, turned around its wheel centre, every model). Up to 16 groups. No byte belongs to two groups, so the groups combine in any order (installer/tests/test_custmenu.py).
+
+The runtime (car/CarLookSetup.java) writes a choice only when the file has `<size>` bytes and its bytes at the group's
+offsets are one of the group's choices; then remounts /mnt/app rw, writes in place, syncs, remounts ro. The look shows
+after Restart MMI (the page's last line, press twice: stock performePersReset.sh). Unparseable file = the page says
+there is nothing to customize. The uninstall restores the stock content.kzb (always a PUT target with the menu).
 
 ## 6. `pages.json` — custom pages (the app's edit mode)
 

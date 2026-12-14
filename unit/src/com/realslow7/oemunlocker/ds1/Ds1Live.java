@@ -43,7 +43,9 @@ public final class Ds1Live {
     public static final byte[][] raster = new byte[8][];
     public static volatile int frames, rate;
     public static volatile long lastData;
-    public static boolean metric = false;       // ds1_wifi.conf UNITS=metric: bar / C / kPa instead of psi / F
+    /** v109: THE units switch for everything (UNITS_CONTRACT.md): Ds1Prefs "units" (metric | us), else ds1.conf
+     *  UNITS. Every Ds1Prefs.set("units", ..) updates it at once (Ds1Prefs.changed). */
+    public static volatile boolean metric = false;
     // peaks (reset by pressing the line)
     public static volatile double peakBoost = Double.NaN, peakRpm = Double.NaN, peakKnock = Double.NaN;
 
@@ -141,6 +143,14 @@ public final class Ds1Live {
             if (Double.isNaN(worst) || Math.abs(k) > Math.abs(worst)) { worst = k; cyl = i; }
         }
         return new double[] { n == 0 ? Double.NaN : sum / n, worst, cyl };
+    }
+
+    /** v105: every cylinder's knock retard in cylinder order 1..8 (channels wkrv, wkrv_2 .. wkrv_8 on the 4.0T V8),
+     *  same sign / scale as knock(); NaN where the DS1 sends no such channel (shown as null by Ds1Web.n). */
+    public static double[] knockCyl() {
+        double[] a = new double[8];
+        for (int i = 1; i <= 8; i++) a[i - 1] = v(i == 1 ? "wkrv" : "wkrv_" + i);
+        return a;
     }
 
     /** peaks, from the decoded records (connection thread) */
@@ -313,7 +323,7 @@ public final class Ds1Live {
         if (wanted && conn != null && conn.isAlive()) return;
         wanted = true;
         final int g = ++gen;
-        try { metric = Ds1.instance != null && "metric".equals(Ds1.instance.units); } catch (Throwable t) { }
+        try { metric = Ds1Prefs.metricFor(Ds1.instance != null ? Ds1.instance.units : null); } catch (Throwable t) { }   // v109: the pref wins
         try { Ds1Cockpit.init(); } catch (Throwable t) { Ds1.log("cockpit: not started: " + t); }   // v42: cockpit gauges
         conn = new Thread(new Runnable() { public void run() { loop(g); } }, "realslow7-ds1-live");
         conn.setDaemon(true);

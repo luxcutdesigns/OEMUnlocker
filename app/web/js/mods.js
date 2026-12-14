@@ -70,7 +70,11 @@ function form(m) {
   }
   if (m.id === 'ds1_app') {
     const c = find('ds1_app'), v = (c && c.inputs) || {};
-    return `<div class="form-grid"><span>Launch from</span><select data-f="launch">
+    // 2026-12-12 (user): A-series cars (A6, A7, A6 allroad, A6 L ...) get a warning, never a block: the DS1 app's
+    // gauges, tunes and logging are made for the 4.0T (S6 / S7 / RS6 / RS7) running DS1 tunes.
+    const aSeries = /^A\d/i.test(String(p.model || '').trim());
+    return `${aSeries ? `<div class="warnbox"><b>Made for 4.0T cars.</b> The DS1 app (Dyno Spectrum) is made for 4.0T TFSI cars (S6, S7, RS6, RS7) running DS1 tunes. Your ${esc(p.model)} can install it, but its gauges, tunes and logging may not match your engine.</div>` : ''}
+      <div class="form-grid"><span>Launch from</span><select data-f="launch">
       <option value="app" ${v.launch !== 'button' ? 'selected' : ''}>MENU tile with the DS logo (default)</option>
       <option value="button" ${v.launch === 'button' ? 'selected' : ''}>Bottom-left button (broken on car)</option></select>
       <span>DS1 Wi-Fi name</span><input data-f="ssid" value="${esc(v.ssid || '')}" placeholder="the DS1's own hotspot (SSID)">
@@ -83,14 +87,60 @@ function form(m) {
   }
   if (m.id === 'startup') {
     const c = find('startup');
-    return `<div class="form-grid"><span>Picture</span><input type="file" accept="image/*" data-file="startup"></div>
-      ${c ? `<p><img src="${ctx.assetUrl(c.inputs.asset)}" style="max-width:260px;border:1px solid #333"> <button data-del="startup">Remove</button></p>` : ''}
-      <p class="hint">The picture is fitted to 800x480. The startup screen is not drawn by the emulator (it shows before the MMI starts).</p>`;
+    return `<p>The startup animation has its own editor: keep the original Audi animation and add to it, or start from black;
+      photos, vectors (SVG), text in the MMI's fonts and video, each moved / resized / faded on a timeline.</p>
+      <p><button class="primary" data-goto="startup">Open the Startup editor</button>
+      ${c ? `<span class="hint"> Saved: ${ctx.esc(c.title)}</span>` : ''}</p>
+      <p class="hint">The emulator does not draw it (it shows before the MMI starts); the editor plays it, including the exact file the card carries.</p>`;
   }
+
   if (m.id === 'rsmode_name') {
     const c = find('rsmode_name');
     return `<div class="form-grid"><span>New name</span><input data-f="name" maxlength="20" value="${esc(c ? c.inputs.name : 'RS Mode')}"></div>
       <p><button class="primary" data-save="rsmode_name">${c ? 'Update' : 'Add to plan'}</button> ${c ? '<button data-del="rsmode_name">Remove</button>' : ''}</p>`;
+  }
+  if (m.id === 'ds1_units') {                                  // v109
+    const c = find('ds1_units'), v = (c && c.inputs) || {};
+    const metric = v.units ? v.units === 'metric' : !/^MHI2_US/.test(p.train || '');
+    return `<div class="form-grid"><span>Units</span><select data-f="units">
+      <option value="us" ${metric ? '' : 'selected'}>US (mph, psi, F, lb-ft)</option>
+      <option value="metric" ${metric ? 'selected' : ''}>Metric (km/h, bar, C, Nm)</option></select></div>
+      <p><button class="primary" data-save="ds1_units">${c ? 'Update' : 'Add to plan'}</button> ${c ? '<button data-del="ds1_units">Remove</button>' : ''}</p>`;
+  }
+  if (m.id === 'cockpit_timers') {                             // v109
+    const c = find('cockpit_timers'), v = (c && c.inputs) || {};
+    const o = (val, sel, lbl) => `<option value="${val}" ${val === sel ? 'selected' : ''}>${lbl}</option>`;
+    return `<div class="form-grid"><span>First screen</span><select data-f="screen">${o('gauges', v.screen || 'gauges', 'Gauges')}${o('timers', v.screen, 'Timers')}${o('dyno', v.screen, 'Dyno')}</select>
+      <span>Launch timer takes over</span><select data-f="launch_hud">${o('1', v.launch_hud || '1', 'On')}${o('0', v.launch_hud, 'Off')}</select>
+      <span>Shift light rpm</span><input data-f="shift_rpm" type="number" min="3000" max="9000" step="100" value="${esc(v.shift_rpm || '6500')}"></div>
+      <p><button class="primary" data-save="cockpit_timers">${c ? 'Update' : 'Add to plan'}</button> ${c ? '<button data-del="cockpit_timers">Remove</button>' : ''}</p>`;
+  }
+  if (m.id === 'carlook_setup') {                              // v109 public: the S6 Customize Car in Setup MMI
+    const c = find('carlook_setup'), v = (c && c.inputs) || {};
+    const o = (f, lbl) => `<span>${lbl}</span><select data-f="${f}"><option value="1" ${v[f] !== '0' ? 'selected' : ''}>In the menu</option><option value="0" ${v[f] === '0' ? 'selected' : ''}>Left out</option></select>`;
+    return `<div class="form-grid">${o('model', 'Car model (the other 3D cars of the firmware)')}${o('paint', 'Paint (9 Audi colours)')}${o('rims', 'Rims (the other cars\' wheels, 20-spoke; SF10 with the RS 7 opt-in)')}${o('rim_finish', 'Rim finish (9 finishes; SF10 Grey with SF10)')}${o('caliper', 'Brake calipers (7 colours)')}${o('brake_disc', 'Brake discs (3 finishes)')}${o('grille', 'Grille (5 colours)')}${o('trim', 'Exterior trim, RS 7 body (7 finishes)')}${o('interior', 'Interior (7 colours)')}${o('angle', 'Car angle (-8..+45 deg, every car)')}</div>
+      <p class="hint">Every group also has "Factory" (and "As exported" when Edit the car changed it). In Car model the
+      Factory row carries your car's own model name, e.g. "RS 7 Sportback (Factory)": the standard Audi model, so a stock car
+      can always go back to it (the RealSlow.7 body is a separate opt-in, RS 7 only). A choice is written on the car;
+      restart the MMI (the menu's last line, press twice) to see it. Car model is left out on the A6 allroad (its drive select
+      scene has its own copy of the body, nothing to point at another car). The groups are the car panel's own choices, so a look
+      exported from Edit the car shows by name. The RealSlow.7 body is not a menu line: its 141 KB of mesh bytes do not fit the
+      menu file (256 KB limit); it stays an Edit the car option.</p>
+      <p><button class="primary" data-save="carlook_setup">${c ? 'Update' : 'Add to plan'}</button> ${c ? '<button data-del="carlook_setup">Remove</button>' : ''}</p>`;
+  }
+  if (m.id === 'cluster_screen') {                             // 2026-12-12: one mod for everything on the cluster screen
+    const c = find('cluster_screen'), v = (c && c.inputs) || {};
+    const o = (val, sel, lbl) => `<option value="${val}" ${val === sel ? 'selected' : ''}>${lbl}</option>`;
+    const cb = (f, lbl, dflt) => `<label><input type="checkbox" data-f="${f}" ${(v[f] ?? dflt) === '1' ? 'checked' : ''}> ${lbl}</label>`;
+    return `<p class="hint">What the virtual cockpit's NAV/map window can show. Switch between them on the car from the DS1 page or a button action.</p>
+      <div class="form-grid"><span>Shows</span><div>${cb('ds1', 'DS1 gauges (+ launch timer, Timers, Dyno)', '1')}<br>
+        ${cb('phone', 'Apple CarPlay / Android Auto map', '0')}<br>${cb('camera', 'Rear camera', '0')}</div>
+      <span>Starts with</span><select data-f="default">${o('auto', v.default || 'auto', 'Automatic (phone map when connected, else DS1)')}${o('phone', v.default, 'Phone map')}${o('ds1', v.default, 'DS1 gauges')}${o('stock', v.default, 'Stock (navigation map)')}</select>
+      <span>DS1 first screen</span><select data-f="screen">${o('gauges', v.screen || 'gauges', 'Gauges')}${o('timers', v.screen, 'Timers')}${o('dyno', v.screen, 'Dyno')}</select>
+      <span>Launch timer takes over</span><select data-f="launch_hud">${o('1', v.launch_hud || '1', 'On')}${o('0', v.launch_hud, 'Off')}</select>
+      <span>Shift light rpm</span><input data-f="shift_rpm" type="number" min="3000" max="9000" step="100" value="${esc(v.shift_rpm || '6500')}"></div>
+      <p class="hint">CarPlay / Android Auto map and rear camera are being built: they stay in your plan and go on the card once finished.</p>
+      <p><button class="primary" data-save="cluster_screen">${c ? 'Update' : 'Add to plan'}</button> ${c ? '<button data-del="cluster_screen">Remove</button>' : ''}</p>`;
   }
   if (m.id === 'cockpit') {
     const c = find('cockpit');
@@ -113,17 +163,18 @@ function fecList() {
   }).join('')}`;
 }
 
-const TITLES = { touchpad: 'Touch pad 1-6 remap', star_button: 'Steering wheel star button', ds1_app: 'DS1 app', cockpit: 'Cockpit gauges', rsmode_name: 'RS Mode name', startup: 'Startup screen' };
+const TITLES = { touchpad: 'Touch pad 1-6 remap', star_button: 'Steering wheel star button', ds1_app: 'DS1 app', cockpit: 'Cockpit gauges', rsmode_name: 'RS Mode name', startup: 'Startup screen',
+  ds1_units: 'DS1 units', cockpit_timers: 'Cockpit launch timer + Timers / Dyno screens', carlook_setup: 'Customize Car menu (Setup MMI)', cluster_screen: 'Cluster screen' };   // v109
 
 function wire() {
   host.querySelectorAll('[data-goto]').forEach((b) => { b.onclick = () => {
-    ctx.emit('goto', { tab: 'edit' });
+    ctx.emit('goto', { tab: b.dataset.goto === 'startup' ? 'startup' : 'edit' });
     if (b.dataset.goto === 'car') { const d = document.getElementById('car-details'); if (d) { d.open = true; d.scrollIntoView(); } }
   }; });
   host.querySelectorAll('[data-del]').forEach((b) => { b.onclick = async () => { const c = find(b.dataset.del); if (c) await ctx.removeChange(c.id); ctx.toast('Removed from the plan'); }; });
   host.querySelectorAll('[data-save]').forEach((b) => { b.onclick = async () => {
     const id = b.dataset.save, cardEl = b.closest('.card'), inputs = { key: id };
-    cardEl.querySelectorAll('[data-f]').forEach((el) => { inputs[el.dataset.f] = el.value; });
+    cardEl.querySelectorAll('[data-f]').forEach((el) => { inputs[el.dataset.f] = el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value; });
     let title = TITLES[id];
     if (id === 'rsmode_name') {
       const name = (inputs.name || '').trim(); if (!name) return;
@@ -133,6 +184,9 @@ function wire() {
     if (id === 'touchpad') title += ': ' + [1, 2, 3, 4, 5, 6].map((n) => `${n}=${inputs['field' + n]}`).join(' ');
     if (id === 'star_button') title += `: ${inputs.press ? 'press=' + inputs.press + ', ' : ''}hold=${inputs.hold}`;
     if (id === 'ds1_app') title += ` (${inputs.launch === 'button' ? 'bottom-left button' : 'MENU tile'})`;
+    if (id === 'ds1_units') title += `: ${inputs.units === 'metric' ? 'metric' : 'US'}`;
+    if (id === 'cockpit_timers') title += ` (first screen ${inputs.screen})`;
+    if (id === 'cluster_screen') title += ': ' + ([['ds1', 'DS1 gauges'], ['phone', 'CarPlay/AA map'], ['camera', 'rear camera']].filter(([k]) => inputs[k] === '1').map(([, n]) => n).join(', ') || 'nothing') + `, starts with ${inputs.default}`;
     await ctx.upsertChange({ kind: id, mod: id, title, inputs });
     ctx.toast('Added to the plan - see Export');
   }; });

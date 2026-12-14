@@ -8,7 +8,6 @@ import com.realslow7.oemunlocker.car.*;
 import com.realslow7.oemunlocker.cockpit.*;
 import com.realslow7.oemunlocker.data.*;
 
-
 /** v73: Dyno screen (V73_DS1_CONTRACT.md /dyno): full-rate capture of pulls in Java, on every DS1 raster 1 record
  *  (Ds1Live per-record hook), not the page's 6-7 Hz /data poll. ESTIMATED: power from the air mass (Ds1Web.power,
  *  msdkhfs_w), torque = hp x 5252 / rpm; not a real dyno.
@@ -30,10 +29,13 @@ final class Ds1Dyno {
     private static int nextId = 1;
     // capture (connection thread)
     private static double[] sRpm = new double[MAX_SAMPLES], sHp = new double[MAX_SAMPLES], sTq = new double[MAX_SAMPLES], sBoost = new double[MAX_SAMPLES];
-    private static int n;
+    private static volatile int n;                  // v109: volatile (the cockpit's Dyno screen reads it)
     private static long t0;
     private static double gear0, topRpm, startRpm, iat0, refRpm = Double.NaN;
     private static long refAt;
+    // v105: acceleration-based power (primary during a pull); the air-mass estimate is the fallback
+    private static double aLastV = Double.NaN;
+    private static long aLastT;
 
     public static final class Run {
         int id, gear, map = -1;
@@ -52,6 +54,7 @@ final class Ds1Dyno {
         if (Ds1Ops.busy() || Ds1Codes.busy()) return "a DS1 tool is running";
         if (!Ds1Ops.linkAlive()) return "no live data from the DS1";
         refRpm = Double.NaN;
+        aLastV = Double.NaN;                                                       // v105: fresh acceleration tracking
         state = "armed"; msg = "Armed: full throttle from 2000 rpm or more";
         Ds1.log("dyno: armed");
         return "ok";
@@ -68,9 +71,61 @@ final class Ds1Dyno {
     public static void record(long now) {
         if (!busy()) return;
         double rpm = Ds1Live.v("nmot_w"), ped = Ds1Live.v("wped_w"), gear = Ds1Live.v("gangi");
-        double[] pt = Ds1Web.power(Ds1Live.v("msdkhfs_w"), rpm);
+        double[] air = Ds1Web.power(Ds1Live.v("msdkhfs_w"), rpm);                  // air-mass estimate (the fallback)
+        double[] pt = estimate(now, rpm, Ds1Live.v("VehV_vWhlFrtL"), air);         // v105: acceleration-based when moving
         double boost = (Ds1Live.v("psrg_w", "psr_w") - Ds1Live.v("pu_w")) * Ds1Live.PSI_PER_HPA;
         sample(now, rpm, ped, gear, pt[0], pt[1], boost, Ds1Live.v("tans"));
+    }
+
+    /** v105: the power the dyno records per sample. Acceleration-based crank power when the car is moving (far more
+     *  accurate than the air-mass rule of thumb), otherwise the air-mass estimate (air = {hp, lb-ft} from Ds1Web.power).
+     *  Both are crank figures, so a pull mixes them consistently and the peak compares to published crank numbers.
+     *  Vehicle parameters come from dyno_* prefs (Ds1Prefs.num). Called only on the connection thread. {hp, lb-ft} */
+    public static double[] estimate(long now, double rpm, double spdKmh, double[] air) {
+        double hp = accelHp(now, spdKmh);
+        if (Double.isNaN(hp)) return air;                                          // no clean acceleration sample: fall back
+        double tq = (Double.isNaN(rpm) || rpm < 1) ? Double.NaN : hp * 5252 / rpm;
+        return new double[] { hp, tq };
+    }
+
+    /** crank hp from how hard the car accelerates: wheel power = (inertia + aero + rolling) x speed, with the driveline
+     *  loss added back to the crank. NaN when there is no usable sample (standstill, no wheel-speed channel, dt out of
+     *  range, or not accelerating). Road speed is the wheel-speed channel, so no tyre size / gearing is needed. */
+    public static double accelHp(long now, double spdKmh) {
+        if (Double.isNaN(spdKmh) || spdKmh <= 0) { aLastV = Double.NaN; aLastT = now; return Double.NaN; }
+        double v = spdKmh / 3.6;                                                   // m/s
+        double hp = Double.NaN;
+        if (!Double.isNaN(aLastV) && now > aLastT) {
+            double dt = (now - aLastT) / 1000.0;
+            if (dt >= 0.02 && dt <= 1.0) {
+                double a = (v - aLastV) / dt;                                      // m/s^2
+                if (a > 0 && a < 20) {
+                    double massKg = Ds1Prefs.num("dyno_weight_kg", 2075);
+                    double eff = 1 + Ds1Prefs.num("dyno_rot_mass", 5) / 100.0;     // rotating-mass allowance
+                    double loss = Ds1Prefs.num("dyno_driveline_loss", 14) / 100.0;
+                    if (loss < 0) loss = 0;
+                    if (loss > 0.6) loss = 0.6;
+                    double cda = Ds1Prefs.num("dyno_cda", 0.63);
+                    double crr = Ds1Prefs.num("dyno_crr", 0.012);
+                    double rho = airDensity();
+                    double fInertia = massKg * eff * a;
+                    double fAero = 0.5 * rho * cda * v * v;
+                    double fRoll = crr * massKg * 9.80665;
+                    double wheelW = (fInertia + fAero + fRoll) * v;                // watts at the wheels
+                    hp = wheelW / (1 - loss) / 745.7;                             // -> crank hp
+                }
+            }
+        }
+        aLastV = v; aLastT = now;
+        return hp;
+    }
+
+    /** air density kg/m^3 from ambient pressure (pu_w, hPa) and IAT (tans, C); ~1.20 default when the channels are absent */
+    public static double airDensity() {
+        double p = Ds1Live.v("pu_w"), t = Ds1Live.v("tans");
+        if (Double.isNaN(p) || p < 500 || p > 1100) return 1.20;
+        if (Double.isNaN(t) || t < -40 || t > 80) t = 20;
+        return (p * 100.0) / (287.05 * (t + 273.15));
     }
 
     /** one sample (also the test's entry point) */
@@ -111,10 +166,38 @@ final class Ds1Dyno {
         r.map = Double.isNaN(m) ? -1 : (int) m;
         add(r);
         state = "idle";
-        msg = "Run " + r.id + ": " + (int) Math.round(r.peakHp) + " hp, " + (int) Math.round(r.peakTq) + " lb-ft (estimated)";
+        msg = "Run " + r.id + ": " + powerText(r.peakHp) + ", " + torqueText(r.peakTq) + " (estimated)";   // v109: in the chosen units
         Ds1.log("dyno: " + msg + ", gear " + r.gear + ", tune " + r.tune + ", map " + r.map);
         n = 0;
     }
+
+    // ------------------------------------------------------------------ v109: units (display only; runs stay hp / lb-ft)
+    public static final double KW_PER_HP = 0.7457, NM_PER_LBFT = 1.3558;
+    public static double power(double hp) { return Ds1Live.metric ? hp * KW_PER_HP : hp; }
+    public static double torque(double lbft) { return Ds1Live.metric ? lbft * NM_PER_LBFT : lbft; }
+    public static String powerUnit() { return Ds1Live.metric ? "kW" : "hp"; }
+    public static String torqueUnit() { return Ds1Live.metric ? "Nm" : "lb-ft"; }
+    public static String powerText(double hp) { return Double.isNaN(hp) ? "--" : (int) Math.round(power(hp)) + " " + powerUnit(); }
+    public static String torqueText(double lbft) { return Double.isNaN(lbft) ? "--" : (int) Math.round(torque(lbft)) + " " + torqueUnit(); }
+
+    /** v109, the cockpit's Dyno screen: the run being recorded, at most max points evenly spread (rpm, hp, lb-ft); the count */
+    public static synchronized int liveCopy(double[] rpm, double[] hp, double[] tq, int max) {
+        if (!"recording".equals(state)) return 0;
+        int len = n;
+        if (len <= 0 || max <= 0) return 0;
+        int c = 0;
+        for (int k = 0; k < max && c < max; k++) {
+            int i = (int) ((long) k * len / max);
+            if (k > 0 && i == (int) ((long) (k - 1) * len / max)) continue;
+            if (i >= len) break;
+            rpm[c] = sRpm[i]; hp[c] = sHp[i]; tq[c] = sTq[i]; c++;
+        }
+        return c;
+    }
+    /** v109: samples of the run being recorded so far */
+    public static int liveN() { return "recording".equals(state) ? n : 0; }
+    /** v109: the newest run (null: none) */
+    public static Run last() { synchronized (runs) { return runs.size() == 0 ? null : (Run) runs.elementAt(runs.size() - 1); } }
 
     public static void add(Run r) {
         synchronized (runs) { runs.addElement(r); while (runs.size() > KEEP) runs.removeElementAt(0); }
@@ -309,7 +392,10 @@ final class Ds1Dyno {
         b.append(",\"cur\":{\"rpm\":").append(Ds1Web.n(rpm, 0)).append(",\"hp\":").append(Ds1Web.n(pt[0], 0)).append(",\"tq\":").append(Ds1Web.n(pt[1], 0)).append('}');
         b.append(",\"runs\":[");
         synchronized (runs) { for (int i = 0; i < runs.size(); i++) { if (i > 0) b.append(','); runJson(b, (Run) runs.elementAt(i)); } }
-        b.append("],\"unit\":\"hp\",\"iatUnit\":\"C\",\"boostUnit\":\"psi\",\"estimated\":true}");
+        b.append("],\"unit\":\"hp\",\"iatUnit\":\"C\",\"boostUnit\":\"psi\",\"estimated\":true");
+        // v109: the page's display units (runs above stay hp / lb-ft / psi / C; convert with these factors)
+        b.append(",\"tqUnit\":\"lb-ft\",\"metric\":").append(Ds1Live.metric).append(",\"dispPowerUnit\":").append(Ds1Web.q(powerUnit())).append(",\"dispTorqueUnit\":").append(Ds1Web.q(torqueUnit()))
+         .append(",\"kwPerHp\":").append(KW_PER_HP).append(",\"nmPerLbft\":").append(NM_PER_LBFT).append('}');
         return b.toString();
     }
 

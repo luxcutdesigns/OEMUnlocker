@@ -79,6 +79,12 @@ You can keep several cars; the wizard lists them.
 - **Available mods**: ready-made mods for your car (touch pad 1-6, steering wheel star key, DS1 app, RS Mode name,
   cockpit gauges, FEC codes...). Each shows its status: **Verified**, **Untested**, **Broken**, **Not possible**,
   **Preview only**.
+- **Customize Car** (Available mods, on by default): adds Setup MMI > Customize Car on the car: Car model, paint,
+  rims, rim finish, calipers, brake discs, grille, trim, interior, car angle. In **Car model** the first row is your
+  own car, e.g. "RS 7 Sportback (Factory)" = the standard Audi model; every other C7 car (the RS 7 Sportback
+  included) is offered too.
+- **RealSlow.7 options** (car panel, RS 7 only, off unless ticked): the RealSlow.7 RS 7 body and Stance SF10
+  wheels. Leave them off for the standard RS 7. See "Stock car or the RealSlow.7 RS 7" in the README.
 - **DS1 app**: enter the DS1's own Wi-Fi name and password if you want the card to join it (joining from the MMI
   makes the DS1 restart). They go only onto your exported card.
 - **FEC / SWaP codes** need a patched unit. OEMUnlocker does not include M.I.B.; the Patchers tab links to it and

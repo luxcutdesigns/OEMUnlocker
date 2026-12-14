@@ -7,7 +7,7 @@ Format and the mapping with evidence: firmware/CODING_FORMAT.txt. The output fee
   extract_emulator_data.py <unit> <out> --coding <out coding.json>
 No VIN or owner data is written to the output (only model/year/train in the `car` label).
 """
-import argparse, copy, json, os, sys
+import argparse, copy, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sysconst
 
@@ -57,6 +57,14 @@ def build(profile, base, unit=None):
     if profile.get('air_suspension') is not None and 'ANP_AIR_SUSPENSION' in ch:
         ch['ANP_AIR_SUSPENSION']['value'] = bool01(profile['air_suspension'])
         ch['ANP_AIR_SUSPENSION']['source'] = 'car-profile'
+    # Auxiliary heating (wizard option) and hybrid (A6 hybrid / A6 L e-tron models of the firmware, app/lib/carmodels.py):
+    # car-menu run-time list like hud; their hideText lines (Aux. heating/AC; Hybrid, Charge, e-tron statistics) are
+    # hidden by the emulator when 0. Added 2026-12-11 (app team).
+    if profile.get('aux_heating') is not None and 'ANP_AUXILARY_HEATING' in ch:
+        ch['ANP_AUXILARY_HEATING']['value'] = bool01(profile['aux_heating']); ch['ANP_AUXILARY_HEATING']['source'] = 'car-profile'
+    if profile.get('model') and 'ANP_HYBRID' in ch:
+        hy = bool(re.search(r'hybrid|e-tron', str(profile['model']), re.I))
+        ch['ANP_HYBRID']['value'] = bool01(hy); ch['ANP_HYBRID']['source'] = 'car-profile (model)'
     # Units by region of the train (user MMI preferences, not coding)
     us = '_US_' in train
     for k, v in (('UNITS_SPEED', 'mph' if us else 'kmh'), ('UNITS_TEMP', 'F' if us else 'C'),

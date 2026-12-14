@@ -13,6 +13,7 @@ LSD = APP + "/eso/hmi/lsd"
 ENGDEFS = APP + "/eso/hmi/engdefs"
 GAL = APP + "/eso/lib/gal_dualscreen"
 SYSPIC = APP + "/eso/hmi/lsd/images/HMISystemMIBHigh3D"
+CAMPIC = APP + "/eso/hmi/lsd/images/HMIEarlyAppsMIBHigh3D"
 OLD_JARS = ("ClusterMapGate.jar", "ClusterMapSettings.jar", "OEMUnlocker.jar")
 
 
@@ -53,12 +54,16 @@ def standard_ops(fw):
                 raise MigError(f"MIGRMDIR {op[1]} holds stock {hit[0]}")
 
     copies = []
+    # The old mod also replaced the status-bar pictures 8840/8841/9114 and the camera top-view car 218887/218880
+    # (its enable_hook.sh "Status bar icons" / "Camera car picture" steps). install.sh puts a MIGSTOCK file back only
+    # when its size differs or the run found another trace of the old mod, so a clean car copies nothing.
     stock_paths = [APP + "/eso/content.kzb", JARS + "/lang_data.zip"] + \
-        [f"{SYSPIC}/{n}.png" for n in (8702, 8703, 8704)]
+        [f"{SYSPIC}/{n}.png" for n in (8702, 8703, 8704, 8840, 8841, 9114)] + \
+        [f"{CAMPIC}/{n}.png" for n in (218887, 218880)]
     for p in stock_paths:
         if not fw.exists(p):
-            if p.startswith(SYSPIC):
-                continue                            # menu pictures only where the train has them
+            if p.startswith(SYSPIC) or p.startswith(CAMPIC):
+                continue                            # pictures only where the train has them
             raise MigError(f"MIGSTOCK {p}: not in the firmware profile of {fw.train}")
         src = "payload/stock/" + p[len(APP) + 1:]
         pc = fw.path(p)

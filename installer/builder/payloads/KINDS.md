@@ -63,15 +63,20 @@ Overlapping writes with different bytes from two changes are refused. Runs in < 
 
 | recipe | params | writes | source / evidence |
 |---|---|---|---|
-| `angle` | `deg` int -180..180, not 0; `scope` `"AU573"` (default: A7/S7/RS7, 6 scenes, 18 nodes) or `"all"` (18 scenes) | `Transformation` of every CarLocator placeholder in the CharismaView scenes = R_y(deg) x stock 3x3, translation kept | build_angle_patch.py; output for deg 8 equals its set lines byte for byte (checked) |
+| `angle` | `deg` int -180..180, not 0; `scope` `"AU573"` (default: A7/S7/RS7, 6 scenes, 18 nodes) or `"all"` (18 scenes); OR (angleall 2026-12-12, what the menu uses) `variant` = a kzb variant prefix (see `model`): that car's drive select AND car menu scenes, left + right, 12 nodes (Interior/Exterior/Reflection placeholders; on the A6 allroad drive select its own `CarLocator/Exterieur` copy instead of the missing Exterior placeholder), each Transformation = P x T(c) x R_y(deg) x T(-c), c = the car's wheel centre: the car turns in place around its own centre, scale kept, self-checked; a Car model choice sits on the same centre (within 1 cm), so it turns with it. Not with `scope` | `Transformation` of every CarLocator placeholder in the CharismaView scenes = R_y(deg) x stock 3x3, translation kept | build_angle_patch.py; output for deg 8 equals its set lines byte for byte (checked) |
 | `paint` | `rgb` [r,g,b] 0..255; `ambient_pct` (default 15); `materials` optional list of `*_PA_Paint` names (default all 9) | Diffuse = rgb/255, Ambient = rgb/255 x pct%, alpha kept | old Car look CarLook.diffuse()/ambient() (PAINT sites = these materials' Diffuse/Ambient) |
 | `caliper` | `rgb`; `ambient_pct` (default 30) | material `A3RubberNew` Diffuse / Ambient (callipers of the 20-spoke and twin-spoke wheels, and anything else using that material) | old CarLookTable group 4 sites 297553 / 297521 = this material's Diffuse / Ambient |
 | `material_colour` | `material` (unique material name), `prop` Ambient/Diffuse/SpecularColor, `rgb`, `alpha` optional 0..255 | that one 4-float property | generic form of the two above |
 | `kzb_png` | `name` (kzb path of a PNG resource, e.g. `/Resource Files/Images/WizardIcons/Main Wizard/MWOnline.png`), `file` (PC PNG, same size) | the PNG, re-encoded in the stock colour type and padded to the stock byte size with a private `prVt` chunk; too big = refused | build_ds1_icon_patch.py / build_overlay_patch.py (note: the 3D MENU tiles are filled at run time from HMI pictures 8702-8704, so MWOnline itself does not show on the car) |
+| `sets` (2026-12-12) | `sets`: 1..512 of `{"off", "old", "new", "what"}` (hex, same size, 1..64 bytes) | the bytes at each off (refused unless `old` = the stock bytes there) | the app's Edit the car value groups (rim finish, RS trim, calipers, grille, interior, brake discs), worked out on the stock file |
+| `menu` (v109; custmenu 2026-12-12) | `groups`: 1..16 of `{"name", "recipe": paint/caliper/angle/material_colour/sets/model/rims, "choices": 1..24 of {"name", "params": that recipe's params}}`; names 1-40 printable ASCII, unique | nothing in the kzb itself; makes a 2nd item `/mnt/app/eso/oemunlocker/conf/carlook_menu.conf` (magic line; `FILE <path> <size>`, `GROUP`, `CHOICE`, `W <offset> <hex>`) with, per group, "Factory" (stock bytes), "As exported" (when the card's other carlook changes differ there and no choice has those bytes; else that choice's name) and each choice's bytes (identical rows once). One menu per card; groups may not write the same place; a group's places = every place any of its choices writes (merged), a choice that leaves a place alone keeps the stock bytes there. Rims choice `sf10` only with the `kzb_set` stance_sf10 change on the same card | the S6 "Customize Car in Setup MMI" (v99-v108, old upstream Car look page) rebuilt on the public runtime: car/CarLookSetup.java writes a choice in place on the car, restart MMI to see it |
+| `model` (custmenu) | `variant`, `model`: kzb variant prefixes (`AU571_PA`, `AU571_S_PA`, `AU572_Avant_PA`, `AU572_S_PA`, `AU572_RS6_Avant_PA`, `AU572_Allroad_PA`, `AU573_A7_PA`, `AU573_S7_PA`, `AU573_RS7_PA`); refused for `variant` AU572_Allroad_PA (its drive select has its own copy of the body, no Exterior placeholder) | the 4-byte node reference of every Interior/Exterior/Reflection placeholder of the car's drive select (`<variant>_CharismaView_{Left,Right}sided`) and car menu scenes -> the model's nodes; the model's template nodes' translation (12 bytes each) moved by (car - model) wheel centre (x, z) when >= 1 cm (A7 frame vs the others: -0.25 / +0.32 m). Placeholder Transformations (= `angle`) untouched | `_carscene.py`; stock scene links read from the file; the old Car look table moved S7/RS7 meshes into the A7 scene by the same (-0.253, 0, 0.319) |
+| `rims` (custmenu) | `variant` (the car), `wheels` (a variant prefix = that car's wheels, `rse20` = the 20-spoke wheels of the e-tron energy-flow scenes, `sf10`), `models` (optional: the Car model choices of the same menu, so the wheels follow a swapped car) | per wheel node of every listed car (FR, FL, rear pair or RL/RR, reflection; the A6 allroad drive select's own wheel copies too): the 4-byte mesh reference + the 64-byte Transformation mapping the design's wheel onto that slot (centre; single wheels by diameter, pairs / reflections per axis). Single-wheel design on a pair car: rear node = left rear, reflection node = right rear (+ the reflection placeholder's height; floor reflection of the wheels gone), as the owner's SF10. A design without a reflection mesh on a single-wheel car keeps the stock reflection. `sf10`: the stance_sf10 json's RS 7 wheel-node bytes, other cars keep their wheels | `_carscene.py`; checked: every design lands on every car's slots within 2 cm / 3 % (tests/test_custmenu.py); A6 Avant wheels on the A7 = 1.023 at (-2.415, 0.506, +-1.213), 20-spoke 1.065: the old Car look table's values |
+| `kzb_set` (bodysf10) | `name` `"realslow7_body"` or `"stance_sf10"` | the fixed sets `{off, old, new}` (each <= 256 bytes) of `kzb_sets/<name>.json`; refused unless this train's stock kzb has the recipe's sha256 and every `old` = the stock bytes. Body: 133697 bytes in AU573_RS7_PA_Exterior (+ A6 Avant-only material #478 and A6 Avant atlas). SF10: 345981 bytes = the v19 wheel in the free twin-spoke mesh slot #703 + A3RubberNew Texture1 + the 4 wheel nodes of AU573_RS7_PA_Geometry (mesh link + placement). No byte in both; both RS 7 only | `app/tools/build_kzb_sets.py`: owner v109 card lists kzb_body_stock_to_v6 + kzb_uvfix + kzb_sf10fd_stock applied to stock, checked against the owner car's own content.kzb; SF10 placement = the owner car's (A7 scene) moved into the RS 7 scene |
 
 Unknown recipe = PayloadError. Not ported (needs more than an in-place value write, or relies on the old
-ClusterMap jar's tables): rim finish choices, seat/steering tint (`carpaint -t`), livery atlas (ETC1), body/rim
-mesh swaps. All three trains' stock content.kzb are identical (same bytes), so offsets hold for K3341/K3324/K3663.
+ClusterMap jar's tables): seat/steering tint (`carpaint -t`), livery atlas (ETC1). Rim finish = `sets`; body and rim
+swaps = `model` / `rims` (scene links, custmenu 2026-12-12). All three trains' stock content.kzb are identical (same bytes), so offsets hold for K3341/K3324/K3663.
 
 ## jar -> `/mnt/app/eso/hmi/lsd/jars/oemu_runtime.jar` (644, LSDJAR)
 
@@ -116,6 +121,35 @@ twin `.wlc` is PUT over the NoOnline `.wlc` in `/mnt/app/eso/hmi/lsd/WizardLayou
 backup, so uninstall restores stock). When source and target are both `.wlc` files there, their serialized
 `numberOfItems` must match (K3341/K3324/K3663: 9/9 for mainGroups7NoOnline->8, 6NoTelNoOnline->7NoTel,
 6NoNaviNoOnline->7NoNavi, 7NoOnlineWiInfo->8NoChargeWiInfo; 13/13 for 7NoAsiaNoOnlineASI->8NoAsiaASI), else refused.
+
+## startup -> `/mnt/app/eso/hmi/splashscreen/<target>.canim` (644), the same bytes for every target
+
+`{"project": <oemu.startup/1>, "targets": ["AudiMIBHigh_SUA_S6.canim", ...]}` (1-16 names of stock .canim files of
+THIS train's splashscreen folder; the coding picks which one plays, StartupImageConfig.txt). Made by `startup.py` with
+`_canim.py` (ANIM1 reader/player/compiler). The project (all integers, canonical JSON):
+
+- `base`: "" (black) or a stock .canim of this train: its pictures are taken from the user's own firmware profile, never shipped;
+- `duration` ms 500..30000; `eases`: [[x1,y1,x2,y2] x 10000] cubic-bezier list;
+- `layers` (draw order, max 64): `{id, name, hidden, src, keys}`; `src` exactly one of `{"stock": i}` (picture i of
+  the base), `{"png": "assets/x.png", w, h}` (size must match the file; max side 1600), `{"frames": [...pngs], w, h,
+  frame_ms, start, loop, hold}` (video: max 240 frames in all);
+- `keys`: `pos` / `size` `[[t, x*100, y*100, ease|-1]]` (centre / size in 1/100 px; ease = into this key), `rot`
+  `[[t, micro-radians]]`, `op` `[[t, opacity*100]]` (0..10000); time-ordered, in 0..duration.
+
+Compile: each track becomes the player's linear/bezier tweens (fade 10, rotate 8, move 23, resize 25) between its
+keys; a frames layer becomes one sprite per frame slot, shown/hidden at its slot (transform sampled at the slot start).
+Pictures used once are pushed inline, shared ones via variables. The result is read back and played by `_canim.run`
+before it is accepted. Refused: pixel data of 16 MB or more, a stock layer without a base, unknown members, floats,
+and anything beyond the display manager's own player limits (`dm_problems`, found by disassembling the DM): more than
+64 sprites (opcode 16: one per layer, one per distinct video frame), more than 64 easing curves (opcode 20: one per
+distinct ease, plus the linear one an unease move/resize needs), VM stack depth over 256, program bytes 65536 or more or
+not a multiple of 4, pixel bytes 16 MB or more, image count footer != image declarations.
+**Boot copy:** the first target also gets the card op `BOOTSPLASH` (PLAN_OPS.md section 15): the car plays
+`/mnt/persist/var/splash.canim`, not the folder file, so the installer also writes it there (only over a stock/folder
+or our own animation, with room on /mnt/persist); uninstall puts the original back.
+`startup_report.json` (sizes, counts) goes to the work dir. Stock round trip: every K3341 stock animation, imported
+with `project_from_stock` and compiled again, plays the same (tests/test_startup.py). NOT seen on a car yet.
+The editor (app Startup tab, web/js/startup/model.js) uses the same project rules (tools/check_startup_model.mjs).
 
 ## Common refusals
 Unit paths must match PLAN_OPS.md section 2 (`/mnt/app/...`, no `..`, `//`, trailing `/`) and are never inside

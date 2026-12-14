@@ -64,7 +64,10 @@ export async function createFw(url) {
     if (hk) for (const k of Object.keys(HK0)) if (Array.isArray(hk[k]) && hk[k].length) HK[k] = hk[k][hk[k].length - 1];
     // no car-specific coding dataset: the old sandbox's coding_rs7.json was the owner's RS7 (audit D38); every line the
     // firmware data shows stays shown until a per-car coding source exists
-    CODING = { channels: {} };
+    // this car's coding file (firmware/tools/coding_from_profile.py from the car setup, served as /vu/<car>/fw/coding.json):
+    // equipment lines the car lacks (aux heating, hybrid) are hidden by their channels' feeds.hideText (2026-12-11)
+    const cod = await getJson('fw', 'coding.json');
+    CODING = cod && cod.channels ? cod : { channels: {} };
     CAR_HIDE_TEXT = carHideText();
   }
   async function screens(app) {

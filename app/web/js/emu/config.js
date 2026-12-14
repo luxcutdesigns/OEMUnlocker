@@ -36,16 +36,16 @@ const list = (v, d) => (v == null ? d : v.split(/[\s,]+/).filter(Boolean));
 
 // ---------------------------------------------------------------- 3.1 action vocabulary
 export const ACTION_IDS = ['stock', 'none', 'efficiency', 'comfort', 'auto', 'dynamic', 'individual', 'nextmode', 'rsfocus',
-  'ds1page', 'cockpit', 'logging', 'btmedia', 'usbmedia'];
+  'ds1page', 'cockpit', 'cockpitscreen', 'logging', 'btmedia', 'usbmedia'];   // v109: cockpitscreen
 const NAMES = { stock: 'Stock', none: 'Nothing', efficiency: 'Efficiency', comfort: 'Comfort', auto: 'Auto', dynamic: 'Dynamic',
   individual: 'Individual', nextmode: 'Next drive mode', rsfocus: 'RS Focus', ds1page: 'Dyno Spectrum', cockpit: 'Cockpit gauges',
-  logging: 'DS1 logging', btmedia: 'Bluetooth media', usbmedia: 'USB media' };
-const NEEDS = { ds1page: 'DS1_APP', logging: 'DS1_APP', cockpit: 'DS1_COCKPIT' };
+  logging: 'DS1 logging', btmedia: 'Bluetooth media', usbmedia: 'USB media', cockpitscreen: 'Cockpit screen' };
+const NEEDS = { ds1page: 'DS1_APP', logging: 'DS1_APP', cockpit: 'DS1_COCKPIT', cockpitscreen: 'DS1_COCKPIT' };
 
 // ---------------------------------------------------------------- load all files of the virtual unit
 /** fetchText(name) -> string | null (404). Returns the runtime's view of the installed config. */
 export async function loadConfig(fetchText) {
-  const [fRaw, tRaw, dRaw, pRaw] = await Promise.all(['features.conf', 'touchpad.conf', 'ds1.conf', 'pages.json'].map(fetchText));
+  const [fRaw, tRaw, dRaw, pRaw, cRaw] = await Promise.all(['features.conf', 'touchpad.conf', 'ds1.conf', 'pages.json', 'carlook_menu.conf'].map(fetchText));
   const C = { files: {}, notes: [] };
   const file = (name, raw) => { const r = stripMagic(raw); C.files[name] = r.ok ? 'installed' : r.why; if (!r.ok && !r.missing) C.notes.push(`${name}: ${r.why}`); return r; };
 
@@ -75,6 +75,19 @@ export async function loadConfig(fetchText) {
   const dr = file('ds1.conf', dRaw);
   const dk = dr.ok ? parseKV(dr.body) : {};
   C.ds1 = { LAUNCH_MODE: (dk.LAUNCH_MODE || 'button').toLowerCase() === 'app' ? 'app' : 'button', SSID: dk.SSID || '', HOST: dk.HOST || '192.168.4.1' };
+
+  C.ds1.UNITS = (dk.UNITS || 'us').toLowerCase() === 'metric' ? 'metric' : 'us';   // v109
+
+  // 5b. carlook_menu.conf (v109: Setup MMI > Customize Car, needs CUSTOMIZE_CAR + CARLOOK_IN_SETUP): group + choice names
+  C.carlook = [];
+  if (cRaw != null) {
+    const cr = file('carlook_menu.conf', cRaw);
+    if (cr.ok) for (const ln of cr.body.split('\n')) {
+      if (ln.startsWith('GROUP ')) C.carlook.push({ name: ln.slice(6).trim(), choices: [] });
+      else if (ln.startsWith('CHOICE ') && C.carlook.length) C.carlook[C.carlook.length - 1].choices.push(ln.slice(7).trim());
+    }
+    if (cr.ok && !(F.CUSTOMIZE_CAR && F.CARLOOK_IN_SETUP)) C.notes.push('carlook_menu.conf installed but features.conf has no CUSTOMIZE_CAR=1 + CARLOOK_IN_SETUP=1: no Customize Car line');
+  }
 
   // 6. pages.json (needs PAGES)
   const pr = file('pages.json', pRaw);

@@ -15,7 +15,12 @@ Static UI: web/.  API (JSON):
   POST /api/asset?vin=                 {dataUrl} -> {asset}
   GET  /api/asset?vin=&name=           a stored picture
   GET  /api/plan?vin=                  {plan (installer oemu.plan/1), skipped [{id,title,why}]}
-  POST /api/export?vin=                build ONE package from the plan
+  POST /api/export?vin=                build ONE package from the plan; body {only: "startup"} = add-on card with
+                                       only those changes (keeps everything else installed on the car)
+  GET  /api/startup/info?vin=          startup slots of the car's train (StartupImageConfig), default file, fonts, limits
+  GET  /api/startup/stock?vin=&name=   a stock .canim / .raw2.zlib of the car's own firmware profile
+  GET  /api/startup/font?vin=&name=    an MMI font of the car's own firmware profile (text layers, drawn on this PC)
+  POST /api/startup/compile?vin=       {project, targets} -> {canim (base64), report}: the card builder's own compile
   GET  /api/mods?vin=                  available mods for this car (+ FEC list)
   GET  /api/patchers                   bundled third-party patchers
   GET  /api/licence?id=                licence / credits texts of one patcher
@@ -25,9 +30,16 @@ Static UI: web/.  API (JSON):
   GET  /vu/<VIN>/fw/<file>             emulator firmware data of the VIRTUAL unit (stock + plan)
   GET  /vu/<VIN>/hmi/<file>            emulator kzb-side data (menu layouts, wizard icons) of the virtual unit
   GET  /vu/<VIN>/cfg/<file>            config files the plan installs (pages.json, touchpad.conf, features.conf)
-  GET  /sb/data/... /sb/hmi/carmenu.json   optional 3D car data (OEMU_CARVIEW_DIR, made from your own firmware)
-  GET  /ds1/                           the REAL DS1 page our runtime ships (unit/.../ds1/ds1ui.html), for the emulator
-  GET  /data /prefs /preset /log ...   SIMULATED answers to that page's requests (lib/ds1sim.py; the car: Ds1Web)
+  GET  /api/carmodels?train=             car models / bodies the train's firmware has (content.kzb, lsd.jxe, splash)
+  GET  /car/<VIN>/<file>               the car's own 3D drive-select car from the virtual unit's content.kzb
+  GET  /ds1/                           the LATEST DS1 page (v109: work/customize/page_v109/ds1ui.html, read fresh per
+                                       request; fallback unit/.../ds1/ds1ui.html), for the emulator
+  GET  /ds1/info                       which page /ds1/ serves (latest v109 or the jar copy), {sim: true}
+  GET  /font/audi.ttf /font/audib.ttf  that page's fonts: the extracted firmware's own Audi fonts (as Ds1Web serves them)
+  GET  /cockpit_designer/...          Cockpit tab: the website's gauge + virtual cockpit designer (static, made by
+                                       tools/build_cockpit_designer.py; re-made here when the website .liquid is newer)
+  GET  /data /units /perf /dyno /cockpit /prefs ...   SIMULATED answers to that page's requests (lib/ds1sim.py;
+                                       the car: Ds1Web; shapes per work/customize/UNITS_CONTRACT.md)
 """
 import http.server
 import json
@@ -41,10 +53,12 @@ from urllib.parse import parse_qs, unquote, urlparse
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-from lib import catalog, ds1sim, export, hw, mark, paths, project, setup, vu  # noqa: E402
+from lib import codever  # noqa: E402,F401  (first: records the code this server runs)
+from lib import carmodels  # noqa: E402
+from lib import catalog, ds1sim, export, hw, mark, paths, project, setup, startup, vu  # noqa: E402
 
 PORT = 8777
-VERSION = "0.1.0"
+VERSION = "1.5"
 mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("text/javascript", ".mjs")
 mimetypes.add_type("application/manifest+json", ".webmanifest")
@@ -107,15 +121,24 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                     data, ctype = r
                     return self._bytes(data, ctype) if isinstance(data, bytes) else self._file(data, ctype)
                 return self.send_error(404)
-            if path.startswith(SB_ALLOWED):              # car panel only, see STATUS.md
-                p = paths.inside(paths.SANDBOX_WEB, path[4:])
-                if p and os.path.isfile(p):
-                    return self._file(p)
-                return self.send_error(404)
-            if path in ("/ds1", "/ds1/", "/ds1/ds1ui.html"):   # the real page, as our runtime's Ds1Web serves it
+            if path.startswith("/car/"):                 # the car's own 3D drive-select car (lib/carmodels.py)
+                parts = path.split("/", 3)               # '', 'car', VIN, rel
+                r = carmodels.car_file(parts[2], parts[3]) if len(parts) == 4 else None
+                if r is None:
+                    return self.send_error(404)
+                data, ctype = r
+                return self._bytes(data, ctype) if isinstance(data, bytes) else self._file(data, ctype)
+            if path in ("/ds1", "/ds1/", "/ds1/ds1ui.html"):   # the latest page (v109), as our runtime's Ds1Web serves it
                 return self._bytes(ds1sim.page_bytes(), "text/html; charset=utf-8")
+            if path == "/ds1/info":
+                return self._json(ds1sim.page_info())
+            if path in ("/font/audi.ttf", "/font/audib.ttf"):   # the page's fonts (Ds1Web: the unit's own Audi fonts)
+                fp = ds1sim.font_path(path.endswith("audib.ttf"))
+                return self._file(fp, "font/ttf") if fp else self.send_error(404)
             if path in ds1sim.PATHS:                          # SIMULATED live data for that page (no DS1 on a PC)
                 return self._json(ds1sim.get(path, u.query))
+            if path.startswith("/cockpit_designer/"):     # Cockpit tab: remade from the website's .liquid when newer
+                _designer_fresh()
             if path == "/":
                 self.path = "/index.html"
             return super().do_GET()
@@ -131,13 +154,15 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             st = hw.load()
             return self._json({"product": mark.PRODUCT, "credit": mark.CREDIT, "version": VERSION, "mark": mark.MARK,
                                "trains": project.trains(), "pipeline": vu.pipeline_state(), "hw_source": st["source"],
-                               "teams": _team_status()})
+                               "teams": _team_status(), "code": codever.STARTED, "stale": codever.stale()})
         if path == "/api/setup":                          # first-run check: what this PC has / is missing
             return self._json(setup.check())
         if path == "/api/firmware/job":                   # "Add my firmware" progress + log
             return self._json(setup.job())
         if path == "/api/languages":                      # languages of a train's lang_data.zip
             return self._json({"languages": vu.languages(q.get("train", ""))})
+        if path == "/api/carmodels":                      # models / bodies of a train's firmware (lib/carmodels.py)
+            return self._json(carmodels.catalogue(q.get("train", "")))
         if path == "/api/profiles":
             return self._json(project.list_profiles())
         if path == "/api/profile":
@@ -159,6 +184,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             r = catalog.mods_for(prof)
             r["fec"] = catalog.fec(prof)
             return self._json(r)
+        if path == "/api/startup/info":
+            return self._json(startup.info(vin))
+        if path in ("/api/startup/stock", "/api/startup/font"):
+            p = (startup.stock_file if path.endswith("stock") else startup.font_file)(vin, q.get("name", ""))
+            return self._file(p, "application/octet-stream") if p else self.send_error(404)
         if path == "/api/patchers":
             return self._json(catalog.patchers())
         if path == "/api/licence":
@@ -179,7 +209,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         vin = q.get("vin", "")
         try:
             body = self._body()
-            if path in ("/api/changes", "/api/asset", "/api/export") and not vin:
+            if path in ("/api/changes", "/api/asset", "/api/export", "/api/startup/compile") and not vin:
                 return self._json({"error": "vin is required"}, 400)
             if path == "/api/firmware/add":               # {source: update folder, train?: name}
                 return self._json(setup.add_firmware(body.get("source"), body.get("train") or ""))
@@ -196,7 +226,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             if path == "/api/asset":
                 return self._json({"asset": project.save_asset(vin, body.get("dataUrl"))})
             if path == "/api/export":
-                return self._json(export.run(vin))
+                return self._json(export.run(vin, only=body.get("only") or None))
+            if path == "/api/startup/compile":
+                import base64
+                data, rep = startup.compile_project(vin, body.get("project"), body.get("targets"))
+                return self._json({"canim": base64.b64encode(data).decode("ascii"), "report": rep})
             if path == "/api/open-folder":                 # show an export folder in Explorer (only under exports/)
                 p = paths.inside(paths.EXPORTS, os.path.relpath(body.get("folder", ""), paths.EXPORTS))
                 if p and os.path.isdir(p) and os.name == "nt":
@@ -240,9 +274,23 @@ def _team_status():
 
 
 NEEDS_VIN = ("/api/profile", "/api/changes", "/api/asset", "/api/plan", "/api/mods", "/api/vu", "/api/vu/progress", "/api/export",
+             "/api/startup/info", "/api/startup/stock", "/api/startup/font",
              "/api/profile/delete")
 # the only old-sandbox files still read (read-only): the car panel's stock 3D car export and its car-menu table
-SB_ALLOWED = ("/sb/data/", "/sb/hmi/carmenu.json")
+SB_ALLOWED = ()   # 2026-12-11: no old-sandbox route any more (the car panel uses /car/<VIN>/)
+
+
+def _designer_fresh():
+    """web/cockpit_designer/ = tools/build_cockpit_designer.py output; re-run it when the website .liquid is newer"""
+    import importlib.util
+    try:
+        sp = importlib.util.spec_from_file_location("build_cockpit_designer", os.path.join(HERE, "tools", "build_cockpit_designer.py"))
+        m = importlib.util.module_from_spec(sp)
+        sp.loader.exec_module(m)
+        if m.stale():
+            m.build()
+    except Exception:                                    # keep serving the last good copy
+        traceback.print_exc()
 
 
 class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):

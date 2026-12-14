@@ -23,6 +23,8 @@
     <button data-tab="emulator" class="on">Emulator</button>
     <button data-tab="edit">Edit</button>
     <button data-tab="mods">Available mods</button>
+    <button data-tab="startup">Startup</button>
+    <button data-tab="cockpit" title="Gauges and virtual cockpit designer">Cockpit</button>
     <button data-tab="export">Export <span id="export-count" class="pill"></span></button>
     <button data-tab="patchers">Patchers</button>
     <button data-tab="setup">Setup</button>
@@ -37,6 +39,7 @@
       <button id="edit-this" class="primary">Edit this page</button>
     </div>
     <div id="emu-host"><div class="placeholder">Emulator loading...</div></div>
+    <div id="ck-host" hidden></div>
   </section>
   <section id="side">
     <div class="pane" data-pane="emulator" id="pane-emulator"></div>
@@ -45,6 +48,8 @@
       <details id="car-details"><summary>Edit the car</summary><div id="car-host"></div></details>
     </div>
     <div class="pane wide" data-pane="mods" id="pane-mods"></div>
+    <div class="pane full" data-pane="startup" id="pane-startup"></div>
+    <div class="pane full" data-pane="cockpit" id="pane-cockpit"></div>
     <div class="pane wide" data-pane="export" id="pane-export"></div>
     <div class="pane full" data-pane="patchers" id="pane-patchers"></div>
     <div class="pane full" data-pane="setup" id="pane-setup"></div>

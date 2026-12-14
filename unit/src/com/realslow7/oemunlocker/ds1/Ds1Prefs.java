@@ -33,6 +33,15 @@ final class Ds1Prefs {
     public static String get(String k, String def) {
         synchronized (LOCK) { String v = allLocked().getProperty(k); return v == null ? def : v; }
     }
+    /** v105: a numeric pref (the dyno reads its dyno_* vehicle parameters this way), or def when unset / blank / unparseable */
+    public static double num(String k, double def) {
+        String v = get(k, null);
+        if (v == null) return def;
+        v = v.trim();
+        if (v.length() == 0) return def;
+        try { double d = Double.parseDouble(v); return Double.isNaN(d) || Double.isInfinite(d) ? def : d; }
+        catch (Throwable t) { return def; }
+    }
     private static java.util.Properties allLocked() {
         if (props == null) {
             props = new java.util.Properties();
@@ -58,6 +67,7 @@ final class Ds1Prefs {
         if (v.length() > 6000) return "too long";
         java.util.Properties p = all();
         if (!p.containsKey(k) && p.size() >= 120) return "full";       // v103: was 40 (presets + screens + view filled it)
+        changed(k, v);                                            // v109: units / cockpit screen / launch timer act at once
         if (v.equals(p.getProperty(k))) return "ok";
         if (v.length() == 0) p.remove(k); else p.setProperty(k, v);
         dirty = true;
@@ -67,6 +77,32 @@ final class Ds1Prefs {
             writer.start();
         }
         return "ok";
+    }
+
+    // ---------------------------------------------------------------- v109: settings the Java side acts on
+    /** the ONE units switch (UNITS_CONTRACT.md): pref "units" = "metric" | "us"; unset: ds1.conf UNITS */
+    public static final String UNITS = "units";
+    /** metric or not: the pref, else the conf's UNITS (confUnits, "metric" / "us" / null) */
+    public static boolean metricFor(String confUnits) {
+        String u = null;
+        try { u = get(UNITS, null); } catch (Throwable t) { }
+        if (u != null && u.trim().length() > 0) return "metric".equals(u.trim().toLowerCase());
+        return confUnits != null && "metric".equals(confUnits.trim().toLowerCase());
+    }
+    /** a set() of a key the Java side acts on: applied at once (under LOCK: only volatile writes, no locks taken) */
+    private static void changed(String k, String v) {
+        try {
+            if (UNITS.equals(k)) {
+                String conf = null;
+                try { conf = Ds1.instance != null ? Ds1.instance.units : null; } catch (Throwable t) { }
+                boolean m = v.trim().length() > 0 ? "metric".equals(v.trim().toLowerCase()) : conf != null && "metric".equals(conf);
+                boolean was = Ds1Live.metric;
+                Ds1Live.metric = m;
+                Ds1Cockpit.unitsChanged();
+                if (was != m) Ds1.log("prefs: units " + (m ? "metric" : "us"));
+            } else if (Ds1Cockpit.SCREEN_PREF.equals(k)) Ds1Cockpit.screenChanged(v);
+            else if (Ds1Timers.PREF.equals(k) || Ds1Timers.SHIFT_PREF.equals(k)) Ds1Timers.prefChanged(k, v);
+        } catch (Throwable t) { Ds1.log("prefs: " + k + " not applied: " + t); }
     }
 
     /** writes once the changes stop for a second (a drag sends several) */
@@ -90,6 +126,14 @@ final class Ds1Prefs {
         StringBuffer b = new StringBuffer("{");
         java.util.Enumeration e = all().propertyNames();
         boolean first = true;
+        // v109: the settings the Java side acts on, always present (their effective value when not set yet)
+        String[][] eff = { { UNITS, Ds1Live.metric ? "metric" : "us" }, { Ds1Timers.PREF, Ds1Timers.prefOn() ? "1" : "0" },
+                           { Ds1Cockpit.SCREEN_PREF, Ds1Cockpit.screenName() } };
+        for (int i = 0; i < eff.length; i++) {
+            if (all().getProperty(eff[i][0]) != null) continue;
+            b.append(first ? "" : ",").append(Ds1Web.q(eff[i][0])).append(':').append(Ds1Web.q(eff[i][1]));
+            first = false;
+        }
         while (e.hasMoreElements()) {
             String k = (String) e.nextElement();
             b.append(first ? "" : ",").append(Ds1Web.q(k)).append(':').append(Ds1Web.q(all().getProperty(k)));

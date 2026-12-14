@@ -40,6 +40,8 @@ else
     if [ ! -d "$CARD/oemunlocker/logs" ]; then
         on -f mmx /bin/mkdir -p "$MCARD/oemunlocker/logs"
     fi
+    # a start line first: a run the update master cuts off (FinalScriptMaxTime) shows as "start" with no end line
+    echo "final start t=${SECONDS}s hw=$HW medium=$MEDIUM card=$CARD" >> "$CARD/oemunlocker/logs/final_trace.txt"
     # install.sh does the work (and switches auto-run off in auto mode); its last OEMU_* line is the result
     OUT="$CARD/oemunlocker/logs/final_last.txt"
     if echo "" > "$OUT"; then
@@ -57,7 +59,7 @@ else
             esac
         done < "$OUT"
     fi
-    TRACE="$TRACE rc=$RC result=$RESULT"
+    TRACE="$TRACE rc=$RC result=$RESULT t=${SECONDS}s"
     echo "$TRACE" >> "$CARD/oemunlocker/logs/final_trace.txt"
     if [ -f "$CARD/DEBUG_LOGS.txt" ]; then
         echo "$TRACE" >> /tmp/oemunlocker_debug.txt

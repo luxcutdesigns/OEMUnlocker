@@ -36,6 +36,59 @@ def _is_text(path, data):
     return path.lower().endswith(TEXT_EXT) or (b"\0" not in data[:65536] and len(data) < (4 << 20))
 
 
+CONF = "/mnt/app/eso/oemunlocker/conf/"
+DATA_URI_RE = re.compile(r"data:[a-z0-9.+/-]+;base64,[A-Za-z0-9+/=\s]+")
+JAR_TARGET = "/mnt/app/eso/hmi/lsd/jars/oemu_runtime.jar"
+# features.conf flag -> config files the runtime needs from its FIRST start (unit/CONFIG_FORMATS.md). Without them
+# the feature starts off or half (2026-12-07 RS7 card: DS1_COCKPIT=1 but no cockpit.conf = gauges off).
+FLAG_NEEDS = {"DS1_COCKPIT": ("cockpit.conf",), "PAGES": ("pages.json",)}   # no default = feature off/empty
+
+
+def one_pass_problems(oe, ops):
+    """Everything the runtime reads at its first start must be in this card's plan: every features.conf flag has
+    its config file, and config files come with the jar on the class path (LSDJAR)."""
+    P = []
+    puts = {op[2]: op[1] for op in ops if op[0] == "PUT"}
+    feat = puts.get(CONF + "features.conf")
+    if feat is None:
+        return P
+    try:
+        text = _read(os.path.join(oe, *feat.split("/"))).decode("utf-8", "replace")
+    except OSError:
+        return P
+    flags = {k.strip() for k, _, v in (ln.partition("=") for ln in text.splitlines()) if v.strip() == "1"}
+    for flag, files in sorted(FLAG_NEEDS.items()):
+        if flag in flags:
+            for n in files:
+                if CONF + n not in puts:
+                    P.append(f"one pass: features.conf has {flag}=1 but the card has no {CONF}{n}")
+    if JAR_TARGET not in puts or not any(op[0] == "LSDJAR" and op[1] == JAR_TARGET for op in ops):
+        P.append("one pass: runtime config files without the runtime jar on the class path (PUT + LSDJAR)")
+    return P
+
+
+def addon_problems(card, oe, ops, plan, plan_only):
+    """Add-on card rules (PLAN_OPS.md section 13). The format rules (ADDON first and once, no LSDJAR, no MIG ops, no
+    lsd.sh) are already checked by oemuplan.parse_card_plan; here: no green-menu files, plan.json agrees, README
+    says what an add-on card does."""
+    P = []
+    name = oemuplan.addon_name(ops)
+    want = ((plan or {}).get("options") or {}).get("addon")
+    if plan is not None and want != name:
+        P.append(f"plan.json options.addon is {want!r} but plan.txt ADDON is {name!r}")
+    if not name:
+        return P
+    gm = {swdl.UNIT_ESD, swdl.UNIT_LAUNCHER} | set(swdl.unit_menu_scripts())
+    for op in ops:
+        if op[0] == "PUT" and op[2] in gm:
+            P.append(f"add-on card PUTs a green-menu file of the full card: {op[2]}")
+    if not plan_only:
+        p = os.path.join(card, "README_OEMUnlocker.txt")
+        if os.path.isfile(p) and swdl.ADDON_NOTE.encode() not in _read(p).split(b"\n"):
+            P.append("add-on card README does not say it is an add-on card")
+    return P
+
+
 def check(card, vin=None, plan_only=False):
     P = []
     oe = os.path.join(card, "oemunlocker")
@@ -112,6 +165,22 @@ def check(card, vin=None, plan_only=False):
                 rel = os.path.relpath(os.path.join(d, n), oe).replace(os.sep, "/")
                 if rel not in put_srcs:
                     P.append(f"stray payload file {rel} (no PUT/MIGSTOCK uses it)")
+    # BOOTSPLASH (PLAN_OPS.md section 15): the animation the installer also writes to the boot copy must be one the
+    # car's display manager plays (a bad boot copy = a black or frozen start screen on every start)
+    bs = oemuplan.boot_splash(ops)
+    if bs:
+        f = os.path.join(oe, *bs[1].split("/"))
+        if os.path.isfile(f):
+            from payloads import startup as _startup
+            for why in _startup.dm_problems(_read(f)):
+                P.append(f"BOOTSPLASH {bs[0]}: {why}")
+    if oemuplan.addon_name(ops):
+        # an add-on card adds files to an installed full card (its jar and configs are already on the unit), so
+        # the one-pass "everything the runtime reads is on this card" rule does not apply to it
+        pass
+    else:
+        P += one_pass_problems(oe, ops)
+    P += addon_problems(card, oe, ops, plan, plan_only)
 
     if plan_only:
         return P
@@ -201,6 +270,18 @@ def check(card, vin=None, plan_only=False):
                 if (cu == "true") != autorun_on:
                     P.append(f"[{name}] checkUpdate={cu} does not match the auto-run file")
 
+    # ---- card files for the DS1 page (kind card_file, PLAN_OPS.md section 14): on the card, byte for byte ----
+    if plan:
+        try:
+            for path, data, _ in build_card.card_files(plan):
+                f = os.path.join(card, *build_card.card_file_rel(path).split("/"))
+                if not os.path.isfile(f):
+                    P.append(f"card file missing: {path}")
+                elif _read(f) != data:
+                    P.append(f"card file {path} differs from plan.json")
+        except build_card.BuildError as e:
+            P.append(f"plan.json card files: {e}")
+
     # ---- fixed files ----
     for rel in ("oemunlocker/install.sh", "oemunlocker/sha256.awk", "oemunlocker/final/finalScript.sh",
                 "oemunlocker/swdl/stamp.txt", "Custom/GreenMenu/oemunlocker.esd"):
@@ -238,6 +319,8 @@ def check(card, vin=None, plan_only=False):
                 txt = data.decode("utf-8", "replace")
                 if rel != DS1_CONF_CARD and PASSWORD_RE.search(txt):
                     P.append(f"a Wi-Fi password in {rel} (allowed only in {DS1_CONF_CARD})")
+                if low.endswith(".html"):      # v109: base64 data: URIs (page pictures) are not text a VIN hides in
+                    txt = DATA_URI_RE.sub("data:", txt)
                 v = build_card.find_vins(txt)
                 if v:
                     P.append(f"VIN-like string in {rel} ({v[0][:3]}...)")

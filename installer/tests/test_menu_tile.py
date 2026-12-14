@@ -83,7 +83,7 @@ class TestMenuTile(unittest.TestCase):
         base = h.tmpdir("menu_tile_noconnect")
         plan, skipped, pj = make_plan(False, os.path.join(base, "plan"))
         self.assertEqual(skipped, [])
-        wlc = {c["inputs"]["target"]: c["inputs"]["stock"] for c in plan["changes"] if c["kind"] == "file"}
+        wlc = {c["inputs"]["target"]: c["inputs"]["stock"] for c in plan["changes"] if c["kind"] == "file" and "stock" in c["inputs"]}   # v109: the DS1 page is a file change too
         self.assertEqual(sorted(wlc), sorted(WLC + a for a, _ in planner.TWINS))
         for a, b in planner.TWINS:
             self.assertEqual(wlc[WLC + a], WLC + b)

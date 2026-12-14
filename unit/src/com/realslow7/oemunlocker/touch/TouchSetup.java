@@ -38,7 +38,7 @@ public final class TouchSetup {
     public static final String[] SHOWN = shown();
     /** v62: the order of the option list (what a field is most often set to first) */
     public static final String[] LIST_ORDER = { "stock", "none", "efficiency", "comfort", "auto", "dynamic", "individual", "nextmode", "rsfocus",
-            "ds1page", "cockpit", "logging", "btmedia", "usbmedia" };
+            "ds1page", "cockpit", "cockpitscreen", "logging", "btmedia", "usbmedia" };   // v109: cockpitscreen
     public static final int[] LINE_BITMAPS = { 8047, 8260, 8109, 8110 }, LINE_BITMAPS_RTL = { 8047, 9030, 9031, 9032 };
     public static final int[] PLAIN = { 8047, 8047, 8047, 8047 };
 
@@ -54,7 +54,7 @@ public final class TouchSetup {
         String[] s = new String[ACTIONS.length];
         for (int i = 0; i < s.length; i++) {
             String a = ACTIONS[i];
-            s[i] = "none".equals(a) ? "Nothing" : "stock".equals(a) ? "Stock (button / field unchanged)" : "cockpit".equals(a) ? "Cockpit gauges on / off"
+            s[i] = "none".equals(a) ? "Nothing" : "stock".equals(a) ? "Stock (button / field unchanged)" : "cockpit".equals(a) ? "Cockpit gauges on / off" : "cockpitscreen".equals(a) ? "Cockpit screen: next (gauges / timers / dyno)"
                  : "logging".equals(a) ? "DS1 logging on / off" : "ds1page".equals(a) ? "Dyno Spectrum page" : Touch.SHOWN[i];
         }
         return s;

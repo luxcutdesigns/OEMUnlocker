@@ -11,6 +11,7 @@ cache/coding/<sha256[:12]>.json.
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import threading
@@ -20,7 +21,7 @@ from . import paths
 TOOL = os.path.join(paths.FIRMWARE, "tools", "coding_from_profile.py")
 BASE = os.path.join(paths.FIRMWARE, "tools", "coding_default.json")
 FACTS = ("train", "model", "year", "body", "audi_connect", "smartphone_interface", "hud", "heated_wheel",
-         "air_suspension")
+         "air_suspension", "aux_heating")
 _lock = threading.Lock()
 last_error = {}
 
@@ -35,6 +36,13 @@ def make(prof):
     if not (os.path.isfile(TOOL) and os.path.isfile(BASE)):
         return None, "firmware/tools/coding_from_profile.py missing"
     facts = {k: prof.get(k) for k in FACTS if prof.get(k) is not None}
+    # 2026-12-11: model / year / generation have no stock screen effect (firmware/CODING_FORMAT.txt: NOT MAPPED), so they
+    # stay out of the key: changing the model in Car setup re-uses the coded screens instead of a new ~8 min extraction.
+    # The only model fact the tool maps is hybrid (ANP_HYBRID), passed as model "hybrid".
+    for k in ("model", "year", "body"):
+        facts.pop(k, None)
+    if re.search(r"hybrid|e-tron", str(prof.get("model") or ""), re.I):
+        facts["model"] = "hybrid"
     key = json.dumps(facts, sort_keys=True) + _fsha(TOOL) + _fsha(BASE)
     h = hashlib.sha256(key.encode("utf-8")).hexdigest()[:12]
     out = os.path.join(paths.CACHE, "coding")

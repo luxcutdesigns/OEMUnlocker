@@ -95,11 +95,39 @@ dialog::backdrop { background: rgba(0, 0, 0, .65); }
   padding: 9px 16px; border-radius: 8px; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 200; }
 #toast.on { opacity: 1; }
 .about { max-width: 760px; } .about img { width: 260px; }
-/* Setup tab (first-run check, Add my firmware) */
-.setup { max-width: 980px; }
-.setup-table { border-collapse: collapse; margin: 8px 0 16px; }
-.setup-table td { padding: 5px 10px; border-bottom: 1px solid #333; vertical-align: top; }
-.setup .ok { color: #5fd38a; }
-.setup .bad { color: #ff7a66; }
-.fw-add { display: flex; gap: 8px; align-items: center; margin: 8px 0; }
-.fw-log { max-height: 320px; overflow: auto; background: #111; border: 1px solid #333; padding: 8px; font-size: 12px; white-space: pre-wrap; }
+
+/* Startup tab (web/js/startup/editor.js) */
+.su { display: flex; flex-direction: column; gap: 8px; }
+.su-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 13px; }
+.su-bar .su-sep { width: 1px; height: 22px; background: var(--line); }
+.su-add button, .su-btns button { margin-right: 4px; }
+.su-mode label { margin-right: 8px; }
+.su-main { display: flex; gap: 14px; align-items: flex-start; }
+.su-left { flex: 1 1 auto; min-width: 0; }
+.su-stage-wrap { position: relative; max-width: 960px; }
+#su-stage { width: 100%; aspect-ratio: 800 / 480; display: block; background: #000; border: 1px solid var(--line); border-radius: 4px; touch-action: none; }
+.su-badge { position: absolute; top: 8px; left: 8px; background: var(--red); color: #fff; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 3px; letter-spacing: .6px; }
+.su-transport { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; font-size: 13px; max-width: 960px; }
+.su-time { font-variant-numeric: tabular-nums; min-width: 120px; color: var(--dim); }
+.su-tl { width: 100%; display: block; border: 1px solid var(--line); border-radius: 4px; cursor: pointer; touch-action: none; }
+.su-import { border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 8px 12px; margin-top: 10px; max-width: 700px; }
+.su-side { flex: 0 0 340px; max-height: calc(100vh - 140px); overflow: auto; font-size: 13px; }
+.su-side h3:first-child { margin-top: 0; }
+.su-layers { border: 1px solid var(--line); border-radius: 6px; max-height: 260px; overflow: auto; }
+.su-layer { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.su-layer:last-child { border-bottom: none; }
+.su-layer.on { background: #2a1218; }
+.su-layer.off .n { color: var(--dim); text-decoration: line-through; }
+.su-layer .n { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.su-layer small { color: var(--dim); }
+.su-layer button { padding: 0 6px; background: none; border: none; color: var(--text); font-size: 14px; }
+.su-props { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; margin: 6px 0; }
+.su-props label { display: flex; align-items: center; gap: 6px; color: var(--dim); }
+.su-props label.k { color: #fff; font-weight: 600; }
+.su-props input { width: 100%; min-width: 0; }
+.su-btns { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+.su-actions { display: flex; gap: 8px; margin: 8px 0; }
+.su-foot { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; }
+#su-status.bad { color: #ff8a73; }
+button.armed { background: #8a1020 !important; color: #fff; }
+@media (max-width: 1100px) { .su-main { flex-direction: column; } .su-side { flex-basis: auto; width: 100%; max-height: none; } }

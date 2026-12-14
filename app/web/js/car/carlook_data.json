@@ -782,5 +782,576 @@
     ]
    }
   ]
+ },
+ "caliper": {
+  "sites": [
+   {
+    "off": 297521,
+    "what": "A3RubberNew.Ambient",
+    "prop": "Ambient",
+    "old": "7c340a3f7c340a3f7c340a3f0000803f"
+   },
+   {
+    "off": 297553,
+    "what": "A3RubberNew.Diffuse",
+    "prop": "Diffuse",
+    "old": "244e563f244e563f244e563f0000803f"
+   }
+  ],
+  "ambient_ratio": 0.645,
+  "presets": [
+   [
+    "Stock",
+    null
+   ],
+   [
+    "Red",
+    [
+     0.7,
+     0.04,
+     0.04
+    ]
+   ],
+   [
+    "Black",
+    [
+     0.02,
+     0.02,
+     0.02
+    ]
+   ],
+   [
+    "Yellow",
+    [
+     0.95,
+     0.75,
+     0.05
+    ]
+   ],
+   [
+    "Blue",
+    [
+     0.05,
+     0.2,
+     0.7
+    ]
+   ],
+   [
+    "Orange",
+    [
+     0.95,
+     0.35,
+     0.02
+    ]
+   ],
+   [
+    "Silver",
+    [
+     0.7,
+     0.7,
+     0.72
+    ]
+   ],
+   [
+    "Green",
+    [
+     0.05,
+     0.45,
+     0.15
+    ]
+   ]
+  ],
+  "note": "Material A3RubberNew: the callipers of the wheels that carry a separate calliper part."
+ },
+ "grille": {
+  "sites": [
+   {
+    "off": 290236,
+    "what": "AU571_PA_Grillmat.Ambient",
+    "prop": "Ambient",
+    "old": "84e59e3d84e59e3d84e59e3d0000803f"
+   },
+   {
+    "off": 290268,
+    "what": "AU571_PA_Grillmat.Diffuse",
+    "prop": "Diffuse",
+    "old": "0000000000000000000000000000803f"
+   },
+   {
+    "off": 291011,
+    "what": "AU571_S6_PA_Grillmat.Ambient",
+    "prop": "Ambient",
+    "old": "b290853eb290853eb290853e0000803f"
+   },
+   {
+    "off": 291043,
+    "what": "AU571_S6_PA_Grillmat.Diffuse",
+    "prop": "Diffuse",
+    "old": "0000000000000000000000000000803f"
+   },
+   {
+    "off": 291476,
+    "what": "AU572_PA_Allroad_Grillmat.Ambient",
+    "prop": "Ambient",
+    "old": "19504f3e19504f3e19504f3e0000803f"
+   },
+   {
+    "off": 291508,
+    "what": "AU572_PA_Allroad_Grillmat.Diffuse",
+    "prop": "Diffuse",
+    "old": "1950cf3e1950cf3e1950cf3e0000803f"
+   },
+   {
+    "off": 292561,
+    "what": "AU572_PA_S_Avant_Grillmat.Ambient",
+    "prop": "Ambient",
+    "old": "eb99ec3deb99ec3deb99ec3d0000803f"
+   },
+   {
+    "off": 292593,
+    "what": "AU572_PA_S_Avant_Grillmat.Diffuse",
+    "prop": "Diffuse",
+    "old": "9b38b63e9b38b63e9b38b63e0000803f"
+   },
+   {
+    "off": 292871,
+    "what": "AU571_S6_PA_Grillback.Ambient",
+    "prop": "Ambient",
+    "old": "11dc5c3f11dc5c3f11dc5c3f0000803f"
+   },
+   {
+    "off": 292903,
+    "what": "AU571_S6_PA_Grillback.Diffuse",
+    "prop": "Diffuse",
+    "old": "0000000000000000000000000000803f"
+   },
+   {
+    "off": 296901,
+    "what": "AU571_PA_Grillmat_x1.Ambient",
+    "prop": "Ambient",
+    "old": "81a2ad3e81a2ad3e81a2ad3e0000803f"
+   },
+   {
+    "off": 296933,
+    "what": "AU571_PA_Grillmat_x1.Diffuse",
+    "prop": "Diffuse",
+    "old": "0000000000000000000000000000803f"
+   },
+   {
+    "off": 297056,
+    "what": "AU572_PA_Avant_Grillmat.Ambient",
+    "prop": "Ambient",
+    "old": "d0b1f93dd0b1f93dd0b1f93d0000803f"
+   },
+   {
+    "off": 297088,
+    "what": "AU572_PA_Avant_Grillmat.Diffuse",
+    "prop": "Diffuse",
+    "old": "0000000000000000000000000000803f"
+   },
+   {
+    "off": 297211,
+    "what": "AU572_PA_Allroad_Grillmat_x1.Ambient",
+    "prop": "Ambient",
+    "old": "a03cf13ea03cf13ea03cf13e0000803f"
+   },
+   {
+    "off": 297243,
+    "what": "AU572_PA_Allroad_Grillmat_x1.Diffuse",
+    "prop": "Diffuse",
+    "old": "9201753e9201753e9201753e0000803f"
+   }
+  ],
+  "ambient_ratio": 2.451,
+  "presets": [
+   [
+    "Stock",
+    null
+   ],
+   [
+    "Gloss black",
+    [
+     0.02,
+     0.02,
+     0.02
+    ]
+   ],
+   [
+    "Titanium",
+    [
+     0.3,
+     0.3,
+     0.32
+    ]
+   ],
+   [
+    "Chrome",
+    [
+     0.85,
+     0.85,
+     0.88
+    ]
+   ],
+   [
+    "Carbon grey",
+    [
+     0.1,
+     0.1,
+     0.11
+    ]
+   ],
+   [
+    "Red",
+    [
+     0.6,
+     0.03,
+     0.03
+    ]
+   ]
+  ],
+  "note": "Every model's grille materials (AU571_PA_Grillmat, AU571_S6_PA_Grillmat, AU572_PA_Allroad_Grillmat, AU572_PA_S_Avant_Grillmat, AU571_S6_PA_Grillback, AU571_PA_Grillmat_x1, AU572_PA_Avant_Grillmat, AU572_PA_Allroad_Grillmat_x1)."
+ },
+ "interior": {
+  "sites": [
+   {
+    "off": 292716,
+    "what": "AU572_Avant_S_PA_InteriorMat.Ambient",
+    "prop": "Ambient",
+    "old": "97aeff3d97aeff3d97aeff3d0000803f"
+   },
+   {
+    "off": 292748,
+    "what": "AU572_Avant_S_PA_InteriorMat.Diffuse",
+    "prop": "Diffuse",
+    "old": "0000000000000000000000000000803f"
+   },
+   {
+    "off": 293491,
+    "what": "AU572_Avant_RS_PA_InteriorMat.Ambient",
+    "prop": "Ambient",
+    "old": "97aeff3d97aeff3d97aeff3d0000803f"
+   },
+   {
+    "off": 293523,
+    "what": "AU572_Avant_RS_PA_InteriorMat.Diffuse",
+    "prop": "Diffuse",
+    "old": "2b18a43d2b18a43d2b18a43d0000803f"
+   },
+   {
+    "off": 294111,
+    "what": "AU573_A7_PA_InteriorMat.Ambient",
+    "prop": "Ambient",
+    "old": "97aeff3d97aeff3d97aeff3d0000803f"
+   },
+   {
+    "off": 294143,
+    "what": "AU573_A7_PA_InteriorMat.Diffuse",
+    "prop": "Diffuse",
+    "old": "2b18a43d2b18a43d2b18a43d0000803f"
+   },
+   {
+    "off": 295041,
+    "what": "AU573_RS7_PA_InteriorMat.Ambient",
+    "prop": "Ambient",
+    "old": "97aeff3d97aeff3d97aeff3d0000803f"
+   },
+   {
+    "off": 295073,
+    "what": "AU573_RS7_PA_InteriorMat.Diffuse",
+    "prop": "Diffuse",
+    "old": "2b18a43d2b18a43d2b18a43d0000803f"
+   },
+   {
+    "off": 295661,
+    "what": "AU573_S7_PA_InteriorMat.Ambient",
+    "prop": "Ambient",
+    "old": "97aeff3d97aeff3d97aeff3d0000803f"
+   },
+   {
+    "off": 295693,
+    "what": "AU573_S7_PA_InteriorMat.Diffuse",
+    "prop": "Diffuse",
+    "old": "2b18a43d2b18a43d2b18a43d0000803f"
+   }
+  ],
+  "ambient_ratio": 1.948,
+  "presets": [
+   [
+    "Stock",
+    null
+   ],
+   [
+    "Black",
+    [
+     0.03,
+     0.03,
+     0.03
+    ]
+   ],
+   [
+    "Rotor grey",
+    [
+     0.25,
+     0.25,
+     0.26
+    ]
+   ],
+   [
+    "Lunar silver",
+    [
+     0.6,
+     0.6,
+     0.62
+    ]
+   ],
+   [
+    "Nougat brown",
+    [
+     0.4,
+     0.25,
+     0.15
+    ]
+   ],
+   [
+    "Magma red",
+    [
+     0.5,
+     0.05,
+     0.04
+    ]
+   ],
+   [
+    "Arras red",
+    [
+     0.4,
+     0.03,
+     0.05
+    ]
+   ],
+   [
+    "Beige",
+    [
+     0.75,
+     0.65,
+     0.5
+    ]
+   ]
+  ],
+  "note": "The interior materials (seats, steering wheel, dash) of every model: a colour tint over the stock interior texture."
+ },
+ "brake_disc": {
+  "sites": [
+   {
+    "off": 289771,
+    "what": "AU571_PA_BrakeDisc.Ambient",
+    "prop": "Ambient",
+    "old": "0000000000000000000000000000803f"
+   },
+   {
+    "off": 289803,
+    "what": "AU571_PA_BrakeDisc.Diffuse",
+    "prop": "Diffuse",
+    "old": "0000803f0000803f0000803f0000803f"
+   },
+   {
+    "off": 293026,
+    "what": "AU572_RS6_PA_BrakeDisc.Ambient",
+    "prop": "Ambient",
+    "old": "00539f3e00539f3e00539f3e0000803f"
+   },
+   {
+    "off": 293058,
+    "what": "AU572_RS6_PA_BrakeDisc.Diffuse",
+    "prop": "Diffuse",
+    "old": "0000803f0000803f0000803f0000803f"
+   },
+   {
+    "off": 293956,
+    "what": "AU573_PA_BrakeDisc.Ambient",
+    "prop": "Ambient",
+    "old": "5ea5983d5ea5983d5ea5983d0000803f"
+   },
+   {
+    "off": 293988,
+    "what": "AU573_PA_BrakeDisc.Diffuse",
+    "prop": "Diffuse",
+    "old": "0000803f0000803f0000803f0000803f"
+   },
+   {
+    "off": 294731,
+    "what": "AU573_RS7_PA_BrakeDisc.Ambient",
+    "prop": "Ambient",
+    "old": "0000000000000000000000000000803f"
+   },
+   {
+    "off": 294763,
+    "what": "AU573_RS7_PA_BrakeDisc.Diffuse",
+    "prop": "Diffuse",
+    "old": "0000803f0000803f0000803f0000803f"
+   },
+   {
+    "off": 295506,
+    "what": "AU573_S7_PA_BrakeDisc.Ambient",
+    "prop": "Ambient",
+    "old": "0000000000000000000000000000803f"
+   },
+   {
+    "off": 295538,
+    "what": "AU573_S7_PA_BrakeDisc.Diffuse",
+    "prop": "Diffuse",
+    "old": "0000803f0000803f0000803f0000803f"
+   },
+   {
+    "off": 295816,
+    "what": "AU572Allroad_PA_BrakeDisc.Ambient",
+    "prop": "Ambient",
+    "old": "00539f3e00539f3e00539f3e0000803f"
+   },
+   {
+    "off": 295848,
+    "what": "AU572Allroad_PA_BrakeDisc.Diffuse",
+    "prop": "Diffuse",
+    "old": "0000803f0000803f0000803f0000803f"
+   },
+   {
+    "off": 296126,
+    "what": "AU572_A6_PA_BrakeDisc.Ambient",
+    "prop": "Ambient",
+    "old": "da6af03dda6af03dda6af03d0000803f"
+   },
+   {
+    "off": 296158,
+    "what": "AU572_A6_PA_BrakeDisc.Diffuse",
+    "prop": "Diffuse",
+    "old": "0000803f0000803f0000803f0000803f"
+   },
+   {
+    "off": 296436,
+    "what": "AU571_S_PA_BrakeDisc.Ambient",
+    "prop": "Ambient",
+    "old": "da6af03dda6af03dda6af03d0000803f"
+   },
+   {
+    "off": 296468,
+    "what": "AU571_S_PA_BrakeDisc.Diffuse",
+    "prop": "Diffuse",
+    "old": "0000803f0000803f0000803f0000803f"
+   },
+   {
+    "off": 296591,
+    "what": "AU572_S6_PA_BrakeDisc.Ambient",
+    "prop": "Ambient",
+    "old": "6fd4943d6fd4943d6fd4943d0000803f"
+   },
+   {
+    "off": 296623,
+    "what": "AU572_S6_PA_BrakeDisc.Diffuse",
+    "prop": "Diffuse",
+    "old": "0000803f0000803f0000803f0000803f"
+   }
+  ],
+  "ambient_ratio": 0.112,
+  "presets": [
+   [
+    "Stock",
+    null
+   ],
+   [
+    "Dark",
+    [
+     0.15,
+     0.15,
+     0.16
+    ]
+   ],
+   [
+    "Carbon ceramic grey",
+    [
+     0.35,
+     0.35,
+     0.37
+    ]
+   ],
+   [
+    "Bright",
+    [
+     0.8,
+     0.8,
+     0.82
+    ]
+   ]
+  ],
+  "note": "Brake disc materials of every model."
+ },
+ "wheel_button": {
+  "pictures": [
+   {
+    "name": "/Resource Files/Images/carMenu/AU_571_PA_Overlays/Belegung_LenkradtasteAU571PA.png",
+    "size": 57238,
+    "w": 400,
+    "h": 480
+   },
+   {
+    "name": "/Resource Files/Images/carMenu/AU_571_PA_Overlays/Belegung_Lenkradtaste_EDIT_AU571_PA_RIGHT_20130726.png",
+    "size": 83446,
+    "w": 400,
+    "h": 480
+   },
+   {
+    "name": "/Resource Files/Images/carMenu/AU_571_PA_Overlays/Belegung_Lenkradtaste_EDIT_AU571_S_RL.png",
+    "size": 73033,
+    "w": 400,
+    "h": 480
+   },
+   {
+    "name": "/Resource Files/Images/carMenu/AU_571_PA_Overlays/Lenkradtaste_AU571_PA_S.png",
+    "size": 73152,
+    "w": 400,
+    "h": 480
+   },
+   {
+    "name": "/Resource Files/Images/carMenu/AU_573_PA_Overlays/lenkradtaste_rs7.png",
+    "size": 117621,
+    "w": 400,
+    "h": 480
+   },
+   {
+    "name": "/Resource Files/Images/carMenu/AU_573_PA_Overlays/lenkradtaste_a7.png",
+    "size": 85448,
+    "w": 400,
+    "h": 480
+   },
+   {
+    "name": "/Resource Files/Images/carMenu/AU_573_PA_Overlays/lenkradtaste_s7.png",
+    "size": 128659,
+    "w": 400,
+    "h": 480
+   },
+   {
+    "name": "/Resource Files/Images/carMenu/AU_573_PA_Overlays/lenkradtaste_rs7_RIGHT.png",
+    "size": 93990,
+    "w": 400,
+    "h": 480
+   },
+   {
+    "name": "/Resource Files/Images/carMenu/AU_573_PA_Overlays/lenkradtaste_A7_RIGHT.png",
+    "size": 84459,
+    "w": 400,
+    "h": 480
+   },
+   {
+    "name": "/Resource Files/Images/carMenu/AU_571_PA_S_Overlay/lenkradtaste_S_RL.png",
+    "size": 70191,
+    "w": 400,
+    "h": 480
+   },
+   {
+    "name": "/Resource Files/Images/carMenu/AU_572_PA_RS_Overlay/belegunng_lenkradtaste_AU571_S.png",
+    "size": 91041,
+    "w": 400,
+    "h": 480
+   }
+  ],
+  "note": "Car menu picture of the steering wheel button assignment (one per model / side)."
  }
 }

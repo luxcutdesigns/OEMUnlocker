@@ -31,7 +31,16 @@ OEMUnlocker — (c) Realslow.7 — 7.wolslaeR
 - K3324: RS Mode text patch list is zip-offset based -> must be rebuilt per version (same indices 226/1414).
 - K3663: text patch must cover en_GB etc. (lowercase "dynamic"); jar untested on J9 1.16 (car test needed); AIO ships
   a patched RCC ifs-root (not in unit/, unit/ is stock MMX2); DS1 cockpit chain (dmdt/NVIDIA libs changed) unchecked.
-- HN+R: install route needs the copie_scr.sh encoding (unknown); efs-system F3S not fully unpacked.
+- HN+ (NEW, HN+_US_AU3G_K0942, Audi RS5 B8.5, MU9498): profile + inventory + unit/ + REPORT.md built by
+  tools/make_profile_3gplus.py. metainfo2 CRC algorithms VERIFIED (MetafileChecksum = zlib CRC32 of the file
+  minus that line; finalScriptCRC = zlib CRC32 of the script). Install route = SWDL finalScript ([common]-only,
+  flashes nothing) running installer/unit/install_3gplus.sh; builder installer/builder/build_3gplus.py (probe /
+  gem / startup / uninstall), check_3gplus.py, tests installer/tests/test_3gplus.py (pass on dash+bash). All
+  BUILT_UNTESTED. Genuine K0942 package has NO signature (CRC32 only) -> the earlier HN+R 'error 150' was a
+  component/variant check, not a crypto gate. Green-menu enable = our sqlite.xml (key 4100/4103); VCDS 5F is the
+  zero-risk alternative. Cockpit/customize-car/FEC are NOT_POSSIBLE on 3G+ (no Kanzi / text cluster / RSA FSC).
+- HN+R: same platform as HN+; profile done. Install route now shares build_3gplus.py. Open: ifs-root is LZO
+  (proc_scriptlauncher not re-sliced); copie_scr.sh decode key still unknown (3rd-party decoder, user approval).
 - Only hw index 70 extracted per MHI2 version (`--hw 50` for the other hardware if a car needs it).
 
 ## Verification of extract_emulator_data.py on K3341 (vs sandbox/web/hmi/fw), run 2026-12-05, ~7 min

@@ -2,47 +2,234 @@
  "_header": "OEMUnlocker — (c) Realslow.7 — 7.wolslaeR",
  "_note": "Available-mods catalogue. 'requires' = profile facts the car must have; 'kinds' = the change kinds the mod adds. Action names = the unit runtime's names (old Touch.ACTION_NAMES) until unit/CONFIG_FORMATS.md is published.",
  "actions": [
-  {"id": "stock", "label": "Stock (radio presets)"},
-  {"id": "none", "label": "Nothing"},
-  {"id": "efficiency", "label": "Drive select: Efficiency"},
-  {"id": "comfort", "label": "Drive select: Comfort"},
-  {"id": "auto", "label": "Drive select: Auto"},
-  {"id": "dynamic", "label": "Drive select: Dynamic"},
-  {"id": "individual", "label": "Drive select: Individual"},
-  {"id": "nextmode", "label": "Next drive mode"},
-  {"id": "rsfocus", "label": "RS Focus (Individual + DS1 page; ESC change is not possible)"},
-  {"id": "ds1page", "label": "Dyno Spectrum page", "needs_mod": "ds1_app"},
-  {"id": "cockpit", "label": "Cockpit gauges on / off", "needs_mod": "cockpit"},
-  {"id": "logging", "label": "DS1 logging on / off", "needs_mod": "ds1_app"},
-  {"id": "btmedia", "label": "Bluetooth media"},
-  {"id": "usbmedia", "label": "USB media"}
+  {
+   "id": "stock",
+   "label": "Stock (radio presets)"
+  },
+  {
+   "id": "none",
+   "label": "Nothing"
+  },
+  {
+   "id": "efficiency",
+   "label": "Drive select: Efficiency"
+  },
+  {
+   "id": "comfort",
+   "label": "Drive select: Comfort"
+  },
+  {
+   "id": "auto",
+   "label": "Drive select: Auto"
+  },
+  {
+   "id": "dynamic",
+   "label": "Drive select: Dynamic"
+  },
+  {
+   "id": "individual",
+   "label": "Drive select: Individual"
+  },
+  {
+   "id": "nextmode",
+   "label": "Next drive mode"
+  },
+  {
+   "id": "rsfocus",
+   "label": "RS Focus (Individual + DS1 page; ESC change is not possible)"
+  },
+  {
+   "id": "ds1page",
+   "label": "Dyno Spectrum page",
+   "needs_mod": "ds1_app"
+  },
+  {
+   "id": "cockpit",
+   "label": "Cockpit gauges on / off",
+   "needs_mod": "cockpit"
+  },
+  {
+   "id": "cockpitscreen",
+   "label": "Cockpit screen: next (gauges / timers / dyno)",
+   "needs_mod": "cockpit"
+  },
+  {
+   "id": "logging",
+   "label": "DS1 logging on / off",
+   "needs_mod": "ds1_app"
+  },
+  {
+   "id": "btmedia",
+   "label": "Bluetooth media"
+  },
+  {
+   "id": "usbmedia",
+   "label": "USB media"
+  }
  ],
+ "_p3g_note": "p3g = this mod on MMI 3G+ (HN+/HN+R): true = buildable now (BUILT_UNTESTED); 'soon:<why>' = possible on 3G+ but the 3G+ builder step is not written yet; 'no:<why>' = not possible on this hardware. Absent = MHI2 only.",
  "mods": [
-  {"id": "custom_texts", "title": "Edit texts", "kinds": ["text"], "how": "edit",
-   "desc": "Change any text of the MMI that comes from the firmware's text tables (lang_data). Use Edit this page in the emulator."},
-  {"id": "custom_pictures", "title": "Replace pictures / logos", "kinds": ["picture"], "how": "edit",
-   "desc": "Replace an MMI picture with your own (same size as the original). Use Edit this page in the emulator."},
-  {"id": "custom_pages", "title": "Own pages and buttons", "kinds": ["page_add", "button_add"], "how": "edit",
-   "desc": "Add your own pages (run by the OEMUnlocker runtime) and buttons on them. Use Edit this page in the emulator."},
-  {"id": "touchpad", "title": "Touch pad 1-6 remap", "kinds": ["touchpad"], "how": "form",
-   "desc": "The MMI touch pad's six fields run an action of your choice instead of the radio presets. Swipes turn / scroll."},
-  {"id": "star_button", "title": "Steering wheel star button", "kinds": ["star_button"], "how": "form",
-   "desc": "Assign an action to the steering wheel star key. Cars with a heated steering wheel: HOLD only (the press switches the wheel heating)."},
-  {"id": "ds1_app", "title": "DS1 app (Dyno Spectrum)", "kinds": ["ds1_app"], "how": "form",
-   "desc": "Live data, gauges, logging and fault codes from a DS1 over Wi-Fi. Launch from a bottom-left button (default) or from a MENU tile (needs Audi connect)."},
-  {"id": "cockpit", "title": "Cockpit gauges (virtual cockpit)", "kinds": ["cockpit"], "how": "form", "requires_mod": "ds1_app",
-   "desc": "DS1 gauges on the virtual cockpit's NAV/map tab (OEMUnlocker's own output; the font is made from your car's own firmware). Untested on a car: built, not tested on a car yet. Needs the DS1 app and the virtual cockpit with map in the cluster already coded."},
-  {"id": "customize_car", "title": "Customize Car", "kinds": ["carlook"], "how": "edit_car",
-   "desc": "Paint, wheels, trims and other car-look choices shown by the MMI car model."},
-  {"id": "startup", "title": "Startup screen", "kinds": ["startup"], "how": "form",
-   "desc": "Your own picture on the MMI startup screen."},
-  {"id": "rsmode_name", "title": "RS Mode name", "kinds": ["rsmode_name"], "how": "form",
-   "desc": "Rename Drive select 'Individual' (e.g. 'RS Mode')."},
-  {"id": "fec", "title": "FEC / SWaP codes", "kinds": ["fec"], "how": "fec", "needs_patched_unit": true,
-   "desc": "Feature codes (CarPlay, Android Auto, ...). Needs a patched unit: the third-party patcher shown with each code."},
-  {"id": "hud_text", "title": "Own text on the head-up display", "kinds": [], "how": "none", "requires": {"hud": true},
-   "desc": "Shown so you know: the C7 HUD has no free-text channel."},
-  {"id": "menu_key", "title": "Reassign the MENU key", "kinds": [], "how": "none",
-   "desc": "Shown so you know: the MENU hard key cannot be reassigned."}
+  {
+   "id": "green_menu",
+   "title": "Green engineering menu",
+   "kinds": [
+    "green_menu"
+   ],
+   "how": "form",
+   "p3g": true,
+   "only_3gplus": true,
+   "desc": "Enable the hidden green engineering (service) menu on MMI 3G+ (sqlite.xml key 4100 + CPU/mem statusline). Also settable with VCDS/OBDeleven on 5F with no card. Open it on the car by holding MENU+CAR (pre-facelift) or NAV+RADIO (C7 facelift)."
+  },
+  {
+   "id": "custom_texts",
+   "title": "Edit texts",
+   "kinds": [
+    "text"
+   ],
+   "how": "edit",
+   "p3g": "soon:3G+ text patch (texts.jar) not built yet",
+   "desc": "Change any text of the MMI that comes from the firmware's text tables (lang_data). Use Edit this page in the emulator."
+  },
+  {
+   "id": "custom_pictures",
+   "title": "Replace pictures / logos",
+   "kinds": [
+    "picture"
+   ],
+   "how": "edit",
+   "p3g": "soon:3G+ image swap (loose files under /lsd/images) not built yet",
+   "desc": "Replace an MMI picture with your own (same size as the original). Use Edit this page in the emulator."
+  },
+  {
+   "id": "custom_pages",
+   "title": "Own pages and buttons",
+   "kinds": [
+    "page_add",
+    "button_add"
+   ],
+   "how": "edit",
+   "p3g": "soon:needs the 3G+ Java (d4) runtime port",
+   "desc": "Add your own pages (run by the OEMUnlocker runtime) and buttons on them. Use Edit this page in the emulator."
+  },
+  {
+   "id": "touchpad",
+   "title": "Touch pad 1-6 remap",
+   "kinds": [
+    "touchpad"
+   ],
+   "how": "form",
+   "p3g": "soon:3G+ touch pad (TouchPadController) port not built yet",
+   "desc": "The MMI touch pad's six fields run an action of your choice instead of the radio presets. Swipes turn / scroll."
+  },
+  {
+   "id": "star_button",
+   "title": "Steering wheel star button",
+   "kinds": [
+    "star_button"
+   ],
+   "how": "form",
+   "p3g": "soon:3G+ wheel-button (WheelButtonEvent) port not built yet",
+   "desc": "Assign an action to the steering wheel star key. Cars with a heated steering wheel: HOLD only (the press switches the wheel heating)."
+  },
+  {
+   "id": "ds1_app",
+   "title": "DS1 app (Dyno Spectrum)",
+   "kinds": [
+    "ds1_app"
+   ],
+   "how": "form",
+   "p3g": "soon:the DS1 app needs the 3G+ Java (d4) runtime port",
+   "desc": "Live data, gauges, logging and fault codes from a DS1 over Wi-Fi. Launch from a bottom-left button (default) or from a MENU tile (needs Audi connect). v109: per-cylinder knock gauge, 0-60 / 1/4 mile timers and the dyno estimate (calibratable, SAE-corrected) on the page."
+  },
+  {
+   "id": "ds1_units",
+   "title": "DS1 units (metric / US)",
+   "kinds": [
+    "ds1_units"
+   ],
+   "how": "form",
+   "requires_mod": "ds1_app",
+   "p3g": "soon:the DS1 app needs the 3G+ Java (d4) runtime port",
+   "desc": "v109: one units switch for the whole DS1 app (page, live data, knock gauge, timers, dyno, cockpit): km/h, bar, C, Nm or mph, psi, F, lb-ft. This sets the default on the card; the page's own Units switch changes it on the car at once."
+  },
+  {
+   "id": "cluster_screen",
+   "title": "Cluster screen (virtual cockpit)",
+   "kinds": [
+    "cluster_screen"
+   ],
+   "how": "form",
+   "hw_key": "mod.cockpit_own_path",
+   "p3g": "no:MMI 3G+ has no virtual cockpit; the cluster is a text/menu display (DDP2), not a raster/video surface",
+   "desc": "Choose what the virtual cockpit's NAV/map window can show: DS1 gauges (with the launch timer, Timers and Dyno screens), the Apple CarPlay / Android Auto map, and the rear camera, plus which one it starts with. Needs the virtual cockpit with map in the cluster already coded; DS1 gauges need the DS1 app."
+  },
+  {
+   "id": "customize_car",
+   "title": "Customize Car",
+   "kinds": [
+    "carlook"
+   ],
+   "how": "edit_car",
+   "p3g": "no:MMI 3G+ has no Kanzi 3D car scene (no content.kzb), so there is no car model to restyle",
+   "desc": "Paint, wheels, trims and other car-look choices shown by the MMI car model."
+  },
+  {
+   "id": "carlook_setup",
+   "title": "Customize Car menu (Setup MMI)",
+   "kinds": [
+    "carlook_setup"
+   ],
+   "how": "form",
+   "p3g": "no:MMI 3G+ has no Kanzi 3D car scene (no content.kzb), so there is no car model to restyle",
+   "desc": "The S6 way: a 'Customize Car' line in Setup MMI (the drive select key stays stock) with Car model (the 3D car the drive select and car menu show: any of the 9 C7 cars in the firmware; not on the A6 allroad, whose drive select has its own copy of the body), Paint, Rims (A7, S7, RS 7, S6, RS 6 5 Y-spoke, A6 10-spoke, 20-spoke BBS style; Stance SF10 only with the RS 7 opt-in), Rim finish, Brake calipers and Car angle; pick a choice on the car and restart the MMI (last line, press twice) to see it. The choices are worked out by the card builder from your train's own stock content.kzb; uninstall puts the stock file back."
+  },
+  {
+   "id": "startup",
+   "title": "Startup screen",
+   "kinds": [
+    "startup"
+   ],
+   "how": "form",
+   "p3g": true,
+   "desc": "Your own picture on the MMI startup screen. On MMI 3G+ an 800x480 PNG is imported through the green-menu car-coding screen (the card carries the picture)."
+  },
+  {
+   "id": "rsmode_name",
+   "title": "RS Mode name",
+   "kinds": [
+    "rsmode_name"
+   ],
+   "how": "form",
+   "p3g": "soon:3G+ text rename (texts.jar) not built yet",
+   "desc": "Rename Drive select 'Individual' (e.g. 'RS Mode')."
+  },
+  {
+   "id": "fec",
+   "title": "FEC / SWaP codes",
+   "kinds": [
+    "fec"
+   ],
+   "how": "fec",
+   "needs_patched_unit": true,
+   "p3g": "no:MMI 3G+ feature activation is a separate RSA-signed FSC mechanism, not OEMUnlocker's FEC route",
+   "desc": "Feature codes (CarPlay, Android Auto, ...). Needs a patched unit: the third-party patcher shown with each code."
+  },
+  {
+   "id": "hud_text",
+   "title": "Own text on the head-up display",
+   "kinds": [],
+   "how": "none",
+   "requires": {
+    "hud": true
+   },
+   "desc": "Shown so you know: the C7 HUD has no free-text channel."
+  },
+  {
+   "id": "menu_key",
+   "title": "Reassign the MENU key",
+   "kinds": [],
+   "how": "none",
+   "desc": "Shown so you know: the MENU hard key cannot be reassigned."
+  }
  ]
 }

@@ -12,9 +12,9 @@ import os
 from . import hw, paths
 
 _TEXT_EXT = (".txt", ".md", ".license", ".licence", "")
-COCKPIT_NOTE = ("Built, not tested on a car yet. Needs the virtual cockpit with map in the cluster already coded; shows "
-                "on the NAV/map tab. (The old-system cards' cockpit gauges work on the RS7, S6 and S7; this export uses "
-                "OEMUnlocker's own output path.)")
+COCKPIT_NOTE = ("Needs the virtual cockpit with map in the cluster already coded; shows on the NAV/map window. "
+                "Apple CarPlay / Android Auto map and rear camera in the cluster are being built for OEMUnlocker's own "
+                "output: they can be chosen now and go on the card once finished.")
 
 
 def _json(p):
@@ -25,14 +25,23 @@ def _json(p):
         return None
 
 
+def _platform(prof):
+    """Platform of the car's train ('mhi2' | 'mmi3gplus'), read from its firmware profile; fallback by name."""
+    fp = _json(os.path.join(paths.FIRMWARE, prof.get("train", ""), "profile.json")) or {}
+    return fp.get("platform") or ("mmi3gplus" if str(prof.get("train", "")).startswith("HN+") else "mhi2")
+
+
 def mods_for(prof):
     cat = _json(os.path.join(paths.DATA, "mods.json"))
     st = hw.load()
+    platform = _platform(prof)
     out = []
     for m in cat["mods"]:
         req = m.get("requires") or {}
         if any(bool(prof.get(k)) != v for k, v in req.items()):
             continue
+        if m.get("only_3gplus") and platform != "mmi3gplus":
+            continue                                       # 3G+-only mod (green menu) is hidden on MHI2 cars
         kinds = m.get("kinds") or []
         if len(kinds) == 1:              # resolved like a change of this mod would be (per car, profile issues)
             h = hw.status_for(st, {"kind": kinds[0], "mod": m["id"], "inputs": {"hw_key": m.get("hw_key")}}, prof)
@@ -45,19 +54,29 @@ def mods_for(prof):
             e["available"], e["why"] = False, "Preview only: it cannot go into an update yet. " + (h.get("note") or "")
         if h["status"] == "NOT_POSSIBLE":
             e["available"], e["why"] = False, h.get("note") or h.get("why") or "not possible on this unit"
-        if m["id"] == "cockpit":
+        if m["id"] in ("cockpit", "cluster_screen"):
             e["note_car"] = COCKPIT_NOTE
         if m["id"] == "star_button" and prof.get("heated_wheel"):
             e["note_car"] = ("Your car has a heated steering wheel: only HOLD can be assigned (heated-wheel button hold and "
                              "'Teach the steering wheel button': built, not yet tested on a car).")
         if m["id"] == "ds1_app" and not prof.get("audi_connect"):
             e["note_car"] = ("No Audi connect: the DS1 tile and app work on the car. OEMUnlocker adds the tile slot and the "
-                             "MENU label-position fix (.wlc layout files) to your card automatically. On these cars the "
-                             "MENU labels were shifted (broken on car); the label fix is built, not yet tested on a car.")
-        if prof.get("train", "").startswith("HN+R"):
-            e["available"], e["why"] = False, "MMI 3G+ comes later"
+                             "MENU label-position fix (.wlc layout files) to your card automatically, so the MENU labels "
+                             "stay in place.")
+        if platform == "mmi3gplus":                        # MMI 3G+ (HN+/HN+R): per-mod p3g metadata (mods.json)
+            p3g = m.get("p3g")
+            if p3g is True:
+                e["note_car"] = "MMI 3G+: built, not yet tested on a car. Run the probe card first."
+            elif isinstance(p3g, str) and p3g.startswith("no:"):
+                e["available"], e["why"] = False, "Not possible on MMI 3G+: " + p3g[3:]
+            elif isinstance(p3g, str) and p3g.startswith("soon:"):
+                e["available"], e["why"] = False, "Not on MMI 3G+ yet: " + p3g[5:]
+            elif not m.get("kinds"):
+                pass                                       # info-only cards (hud_text, menu_key) stay as they are
+            else:
+                e["available"], e["why"] = False, "Not ported to MMI 3G+ yet."
         out.append(e)
-    return {"actions": cat["actions"], "mods": out, "hw_source": st["source"]}
+    return {"actions": cat["actions"], "mods": out, "platform": platform, "hw_source": st["source"]}
 
 
 def fec(prof):

@@ -38,6 +38,52 @@ public final class Ds1Cockpit {
 
     private Ds1Cockpit() {}
 
+    // ---------------------------------------------------------------- v109: what the DS1 cockpit picture shows
+    /** the cockpit screen (pref "cockpit_screen", default cockpit.conf COCKPIT_SCREEN, else gauges): gauges (the view
+     *  as before), timers (Ds1Timers.drawStats), dyno (Ds1DynoView). A launch (Ds1Timers.hud) takes over any of them
+     *  while it runs and its result shows, also with the gauges switched off. */
+    public static final String[] SCREENS = { "gauges", "timers", "dyno" }, SCREEN_NAMES = { "Gauges", "Timers", "Dyno" };
+    public static final String SCREEN_PREF = "cockpit_screen";
+    private static volatile int screen = -1;
+    private static volatile boolean unitsNow;
+    public static int screenIndex(String n) {
+        if (n != null) { n = n.trim().toLowerCase(); for (int i = 0; i < SCREENS.length; i++) if (SCREENS[i].equals(n)) return i; }
+        return -1;
+    }
+    public static int screen() {
+        if (screen < 0) {
+            int i = -1;
+            try {
+                String def = Conf.get(Conf.kv(CONF), "COCKPIT_SCREEN", "gauges");
+                i = screenIndex(Ds1Prefs.get(SCREEN_PREF, def));
+            } catch (Throwable t) { }
+            screen = i < 0 ? 0 : i;
+        }
+        return screen;
+    }
+    public static String screenName() { return SCREENS[screen()]; }
+    /** Ds1Prefs.set hook (under the prefs lock: volatile writes only) */
+    public static void screenChanged(String v) { int i = screenIndex(v); screen = i < 0 ? 0 : i; }
+    /** the page / a button: "ok" or why not */
+    public static String setScreen(String n) {
+        int i = screenIndex(n);
+        if (i < 0) return "no such screen";
+        String r = Ds1Prefs.set(SCREEN_PREF, SCREENS[i]);
+        screen = i;
+        log("screen " + SCREENS[i]);
+        return r;
+    }
+    /** a steering wheel / touch pad button (action "cockpitscreen"): the next screen; what it shows now (popup) */
+    public static String nextScreen() {
+        int i = (screen() + 1) % SCREENS.length;
+        setScreen(SCREENS[i]);
+        return SCREEN_NAMES[i] + (enabled ? "" : " (gauges off)");
+    }
+    /** the units changed (Ds1Prefs hook): the next picture is drawn again (CockpitArt rebuilds its background itself) */
+    public static void unitsChanged() { unitsNow = true; }
+    private static int wokeFor;                              // the launch the loop last woke up early for
+    private static boolean viewFailLogged;
+
     static void log(String s) { Log.info("cockpit", s); }
 
     /** once, when the DS1 link starts: the kept choice and the worker */
@@ -115,14 +161,23 @@ public final class Ds1Cockpit {
     private static void loop() {
         long wait = 1000;
         while (true) {
-            try { Thread.sleep(wait); } catch (InterruptedException e) { }
+            long until = System.currentTimeMillis() + wait;      // v109: sleep in steps, a launch wakes it at once
+            while (true) {
+                long left = until - System.currentTimeMillis();
+                if (left <= 0) break;
+                try { Thread.sleep(Math.min(250, left)); } catch (InterruptedException e) { }
+                int id = Ds1Timers.runId();
+                if (id != wokeFor && Ds1Timers.running()) { wokeFor = id; break; }
+            }
             wait = 1000;
-            if (!enabled || !live()) { if (enabled) state = "waiting for the DS1"; continue; }
+            boolean launchHud = Ds1Timers.hud(System.currentTimeMillis());   // v109: the launch timer runs the picture by itself
+            if (launchHud) wokeFor = Ds1Timers.runId();
+            if (!launchHud && (!enabled || !live())) { if (enabled) state = "waiting for the DS1"; continue; }
             long t0 = System.currentTimeMillis();
             String why;
             try { why = session(); } catch (Throwable t) { why = String.valueOf(t); }
             log("ended: " + why);
-            if (enabled) { state = why; wait = System.currentTimeMillis() - t0 < 8000 ? 30000 : 5000; }
+            if (enabled || launchHud) { state = why; wait = System.currentTimeMillis() - t0 < 8000 ? (launchHud ? 10000 : 30000) : (launchHud ? 1000 : 5000); }
         }
     }
 
@@ -159,10 +214,11 @@ public final class Ds1Cockpit {
         long period = 1000 / fps, next = System.currentTimeMillis(), modeAt = 0;
         try {
             while (true) {
-                if (!enabled) return "switched off";
                 long now = System.currentTimeMillis();
+                boolean lh = Ds1Timers.hud(now);                   // v109: the launch timer
+                if (!enabled && !lh) return "switched off";
                 boolean lv = live();
-                if (!lv && now - Ds1Live.lastData > STALE_MS * 2) return "no DS1 data";
+                if (!lv && !lh && now - Ds1Live.lastData > STALE_MS * 2) return "no DS1 data";
                 if (now - modeAt > 1000) { modeAt = now; m.mode = DriveMode.name(); }
                 if (relayoutNow) {                                 // v69: a cockpit preset picked on the page: re-fit live
                     relayoutNow = false;
@@ -177,13 +233,28 @@ public final class Ds1Cockpit {
                     art.setStyle(CockpitArt.findStyle(styleName, styleDirs()));
                     log("style " + art.style().name + " (picked on the page)");
                 }
-                m.alert = Ds1Alerts.cockpitText(now);              // v73: the last DS1 alert, red, a few seconds
-                m.v = valueMap();
-                m.live = lv;
-                String sg = art.sig(m, now);                       // v77: nothing visible changed -> no picture at all
+                if (unitsNow) { unitsNow = false; lastSig = null; }   // v109: units changed
+                // v109: which view: 0 gauges, 1 launch timer, 2 Timers screen, 3 Dyno screen, 4 nothing to show
+                int scr = screen();
+                int view = lh ? 1 : !enabled ? 4 : scr == 1 ? 2 : scr == 2 ? 3 : lv ? 0 : 4;
+                String sg;
+                if (view == 0) {
+                    m.alert = Ds1Alerts.cockpitText(now);          // v73: the last DS1 alert, red, a few seconds
+                    m.v = valueMap();
+                    m.live = lv;
+                    sg = "0:" + art.sig(m, now);                   // v77: nothing visible changed -> no picture at all
+                } else sg = view + ":" + (view == 1 ? Ds1Timers.sig(now) : view == 2 ? Ds1Timers.statsSig() : view == 3 ? Ds1DynoView.sig(now) : "-");
                 if (lastSig == null || !sg.equals(lastSig)) {
                     lastSig = sg;
-                    art.draw(m, now);
+                    if (view == 0) art.draw(m, now);
+                    else {
+                        CockpitPaint.clear(art);
+                        try {                                      // v109: the timer / dyno views
+                            if (view == 1) Ds1Timers.drawLaunch(art, now);
+                            else if (view == 2) Ds1Timers.drawStats(art);
+                            else if (view == 3) Ds1DynoView.draw(art, now);
+                        } catch (Throwable t) { if (!viewFailLogged) { viewFailLogged = true; log("view " + view + " not drawn: " + t); } }
+                    }
                     out.frame(art.px, CockpitArt.W, CockpitArt.H);
                     sentFrames++;
                     state = out.state();

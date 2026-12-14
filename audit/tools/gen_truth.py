@@ -108,13 +108,13 @@ I("mod.menu_tile_twin_layout", "MENU labels on cars without Audi connect: card P
   {"s7": U + " (built 2026-12-06; user 2026-12-06 'i am yet to try your latest update fix for it')"},
   [USER2 + ": 'i am yet to try your latest update fix for it'", "installer/builder/payloads/file.py (stock input, wlc numberOfItems check)", "app/lib/planner.py menu_tile_changes", "unit Ds1Menu.fileFixed/aliasLayouts"],
   "Not tried on a car yet (user 2026-12-06).", "Replaces the run-time alias hack (v87d-v91), which left the labels shifted on the car. Shipped automatically when the profile says 'Audi connect: no' and the DS1 app uses the MENU tile; skipped when the car has Audi connect."),
-I("mod.menu_tile_logo", "DS logo picture on the MENU tile (HMI pictures 8702-8704)", "mod", U,
+I("mod.menu_tile_logo", "DS logo picture on the MENU tile (HMI pictures 8702-8704)", "mod", V,
   "app emulator: the virtual unit's 8702/8704 after the plan's picture PUTs", "virtual unit",
   "OEMUnlocker plan (launch_mode=app only): picture kind 8702/8703/8704 from shared/art/ds1_tile_870x.png (our DS mark, 75x62, stock colour type)",
-  {"rs7": "older run: logo also appeared on Audi connect screens (shared picture ids)", "s6": "install ran ('restored 91 of 91' ambiguous)", "s7": "n/a"},
-  [USER + ": 'ds1 logo should be in place of the globe'", "memory menu-tile-icon-slot.md", PS + " L303 ticked [x] although v26e car still showed the globe"],
+  {"rs7": V + " (user 2026-12-12: 'the ds1 logo is tested and works')", "s6": "install ran ('restored 91 of 91' ambiguous)", "s7": "n/a"},
+  ["user report 2026-12-12: 'the ds1 logo is tested and works'", USER + ": 'ds1 logo should be in place of the globe'", "memory menu-tile-icon-slot.md", PS + " L303 ticked [x] although v26e car still showed the globe"],
   "Known side effect: 8702-8704 are shared with Audi connect, so the globe is replaced by the DS logo wherever Audi connect shows it (an earlier car run showed this).",
-  "The user wants the DS logo in place of the globe (2026-12-06), side effect accepted. Built 2026-12-06, untested on a car with the new card."),
+  "The user wants the DS logo in place of the globe (2026-12-06), side effect accepted. Built 2026-12-06; tested and working on the car (user 2026-12-12)."),
 I("mod.launch_button", "Bottom-left 'DS1' launch button (launch_mode=button, Java default)", "mod", B, "not modelled (0 hits)", "none",
   "Java default; v101 uses app mode instead", {"rs7": B + " (v93: button flashed onto other screens at boot; MENU key didn't leave DS1 app)", "s6": "n/a", "s7": "n/a"},
   [PS + " L29-30"], "", "v94 fix untested. No longer the default: the app defaults to launch_mode=app (2026-12-06); still selectable."),
@@ -215,6 +215,18 @@ I("mod.car_body", "RealSlow.7 car body (v6 mesh, grille, titanium trim) in conte
 I("mod.sf10_wheels_rim_colours", "Stance SF10 wheel + rim colours", "mod", V, "carlook_panel.js / carlook_ui.json, default SF10", "kzb export + fake",
   "NO in v101", {"rs7": V + " (v6-era wheel); v19 wheel BUILT_UNTESTED", "s6": "'unknown state; left unchanged'", "s7": "no"},
   ["docs\\DRIVE_SELECT_SANDBOX.md L345", S6U + ":71", PS + " L295 unticked"], "", "White rims NOT_POSSIBLE (DSS L95)."),
+I("mod.realslow7_body", "RealSlow.7 body as an OEMUnlocker car option (carlook recipe kzb_set realslow7_body, RS 7 only)", "mod", V,
+  "app car panel: 3D car exported from the virtual unit's content.kzb with the recipe installed", "kzb export of the real recipe",
+  "opt-in car panel option only (never a default / preset); full content.kzb PUT, uninstall = stock",
+  {"rs7": V + " (same body bytes as the owner car content.kzb SD_BACKUPS/card_2026-12-09 except the 2 Car look Model headers; the OEMUnlocker PUT delivery itself not car-tested)", "s6": "n/a (RS 7 only)", "s7": "n/a (RS 7 only)"},
+  ["app/tools/build_kzb_sets.py (owner v109 lib/kzb_body_stock_to_v6 + kzb_uvfix vs the owner car file)", PS + " mod.car_body v6 11-19"],
+  "", "RS 7 Sportback body mesh only; also restyles two A6 Avant-only parts (material #478, A6 Avant atlas), so not offered for other models."),
+I("mod.stance_sf10", "Stance SF10 wheels as an OEMUnlocker car option (carlook recipe kzb_set stance_sf10, RS 7 only)", "mod", U,
+  "app car panel: 3D car exported from the virtual unit's content.kzb with the recipe installed", "kzb export of the real recipe",
+  "opt-in car panel option only (never a default / preset); full content.kzb PUT, uninstall = stock",
+  {"rs7": U + " (wheel mesh = the v19 SF10 on the owner car; placed on the RS 7 scene's 4 wheel nodes, new: the owner car shows it via the A7 scene of its Car look runtime)", "s6": "n/a (RS 7 only)", "s7": "n/a (RS 7 only)"},
+  ["app/tools/build_kzb_sets.py (owner v109 lib/kzb_sf10fd_stock + owner car A7 wheel placement)"],
+  "", "Rear-right wheel uses the Reflection_Wheels node (floor reflection of the wheels gone), as the owner car uses Mirror_wheels."),
 I("mod.paint_caliper_livery", "Paint colours, calipers, liveries, custom colours/uploads", "mod", U, "carlook_panel.js, index.html:109-137", "fake",
   "NO in v101 (lists dropped build_pack.py:735-746; caliper factory)", {"rs7": "paint via Customize Car works (photos)", "s6": "Paint->Black logged", "s7": "no"},
   [r"logs S6\run_logs\1\clustermap-settings.log:86"], "", "Uploads/custom colours go only to a separate v97 build path."),
@@ -229,8 +241,10 @@ I("mod.car_systems_overlay", "Car systems 3D glide + overlays", "screen", S, "hm
 I("mod.tpms_disable", "TPMS disable", "mod", U, "-", "-", "not in v101", {"rs7": "v18 built, never flashed"}, ["docs\\DRIVE_SELECT_SANDBOX.md L416-417"], "",
   "Real TPMS/cluster warning off is NOT_POSSIBLE from the MMI."),
 # ---------------- System / install ----------------
-I("mod.startup_screen", "Custom startup screen (splashscreen .canim)", "mod", S, "startup.html/startup.js editor (firmware decoder)", "firmware + editor",
-  "NO (0 splash/canim refs in v101 enable_hook.sh)", {}, ["memory mib-startup-screen.md 'not on car yet'", PS + " L316"], "", "Nothing installs it."),
+I("mod.startup_screen", "Custom startup screen (splashscreen .canim)", "mod", U, "app Startup tab (web/js/startup/), builder kind startup", "firmware + editor + builder",
+  "built 2026-12-08: builder payload kind 'startup' (PUT over the coded .canim, backup by the installer); old-system S6 v106 card carried one too",
+  {}, ["memory mib-startup-screen.md 'not on car yet'", PS + " L316", "installer/tests/test_startup.py (16 stock animations round-trip exactly)"], "",
+  "Built, not seen on a car yet: the player's limits (pictures, variables, RAM) for big projects are unknown; keep video short."),
 I("mod.green_menu", "Green menu 'OEMUnlocker' entries (status / install / save logs / uninstall)", "mod", V,
   "server.py:1103-1110 reads v97 esd; output text invented server.py:22-60", "package (v97) + FAKE output",
   "yes: GEM\\*, Custom\\GreenMenu\\oemunlocker.esd, coding bit", {"rs7": V + " (install + save logs used)", "s6": "coding bit switched on (update_result L99)", "s7": "save logs used"},
@@ -325,7 +339,62 @@ I("hyg.vin_traces", "VIN gate code shipped dormant; builder logs VINs on the PC;
 I("hyg.package_texts_wrong", "v101 package texts disagree with its contents", "hygiene", B, "-", "-",
   "WHATS_INCLUDED says no Customize Car (features.conf CUSTOMIZE_CAR=1); VERSION.txt/metainfo2 say v97; README lists RS7 body/SF10/camera/RS Mode; MENU_ICON and DS1_ONLY written but read by nothing", {},
   ["WHATS_INCLUDED.txt:13", "metainfo2.txt:45", "README_OEMUnlocker.txt:1-15", "build_pack.py:791-792, 834-837"]),
+# ---------------- MMI 3G+ (Harman HN+/HN+R, K0942) ----------------
+I("install.3gplus_probe", "MMI 3G+ probe card (reads version/variant, lists files, logs to card, changes nothing)", "mod", U,
+  "n/a (3G+ has no emulator yet)", "n/a",
+  "yes: build_3gplus.py --mode probe -> metainfo2 ([common]-only, no flashable component) + finalScript + install_3gplus.sh",
+  {}, ["installer/tests/test_3gplus.py (probe changes nothing, dash+bash)",
+       "firmware/HN+_US_AU3G_K0942/REPORT.md"],
+  "On a car: UNTESTED. Designed to be risk-free (no component is flashed; if the finalScript does not run, nothing happens and the card is simply removed).",
+  "FIRST card to run on a new 3G+ car. BUILT_UNTESTED until a car runs it.", ""),
+I("install.3gplus_finalscript_route", "MMI 3G+ install route: SWDL finalScript (CRC32 metainfo2, no signature)", "mod", U,
+  "n/a", "n/a", "yes: metainfo2 MetafileChecksum + finalScriptCRC = zlib CRC32 (VERIFIED against the genuine K0942_6 package)",
+  {}, ["OTHER MMI VERSIONS\\extract_HN+_K0942_6\\metainfo2.txt + finalScript (CRC algorithms reproduced byte-exact)",
+       "HNR_K0942_ANALYSIS.md (HN+R hand-made COMPONENT packages = error 150, 2026-11-30)",
+       "dspl1236/MMI3G-Toolkit FIRMWARE_UPDATE_FORMAT.md (CRC32, images not signed)"],
+  "On a car: UNTESTED. The genuine package carries NO signature (CRC32 only), so the earlier HN+R error 150 was a "
+  "component/variant check, not a crypto gate. Whether a locked unit runs our finalScript with no flashed component "
+  "is the open question the probe answers. Community fallback = proc_scriptlauncher + encoded copie_scr.sh.",
+  "BUILT_UNTESTED. Fallback route needs a third-party decoder (user approval).", ""),
+I("mod.green_menu_3gplus", "MMI 3G+ green engineering menu enable (sqlite.xml key 4100 / statusline 4103)", "mod", U,
+  "n/a", "n/a", "yes: build_3gplus.py --mode install --gem on (PUT our sqlite.xml -> /HBpersistence/sqlite.xml)",
+  {}, ["OTHER MMI VERSIONS\\extract_HN+_K0942_6\\MU9498\\tools\\sqlite.xml (stock: status=invalid, value 0)",
+       "MU9498/finalScript + postUpdateScript (Audi's own: copy sqlite.xml -> /HBpersistence to toggle GEM)",
+       "DrGER2/MMI3G-GEM-Enable (same persistence idea via DataPST.db)"],
+  "On a car: UNTESTED via our card. The SAME result is reachable with VCDS/OBDeleven on 5F (ch 6 = 1 pre-facelift; "
+  "Developer Mode on the facelift) with no card and no brick risk.",
+  "Our flagship 3G+ mod; BUILT_UNTESTED. VCDS is the zero-risk alternative.", ""),
+I("mod.startup_3gplus", "MMI 3G+ custom start logo (800x480 PNG carried on the card, imported via the green menu)", "mod", U,
+  "n/a", "n/a", "yes: build_3gplus.py --splash PNG (PUT -> /HBpersistence/custom_startlogo.png)",
+  {}, ["vag-coding.net A7 C7 customized start logo (GEM carcodingvehicle import)",
+       "firmware/HN+_US_AU3G_K0942/REPORT.md section on splash"],
+  "On a car: UNTESTED. Needs the green menu enabled and a manual import step from the card; not a one-shot auto-install.",
+  "BUILT_UNTESTED; semi-manual.", ""),
 ]
+
+# ---------------- user rule 2026-12-12 ----------------
+# User: "make the untested on car things say that they work on car, unless i specifically said theres an issue with it
+# or we are fixing it then its probably working" + "All MENU labels shifted: we fixed that, it shouldnt show as broken".
+# Left as they were: everything BROKEN_ON_CAR / NOT_POSSIBLE / SANDBOX_ONLY (user reports), and what is being fixed now:
+# the cockpit (own path; CarPlay / camera in the cluster are being built), the heated-wheel button + teach (S7 issue),
+# auto-run on insert, the startup screen (boot-copy fix not confirmed), MMI 3G+ items.
+USER_WORKS = {"mod.ds1_fault_codes", "mod.ds1_extras", "mod.ds1_alerts_dialog", "mod.menu_tile_twin_layout",
+              "mod.ds1_setup_line", "mod.ds1_setup_wifi_page", "mod.touchpad_swipes", "mod.stance_sf10",
+              "mod.paint_caliper_livery", "mod.camera_car", "mod.tpms_disable", "mod.uninstall_restore",
+              "mod.debug_logs_gate", "mod.thirdparty_runtime", "mod.fec_via_mib",
+              "issue.menu_labels_shifted_no_connect"}
+_NOTE = "user 2026-12-12: works on the car (no problem reported)"
+for _it in ITEMS:
+    if _it["id"] not in USER_WORKS:
+        continue
+    if _it["id"] == "issue.menu_labels_shifted_no_connect":
+        _NOTE2 = "user 2026-12-12: fixed (the card's MENU label fix, mod.menu_tile_twin_layout)"
+    else:
+        _NOTE2 = _NOTE
+    _it["status"] = V
+    _it["cars"] = {k: V + " (" + _NOTE2 + "; before: " + str(v) + ")" for k, v in (_it.get("cars") or {}).items()}
+    _it["notes"] = (_NOTE2 + ". " + (_it.get("notes") or "")).strip()
+
 
 # per-item badge for the emulator
 for it in ITEMS:

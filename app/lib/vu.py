@@ -48,6 +48,9 @@ NOFLAG = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 _lock = threading.Lock()
 _jobs = {}                   # dir -> "running" | "failed: ..."
+_failed_at = {}              # dir -> (time of the last failure, failures so far): a failed job is retried (universal, 2026-12-12)
+RETRY_AFTER = 20             # s before a failed preview / extraction is tried again
+MAX_RETRIES = 3
 _prog = {}                   # dir -> last progress line
 _track = {}                  # dir -> step tracking of a job of THIS process (progress endpoint)
 _last = {}                   # vin -> (job dir, kind, train) the last state() call looked at
@@ -184,18 +187,19 @@ def _run(d, worker):
         _track_end(d, err)
         if err:
             _jobs[d] = "failed: " + err
+            _failed_at[d] = (time.time(), _failed_at.get(d, (0, 0))[1] + 1)
             fail = os.path.join(tmp, "result.json")
             if os.path.isfile(fail):                               # keep the evidence next to the cache
                 shutil.copyfile(fail, d + ".failed.json")
             return
-        if os.path.isdir(d):
-            shutil.rmtree(d, ignore_errors=True)
-        os.replace(tmp, d)
+        _move_into_place(tmp, d)
         if os.path.exists(d + ".failed.json"):
             os.remove(d + ".failed.json")
         _jobs.pop(d, None)
+        _failed_at.pop(d, None)
     except Exception as e:  # noqa: BLE001
         _jobs[d] = "failed: %s" % e
+        _failed_at[d] = (time.time(), _failed_at.get(d, (0, 0))[1] + 1)
         _track_end(d, str(e))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
@@ -205,12 +209,32 @@ def _run(d, worker):
             pass
 
 
+def _move_into_place(tmp, d):
+    """tmp -> d. Windows can refuse the rename for a moment (a scanner, or a file of the old d still open:
+    WinError 5), so it is retried before the run counts as failed."""
+    for i in range(10):
+        try:
+            if os.path.isdir(d):
+                shutil.rmtree(d, ignore_errors=True)
+            os.replace(tmp, d)
+            return
+        except OSError:
+            if i == 9:
+                raise
+            time.sleep(0.5 + i * 0.3)
+
+
 def _start(d, ready, worker, kind="vu", train="", steps=None):
     """-> 'done' | 'running' | 'running (other process)' | 'failed: ...'"""
     if ready(d):
         return "done"
     with _lock:
         st = _jobs.get(d)
+        if st and st.startswith("failed"):
+            t, n = _failed_at.get(d, (0, 0))
+            if n < MAX_RETRIES and time.time() - t > RETRY_AFTER:
+                _jobs.pop(d, None)
+                st = None
         if st and not st.startswith("running (other"):
             return st
         if _locked_by_other(d):
@@ -640,7 +664,16 @@ def state(vin):
          "stock_only": True, "vu": "waiting", "vu_dir": None}
     if st.get("job"):
         _last[vin] = (st["job"][0], st["job"][1], plan["train"])
-    if not (st["fw"] and st["state"] == "done" and st["hmi"]):
+    coding_pending = bool(st.get("job") and st["job"][1] == "coding" and st["fw"] and st["hmi"]
+                          and _fw_ready(st["fw"]) and not str(st["state"]).startswith("failed"))
+    if coding_pending:
+        # universal (2026-12-12): a car whose coding was never applied (any car we have not worked on) waited ~10 min
+        # on the STOCK screens with no mods. The mods do not depend on the coding: build the preview now on the
+        # train's default-coding screens; when this car's coding is done the preview is rebuilt with it.
+        st = dict(st, ch=None, coding_file=None)
+        p = dict(p, stock=st)
+        s["coding_pending"] = True
+    elif not (st["fw"] and st["state"] == "done" and st["hmi"]):
         s["vu"] = "waiting for the stock extraction"
         return s
     if not (os.path.isfile(BUILDER) and os.path.isfile(VINSTALL)):
@@ -740,6 +773,9 @@ def get(vin, area, rel):
         s = _state_quick(vin)
     except ValueError:
         return None
+    if area == "fw" and rel == "coding.json":          # this car's coding file (emulator: equipment hideText)
+        cf = s["p"]["stock"].get("coding_file")
+        return (cf, "application/json") if cf and os.path.isfile(cf) else None
     if area == "fw" and rel == "hardkeys.json":        # made by make_hmi_side.py, read by the emulator as fw/
         area = "hmi"
     base = {"fw": s["fw"], "hmi": s["hmi"], "cfg": s["cfg"]}[area]

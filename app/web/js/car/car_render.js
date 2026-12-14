@@ -1,7 +1,8 @@
 // OEMUnlocker — (c) Realslow.7 — 7.wolslaeR
 // The MMI 3D car (Kanzi "CharismaView" scene of the STOCK content.kzb), drawn with plain WebGL - no 3D library, nothing
-// from the internet. Data = the old sandbox's export of the stock K3341 content.kzb (read-only, served at /sb/data/:
-// scene.json, geometry.bin, tex/). That content.kzb is byte-identical in K3341 / K3324 / K3663 (firmware profiles).
+// from the internet. Data (2026-12-11) = the CAR'S OWN vehicle variant exported by the app from the car's virtual unit
+// content.kzb (app/tools/export_car_scene.py via lib/carmodels.py, served at /car/<VIN>/: scene.json, geometry.bin,
+// carmenu.json, tex/). No old-sandbox data any more (it was missing in the public release: GitHub issue #1).
 // The head unit's own GLSL shaders (materialTypes in scene.json) are used as they are, with the same uniform mapping
 // the sandbox used (sandbox/web/app.js getMaterial / frame).
 //
@@ -11,7 +12,6 @@
 // Render on demand only (requestRender); no frame loop.
 
 const W = 800, H = 480;
-const BASE = '/sb/data/';
 const MARK = '7.wolslaeR';
 
 const u32le = (hex) => { const b = hexBytes(hex); return (b[0] | (b[1] << 8) | (b[2] << 16) | (b[3] << 24)) >>> 0; };
@@ -86,18 +86,34 @@ export class CarRenderer {
     this.listeners = new Set();
     this._raf = 0;
     this.status = 'not loaded';
+    this.base = null;            // '/car/<VIN>/' of the open car (setSource)
+  }
+
+  /** The car's export folder (URL ending in /). A new source drops the loaded car; it loads again on use. */
+  setSource(base) {
+    if (base === this.base) return false;
+    const was = !!this.loaded;
+    this.base = base; this.loaded = null; this.ready = false; this.status = 'not loaded';
+    if (was) this.load().catch(() => {});
+    return true;
   }
 
   load() {
     if (this.loaded) return this.loaded;
     this.loaded = (async () => {
       if (!this.gl) throw new Error('WebGL is not available in this browser');
+      if (!this.base) throw new Error('no car open');
+      const base = this.base;
       this.status = 'loading car data...';
+      const why = (r, what) => new Error(r.status === 404
+        ? `the 3D car could not be made from this firmware's content.kzb (${what} missing). Check that firmware/<MMI version>/unit/mnt/app/eso/content.kzb exists and that numpy + Pillow are installed (see the server window).`
+        : `${what}: HTTP ${r.status}`);
       const [S, BIN, CM] = await Promise.all([
-        fetch(BASE + 'scene.json').then((r) => { if (!r.ok) throw new Error('scene.json HTTP ' + r.status); return r.json(); }),
-        fetch(BASE + 'geometry.bin').then((r) => { if (!r.ok) throw new Error('geometry.bin HTTP ' + r.status); return r.arrayBuffer(); }),
-        fetch('/sb/hmi/carmenu.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+        fetch(base + 'scene.json').then((r) => { if (!r.ok) throw why(r, 'scene.json'); return r.json(); }),
+        fetch(base + 'geometry.bin').then((r) => { if (!r.ok) throw why(r, 'geometry.bin'); return r.arrayBuffer(); }),
+        fetch(base + 'carmenu.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
       ]);
+      if (base !== this.base) return;                // the car changed while loading: the new load wins
       this.S = S; this.BIN = BIN; this.CM = CM;
       this._init();
       this.ready = true;
@@ -120,7 +136,7 @@ export class CarRenderer {
     for (const c of S.carlook || []) if (c.node) this.siteByNode[c.node] = c.values.map(u32le);
     // passes
     const mirrorPass = S.passes.find((p) => /Reflection|Mirror/i.test(p.name) && p.target);
-    this.mainPass = S.passes.find((p) => /^Car573/.test(p.name)) || S.passes[1];
+    this.mainPass = S.passes.find((p) => /^Car_?57\d/.test(p.name)) || S.passes[1];
     this.mirrorRefs = new Set(mirrorPass ? mirrorPass.pipelineRefs : []);
     this.mirrorClear = mirrorPass && mirrorPass.props.ColorBufferClearColor ? mirrorPass.props.ColorBufferClearColor.v : [0, 0, 0, 1];
     const pc = S.targets.passClear.find((p) => p.pass === this.mainPass.name) || S.targets.passClear[0];
@@ -217,7 +233,8 @@ export class CarRenderer {
     const it = cm[key];
     if (this.view !== 'driveselect' && it && it.cam) {
       // the S7 / RS7 meshes sit offset from the A7 ones; the car-menu cameras follow the body (sandbox hmi.js MODEL_SHIFT)
-      const d = [[0, 0, 0], [0.253, 0, -0.32], [0.304, 0, -0.318]][this.model] || [0, 0, 0];
+      // (own-variant exports: the cameras are already relative to this variant's car, no shift)
+      const d = this.S.schema === 'oemu.carscene/1' ? [0, 0, 0] : ([[0, 0, 0], [0.253, 0, -0.32], [0.304, 0, -0.318]][this.model] || [0, 0, 0]);
       world = mul(mul(this.carWorld, translate(d[0], d[1], d[2])), it.cam);
       fov = it.fov || fov; ring = false;
     } else if (this.view === 'side' || this.view === 'top') {
@@ -284,7 +301,7 @@ export class CarRenderer {
         this.requestRender();
       };
       img.onerror = () => { out.pending = false; };
-      img.src = BASE + t.file;
+      img.src = this.base + t.file;
     } else if (t && t.kind === 'cube' && wantCube) out = this.blackCube;   // stock export has no cube images
     this.tex[ref] = out;
     return out;

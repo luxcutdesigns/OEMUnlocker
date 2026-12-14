@@ -32,6 +32,7 @@ public final class Boot {
         Log.info("boot: " + Mark.BY + " " + Mark.MARK);
         try { if (Features.ds1App()) Ds1Setup.register(); } catch (Throwable t) { Log.error("boot: DS1 Setup MMI lines", t); }
         try { if (Features.touchpad() || Features.buttons()) TouchSetup.register(); } catch (Throwable t) { Log.error("boot: touch pad Setup MMI line", t); }
+        try { if (Features.carlookInSetup()) com.realslow7.oemunlocker.car.CarLookSetup.register(); } catch (Throwable t) { Log.error("boot: Customize Car Setup MMI line", t); }   // v109 public
         try { if (Features.ds1App()) Ds1Menu.register(); } catch (Throwable t) { Log.error("boot: DS1 MENU entry", t); }
         try { if (Features.pages()) com.realslow7.oemunlocker.pages.Engine.register(); } catch (Throwable t) { Log.error("boot: custom pages", t); }   // after our own lines
     }

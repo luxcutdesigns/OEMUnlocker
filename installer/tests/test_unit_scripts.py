@@ -80,6 +80,8 @@ class Sha256Awk(unittest.TestCase):
 
 def strip_awk(text):
     """shell text without the single-quoted awk programs"""
+    # one-line double-quoted shell strings first: an apostrophe in a message ("unit's") must not pair with an awk quote
+    text = re.sub(r'"[^"\n]*"', '""', text)
     return re.sub(r"'[^']*'", "''", text, flags=re.S)
 
 

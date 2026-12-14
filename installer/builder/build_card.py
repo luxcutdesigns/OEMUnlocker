@@ -305,7 +305,8 @@ def _collect_items(plan, fw, plan_dir, work, unit_files):
             raise BuildError(f"{kind} change(s) {', '.join(c['id'] for c in group)}: {e}")
         for it in made:
             items.append({"file": it["file"], "target": it["target"], "mode": str(it.get("mode") or "644"),
-                          "lsdjar": bool(it.get("lsdjar")), "change_ids": list(it.get("change_ids") or [])})
+                          "lsdjar": bool(it.get("lsdjar")), "change_ids": list(it.get("change_ids") or []),
+                          "bootsplash": bool(it.get("bootsplash")) and kind == "startup"})
     if (plan.get("options") or {}).get("green_menu", True):
         gm = os.path.join(work, "_green_menu")
         p = os.path.join(gm, "oemunlocker.esd")
@@ -357,10 +358,82 @@ def add_ds1_wifi(items, work, ssid, password):
     return items + [{"file": p, "target": DS1_CONF, "mode": "644", "lsdjar": False, "change_ids": []}]
 
 
+# ---- card files (kind card_file, PLAN_OPS.md section 14): plain files on the CARD the DS1 page reads at runtime ----
+# Ds1Prefs.presetDir: <card>/DS1_presets on the card the DS1 logs go to (LOG_DIR, default /fs/sdb0), else the other
+# slot; Ds1Files.cardDirs: /fs/sda0 and /fs/sdb0 <card>/OEMUnlocker/gauge_styles. So they work with this card left in
+# either slot. Never installed on the unit, not in plan.txt, not in a plan-only (virtual unit) build.
+CARD_FILE_RE = re.compile(r"^(DS1_presets/((gauges|custom)_preset[1-5]|cockpit|cockpit_[A-Za-z0-9_-]{1,60})[.]txt"
+                          r"|OEMUnlocker/gauge_styles/[A-Za-z0-9][A-Za-z0-9_-]{0,58}[.]json)$")
+CARD_FILE_MAX = {"DS1_presets/": 6000, "OEMUnlocker/gauge_styles/": 4000}   # Ds1Prefs.cockpitSave / styleList limits
+
+
+def card_files(plan):
+    """[(card path, LF bytes, change id)] of the plan's card_file changes. The OEMUnlocker/ folder is this card's own
+    package folder (FAT is case-insensitive: /fs/sdX0/OEMUnlocker = oemunlocker), so it is written under CARD_DIR."""
+    out, seen = [], {}
+    for c in plan.get("changes") or []:
+        if c.get("kind") != "card_file":
+            continue
+        for f in (c.get("inputs") or {}).get("files") or []:
+            path, text = f.get("path"), f.get("text")
+            if not isinstance(path, str) or not CARD_FILE_RE.match(path) or not isinstance(text, str):
+                raise BuildError(f"card_file {c['id']}: bad card path {path!r}")
+            data = text.replace("\r\n", "\n").replace("\r", "\n").encode("utf-8")
+            lim = next(v for k, v in CARD_FILE_MAX.items() if path.startswith(k))
+            if len(data) > lim:
+                raise BuildError(f"card_file {c['id']}: {path} is {len(data)} bytes; the DS1 page reads at most {lim}")
+            if find_vins(data.decode("utf-8")):
+                raise BuildError(f"card_file {c['id']}: VIN-like string in {path}")
+            key = path.lower()
+            if key in seen:
+                raise BuildError(f"card file {path} twice ({seen[key]}, {c['id']})")
+            seen[key] = c["id"]
+            out.append((path, data, c["id"]))
+    return out
+
+
+def card_file_rel(path):
+    """card path -> path in the card folder (OEMUnlocker/... -> CARD_DIR/...)"""
+    head, _, rest = path.partition("/")
+    return (swdl.CARD_DIR + "/" + rest) if head == "OEMUnlocker" else path
+
+
+ADDON_NOTE = swdl.ADDON_NOTE
+
+
+def check_addon(plan):
+    """options.addon (PLAN_OPS.md section 13): the add-on name, or None. An add-on card installs ONLY its own
+    changes on top of what is installed, so it must not carry the parts that belong to a full card."""
+    opts = plan.get("options") or {}
+    name = opts.get("addon")
+    if not name:
+        return None
+    if not oemuplan.ADDON_RE.match(name):
+        raise BuildError(f"options.addon {name!r}: a-z 0-9 _ -, 1-32 characters")
+    if opts.get("migrate_clustermap", True) is not False:
+        raise BuildError("an add-on card needs options.migrate_clustermap = false (no migration on an add-on card)")
+    if opts.get("green_menu", True) is not False:
+        raise BuildError("an add-on card needs options.green_menu = false (the green-menu files belong to the full card)")
+    if opts.get("migrate"):
+        raise BuildError("an add-on card cannot have options.migrate (DEL of old files belongs to the full card)")
+    if opts.get("uninstall_card"):
+        raise BuildError("an add-on card cannot be an uninstall card")
+    jars = [c["id"] for c in plan.get("changes") or [] if c.get("kind") == "jar"]
+    if jars:
+        raise BuildError(f"an add-on card cannot change the Java class path (jar change {', '.join(jars)}); "
+                         "the jar belongs to the full card")
+    return name
+
+
 def plan_ops(plan, fw, items, build_stamp):
     """plan.txt text and [(card src, PC file)] of the payload (PUT files and MIGSTOCK stock copies)."""
-    targets, puts, expects, lsd, copies = set(), [], [], [], []
+    targets, puts, expects, lsd, copies, boot = set(), [], [], [], [], []
     mig = []
+    addon = check_addon(plan)
+    if addon:
+        bad = [it["target"] for it in items if it["lsdjar"] or it["target"] == oemuplan.LSD_SH]
+        if bad:
+            raise BuildError(f"an add-on card cannot change the Java class path (jar / lsd.sh): {', '.join(bad)}")
     if (plan.get("options") or {}).get("migrate_clustermap", True):
         try:
             mig, mig_copies = miglist.standard_ops(fw)
@@ -386,6 +459,10 @@ def plan_ops(plan, fw, items, build_stamp):
         copies.append((src, it["file"]))
         if it["lsdjar"]:
             lsd.append(("LSDJAR", t))
+        if it.get("bootsplash"):              # startup kind: also the boot copy the car really plays (PLAN_OPS.md 15)
+            boot.append(("BOOTSPLASH", t))
+    if len(boot) > 1:
+        raise BuildError("more than one startup animation asks for the boot copy (one startup change per card)")
     dels = []
     migrate = (plan.get("options") or {}).get("migrate") or []
     stock = fw.stock_files() if migrate else set()
@@ -402,7 +479,7 @@ def plan_ops(plan, fw, items, build_stamp):
         targets.add(p)
         dels.append(("DEL", p))
     lines = [("OEMU", "card/1"), ("MARK", MARK), ("TRAIN", plan["train"]), ("PLAN", plan["checksum"]),
-             ("BUILD", build_stamp)] + mig + expects + dels + puts + lsd
+             ("BUILD", build_stamp)] + ([("ADDON", addon)] if addon else []) + mig + expects + dels + puts + boot + lsd
     try:
         text = oemuplan.render_card_plan(lines)
     except PlanError as e:
@@ -420,17 +497,22 @@ def load_plan(plan):
 
 
 def build(plan, out_dir, fw_dir=None, prev_version=None, profile=None, plan_only=False, now=None,
-          plan_dir=None, unit_dir=None, log=None, ds1_ssid=None, ds1_password=None, registry=REGISTRY):
+          plan_dir=None, unit_dir=None, log=None, ds1_ssid=None, ds1_password=None, registry=REGISTRY,
+          note=None):
     """Build a card (or with plan_only just plan.txt + payload) into out_dir. Returns out_dir.
     ds1_ssid / ds1_password: the user's own DS1 Wi-Fi, only for that user's card. They are not in plan.json and
     never in a plan_only build (the virtual unit), the README, logs or console output."""
     log = log or (lambda m: None)
+    if note is not None:                       # one README line ("V2: one-pass install fix"); printable ASCII only
+        note = "".join(ch for ch in str(note) if " " <= ch <= "~").strip()[:80] or None
     plan, pdir = load_plan(plan)
     plan_dir = plan_dir or pdir
     if isinstance(profile, (str, os.PathLike)):
         with open(profile, encoding="utf-8") as f:
             profile = json.load(f)
     check_plan(plan)
+    check_addon(plan)
+    cfiles = card_files(plan)                  # card_file changes: checked before anything is written
     car = car_facts(plan, profile)
     opts = plan.get("options") or {}
     out_dir = os.path.abspath(out_dir)
@@ -494,8 +576,14 @@ def build(plan, out_dir, fw_dir=None, prev_version=None, profile=None, plan_only
         _write(os.path.join(out_dir, "Swdlautorun.txt" if autorun else "_Swdlautorun.txt"), b"")
         rows = [(c["id"], c["title"], c["kind"]) + change_status(c, reg) for c in plan["changes"]]
         wifi = ds1_ssid is not None or ds1_password is not None
-        _write(os.path.join(out_dir, "README_OEMUnlocker.txt"),
-               _lf(swdl.readme(plan, version, build_stamp, rows, wifi), "README"))
+        readme = swdl.readme(plan, version, build_stamp, rows, wifi, note)
+        if cfiles:                             # PLAN_OPS.md section 14: plain files on this card, not on the unit
+            readme += ("\nFILES FOR THE DS1 PAGE ON THIS CARD (not installed on the unit; the DS1 page reads them\n"
+                       "from the card in either SD slot, so leave the card in the car or copy them to your logging card)\n"
+                       + "".join(f"- {p}\n" for p, _, _ in cfiles))
+        _write(os.path.join(out_dir, "README_OEMUnlocker.txt"), _lf(readme, "README"))
+        for p, data, _ in cfiles:
+            _write(os.path.join(out_dir, *card_file_rel(p).split("/")), data)
         _write(os.path.join(out_dir, "Custom", "GreenMenu", "oemunlocker.esd"), _lf(swdl.card_esd(), "esd"))
         os.makedirs(os.path.join(out_dir, "DS1_logs"), exist_ok=True)
         os.makedirs(os.path.join(card, "logs"), exist_ok=True)
@@ -503,7 +591,8 @@ def build(plan, out_dir, fw_dir=None, prev_version=None, profile=None, plan_only
             _write(os.path.join(out_dir, "DEBUG_LOGS.txt"), "trace logs on for this card\n")
         if opts.get("uninstall_card"):
             _write(os.path.join(card, "UNINSTALL.txt"), "this card uninstalls OEMUnlocker\n")
-        log(f"card: {out_dir}  Version {version}  {len(copies)} payload file(s)")
+        log(f"card: {out_dir}  Version {version}  {len(copies)} payload file(s)"
+            + (f", {len(cfiles)} card file(s) for the DS1 page" if cfiles else ""))
         if wifi:
             log("Wi-Fi: set")
         return out_dir
@@ -520,6 +609,7 @@ def main(argv=None):
     ap.add_argument("--profile")
     ap.add_argument("--plan-only", action="store_true")
     ap.add_argument("--unit-dir", help="on-car installer files (default installer/unit)")
+    ap.add_argument("--card-note", help="one line for the README (e.g. 'V2: one-pass install fix')")
     ap.add_argument("--ds1-ssid", help="your own DS1 hotspot name (this card only)")
     ap.add_argument("--ds1-password", help="your own DS1 hotspot password (this card only); '-' = read one line "
                                            "from stdin")
@@ -529,7 +619,7 @@ def main(argv=None):
     try:
         build(a.plan, a.out, fw_dir=a.fw_dir, prev_version=a.prev_version, profile=a.profile,
               plan_only=a.plan_only, unit_dir=a.unit_dir, log=print, ds1_ssid=a.ds1_ssid,
-              ds1_password=a.ds1_password)
+              ds1_password=a.ds1_password, note=a.card_note)
     except (BuildError, FileNotFoundError, PlanError) as e:
         print(f"BUILD REFUSED: {e}", file=sys.stderr)
         return 2

@@ -2,14 +2,15 @@
 // App shell: splash, setup wizard, tabs, and the mount points of the parts.
 //   Emulator  web/js/emu/emulator.js   export async function mount(host, ctx)   (+ edit mode: web/js/emu/edit.js)
 //   Car       web/js/car/car_panel.js  export async function mount(host, ctx)
-//   Pages     mods.js, export.js, patchers.js, about.js  (each: export function mount(host, ctx))
+//   Pages     mods.js, startup/editor.js, export.js, patchers.js, about.js  (each: export function mount(host, ctx))
+//   Cockpit   cockpit/designer.js (Cockpit tab: the website gauge + cockpit designer) + cockpit/preview.js (emulator cockpit)
 // ctx = the state module (S, on, emit, api, addChange, upsertChange, vuUrl, hwBadge, ...).
 import * as ctx from './state.js';
 import { S, api, emit, on } from './state.js';
 import { openWizard } from './wizard.js';
 
 const $ = (id) => document.getElementById(id);
-const PANES = { emulator: '', edit: '', mods: 'side-wide', export: 'side-wide', patchers: 'side-full', setup: 'side-full', about: 'side-full' };
+const PANES = { emulator: '', edit: '', mods: 'side-wide', startup: 'side-full', cockpit: 'side-full', export: 'side-wide', patchers: 'side-full', setup: 'side-full', about: 'side-full' };
 
 function setTab(tab) {
   S.tab = tab;
@@ -36,8 +37,9 @@ let toastT = null;
 on('toast', (t) => { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2600); });
 on('goto', (g) => setTab(g.tab));
 on('profile', (p) => {
-  $('car-btn').textContent = `${p.model || '?'} ${p.year || ''} · ${p.train.replace('MHI2_', '')}`;
-  $('car-btn').title = `${p.vin} - click to switch car`;
+  const style = p.body_style && p.body_style !== 'allroad' ? ` ${p.body_style}` : '';
+  $('car-btn').textContent = `${p.model || '?'}${style} ${p.year || ''}${p.body ? ` (${p.body})` : ''} · ${p.train.replace('MHI2_', '')}`;
+  $('car-btn').title = `${p.vin} - click to switch car or edit its setup`;
 });
 on('changes', ({ changes }) => {
   const n = changes.filter((c) => c.checked && !c.excluded).length;
@@ -50,11 +52,11 @@ function drawCarPane() {
   const p = S.profile; if (!p) return;
   const yes = (b) => (b ? 'yes' : 'no'), esc = ctx.esc;
   const active = S.changes.filter((c) => c.checked && !c.excluded);
-  $('pane-emulator').innerHTML = `<h2>${esc(p.model)} ${esc(p.year || '')} <span class="hint">${esc(p.body || '')}</span></h2>
+  $('pane-emulator').innerHTML = `<h2>${esc(p.model)} ${esc(p.body_style && p.body_style !== 'allroad' ? p.body_style : '')} ${esc(p.year || '')} <span class="hint">${esc(p.body || '')}</span></h2>
     <div class="form-grid"><span>MMI version</span><span>${esc(p.train)}</span>
       <span>Audi connect</span><span>${yes(p.audi_connect)}</span><span>Smartphone interface</span><span>${yes(p.smartphone_interface)}</span>
       <span>Head-up display</span><span>${yes(p.hud)}</span><span>Heated wheel</span><span>${yes(p.heated_wheel)}</span>
-      <span>Air suspension</span><span>${yes(p.air_suspension)}</span></div>
+      <span>Air suspension</span><span>${yes(p.air_suspension)}</span><span>Auxiliary heating</span><span>${yes(p.aux_heating)}</span></div>
     <p><button id="pe-edit">Change car setup</button></p>
     <h3>In the preview (${active.length})</h3>
     ${active.length ? active.map((c) => `<div class="chg" style="grid-template-columns:1fr auto"><span class="t">${esc(c.title)}</span>${ctx.hwBadge(c.hw)}</div>`).join('')
@@ -134,6 +136,8 @@ async function start() {
   // the parts mount once; they react to 'profile' / 'changes' / 'editmode'
   await Promise.all([
     mountPart('./mods.js', $('pane-mods'), 'Available mods'),
+    mountPart('./startup/editor.js', $('pane-startup'), 'Startup editor'),
+    mountPart('./cockpit/designer.js', $('pane-cockpit'), 'Cockpit designer'),
     mountPart('./export.js', $('pane-export'), 'Export'),
     mountPart('./patchers.js', $('pane-patchers'), 'Patchers'),
     mountPart('./about.js', $('pane-about'), 'About'),
@@ -141,6 +145,7 @@ async function start() {
   ]);
   mountPart('./emu/emulator.js', $('emu-host'), 'Emulator');
   mountPart('./car/car_panel.js', $('car-host'), 'Car editor');
+  mountPart('./cockpit/preview.js', $('ck-host'), 'Cockpit preview');
   setTab('emulator');
 
   if (new URLSearchParams(location.search).has('nosplash')) $('splash').remove();   // headless preview shots

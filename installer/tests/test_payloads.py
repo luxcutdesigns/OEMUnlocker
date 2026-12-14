@@ -295,6 +295,79 @@ def test_carlook_other_trains():
         assert len(rb(r[0]["file"])) == len(rb(fw(train).path(carlook.TARGET)))
 
 
+MENU = {"groups": [
+    {"name": "Paint", "recipe": "paint", "choices": [{"name": "Tango Red", "params": {"rgb": [178, 10, 10]}},
+                                                     {"name": "Ara Blue", "params": {"rgb": [20, 60, 140]}}]},
+    {"name": "Brake calipers", "recipe": "caliper", "choices": [{"name": "Blue", "params": {"rgb": [13, 92, 230]}}]},
+    {"name": "Car angle", "recipe": "angle", "choices": [{"name": "+8", "params": {"deg": 8}}]}]}
+
+
+def _menu_parse(text):
+    """the runtime's view (car/CarLookSetup.parse): {group: (offsets [(o, n)], [(choice, [bytes])])}"""
+    lines = text.splitlines()
+    out, g, size = {}, None, None
+    for ln in lines[1:]:
+        if not ln or ln.startswith("#"):
+            continue
+        if ln.startswith("FILE "):
+            size = int(ln.split()[2])
+        elif ln.startswith("GROUP "):
+            g = ln[6:]; out[g] = ([], [])
+        elif ln.startswith("CHOICE "):
+            out[g][1].append((ln[7:], []))
+        elif ln.startswith("W "):
+            _, o, h = ln.split()
+            c = out[g][1][-1][1]
+            if len(out[g][1]) == 1:
+                out[g][0].append((int(o), len(h) // 2))
+            assert (int(o), len(h) // 2) == out[g][0][len(c)]
+            c.append(bytes.fromhex(h))
+    return size, out
+
+
+def test_carlook_menu():
+    """v109 public: Setup MMI > Customize Car (car/CarLookSetup.java) choice table made from the stock kzb"""
+    menu = ch("carlook", {"recipe": "menu", "params": MENU}, "menu")
+    res = twice("carlook", [CARLOOK[1], menu])                     # the card also paints the car (Tango Red)
+    assert [os.path.basename(r["target"]) for r in res] == ["content.kzb", "carlook_menu.conf"]
+    assert res[1]["change_ids"] == ["menu"] and res[0]["change_ids"] == ["paint", "menu"]
+    stock, card = rb(FW.path(carlook.TARGET)), rb(res[0]["file"])
+    text = rb(res[1]["file"]).decode("ascii")
+    from payloads._common import MARK
+    assert text.startswith(MARK + "\n") and len(text) < 256 * 1024
+    size, groups = _menu_parse(text)
+    assert size == len(card) == len(stock)
+    assert list(groups) == ["Paint", "Brake calipers", "Car angle"]
+    paint = [n for n, _ in groups["Paint"][1]]
+    assert paint == ["Factory", "As exported", "Ara Blue"], paint      # Tango Red = what the card has: shown once
+    assert [n for n, _ in groups["Brake calipers"][1]] == ["Factory", "Blue"]
+    # every choice: writing it on the card's file and reading back finds exactly that choice; Factory = stock bytes
+    for g, (offs, choices) in groups.items():
+        for name, bs in choices:
+            buf = bytearray(card)
+            for (o, n), b in zip(offs, bs):
+                buf[o:o + n] = b
+            hits = [cn for cn, cb in choices if all(buf[o:o + n] == x for (o, n), x in zip(offs, cb))]
+            assert hits == [name], (g, name, hits)
+        fac = dict(choices)["Factory"]
+        assert all(stock[o:o + n] == b for (o, n), b in zip(offs, fac))
+    # menu alone: the kzb stays stock, still a PUT target (uninstall restores it after the car wrote choices)
+    only = run("carlook", [menu])
+    assert rb(only[0]["file"]) == stock and len(only) == 2
+    m = maker("carlook")
+    raises(lambda: m([ch("carlook", {"recipe": "menu", "params": {"groups": []}})], ctx()), contains="1..")
+    raises(lambda: m([ch("carlook", {"recipe": "menu", "params": {"groups": [
+        {"name": "P", "recipe": "kzb_png", "choices": []}]}})], ctx()), contains="recipe must be")
+    raises(lambda: m([ch("carlook", {"recipe": "menu", "params": {"groups": [
+        {"name": "P", "recipe": "paint", "choices": [{"name": "Factory", "params": {"rgb": [1, 2, 3]}}]}]}})], ctx()),
+           contains="twice")
+    raises(lambda: m([ch("carlook", {"recipe": "menu", "params": {"groups": [
+        {"name": "A", "recipe": "paint", "choices": [{"name": "x", "params": {"rgb": [1, 2, 3]}}]},
+        {"name": "B", "recipe": "paint", "choices": [{"name": "y", "params": {"rgb": [3, 2, 1]}}]}]}})], ctx()),
+           contains="same place")
+    raises(lambda: m([menu, ch("carlook", {"recipe": "menu", "params": MENU}, "menu2")], ctx()), contains="more than one menu")
+
+
 # ---------------------------------------------------------------------------------------------------- font
 def test_font():
     from payloads import font

@@ -37,7 +37,7 @@ class Ctx:
         return p if os.path.isabs(p) else os.path.join(self.plan_dir, p)
 
 
-KINDS = ("text", "picture", "carlook", "jar", "config", "file", "font")
+KINDS = ("text", "picture", "carlook", "jar", "config", "file", "font", "startup")
 
 
 def maker(kind):

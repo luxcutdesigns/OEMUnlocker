@@ -215,7 +215,10 @@ def unit_menu_scripts():
             for label, _, umode, stem in MENU}
 
 
-def readme(plan, version, build, change_rows, wifi=False):
+ADDON_NOTE = "Add-on card: installs only these changes and keeps everything else OEMUnlocker installed on the car."
+
+
+def readme(plan, version, build, change_rows, wifi=False, note=None):
     """change_rows = [(id, title, kind, hw_status, where the status comes from)]. wifi: the card holds the
     owner's DS1 Wi-Fi (never the values here)."""
     opts = plan.get("options") or {}
@@ -229,6 +232,11 @@ def readme(plan, version, build, change_rows, wifi=False):
         f"Firmware train: {plan['train']}",
         f"Car: {car['model']} {car['year']} ({car['body']}{', ' + car['mu'] if car.get('mu') else ''})",
         f"Auto-run on insert: {'ON' if opts.get('autorun', True) else 'OFF'}",
+    ] + ([f"Card: {note}"] if note else []) + ([
+        "",
+        ADDON_NOTE,
+        f"(add-on '{opts['addon']}'; PLAN_OPS.md section 13. Uninstall with this card still removes ALL of OEMUnlocker.)",
+    ] if opts.get("addon") else []) + [
         "",
         "WHAT THIS CARD CHANGES",
         "----------------------",
@@ -258,7 +266,11 @@ def readme(plan, version, build, change_rows, wifi=False):
         "2. Software update: MENU > Setup MMI > Software update > Update > pick the SD card > OEMUnlocker.",
         "3. Green engineering menu: OEMUnlocker > Install (after a first install, or with a toolbox that shows",
         "   Custom/GreenMenu/oemunlocker.esd).",
-        "Wait for the unit to restart. The log is on the card in oemunlocker/logs/ (install_<n>.txt).",
+        "Everything installs in ONE run. The mod starts with the next MMI start: after an auto-run or software-update",
+        "install the unit restarts by itself about 75 s after the update screen ends (the stock 'reset with",
+        "persistence'). Keep the engine running until it has restarted. A file NORESTART.txt in oemunlocker/ turns",
+        "that off; then hold the MMI power button about 10 s yourself. After a green-menu install, restart it yourself.",
+        "The logs are on the card in oemunlocker/logs/ (install_<n>.txt, final_trace.txt, final_last.txt).",
         "Every original file is backed up on the unit and on the card (oemunlocker/backup/). Keep that card.",
         "",
         "HOW TO UNINSTALL",

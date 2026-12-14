@@ -24,6 +24,8 @@ LSD = op.LSD_SH
 ANCHOR = op.LSD_ANCHOR
 LAUNCH = op.LSD_LAUNCH
 RUNTIME_STATE = op.RUNTIME_STATE
+SPLASH_DIR = op.SPLASH_DIR.rstrip("/")
+BOOTP = op.BOOT_SPLASH                    # the startup animation's boot copy (PLAN_OPS.md section 15)
 
 
 class Fail(Exception):
@@ -34,10 +36,14 @@ class Stop(Exception):
     """OEMU_FAIL_AT=K<n>: simulated power loss."""
 
 
-def make_virtual_unit(fw_app_root, dest_root, files=None, train=None):
+def make_virtual_unit(fw_app_root, dest_root, files=None, train=None, boot_splash=None):
     """Fresh virtual unit at dest_root from a firmware profile's /mnt/app (FwProfile.app_root, or a folder that
     holds mnt/app). files = unit paths to copy (default: all). Writes version.txt when train is known (argument,
-    or the profile.json next to the profile's unit/ folder)."""
+    or the profile.json next to the profile's unit/ folder).
+    boot_splash: the boot copy /mnt/persist/var/splash.canim the display manager plays (PLAN_OPS.md section 15), as
+    a stock .canim name of the splashscreen folder (the one the car's coding / model uses, e.g. carmodels startup),
+    False = none. Default: the first splashscreen .canim in files (the planner's default target is the car model's
+    own animation), else AudiMIBHigh_SUA_Generic.canim when the whole /mnt/app is copied."""
     src = fw_app_root
     if os.path.isdir(os.path.join(src, "mnt", "app")):
         src = os.path.join(src, "mnt", "app")
@@ -61,12 +67,25 @@ def make_virtual_unit(fw_app_root, dest_root, files=None, train=None):
             d = os.path.join(app, *rel.split("/"))
             os.makedirs(os.path.dirname(d), exist_ok=True)
             shutil.copy2(os.path.join(src, *rel.split("/")), d)
+    if boot_splash is None:
+        names = [f[len(SPLASH_DIR) + 1:] for f in (files or []) if f.startswith(SPLASH_DIR + "/")
+                 and op.SPLASH_NAME_RE.match(f[len(SPLASH_DIR) + 1:])]
+        boot_splash = names[0] if names else ("AudiMIBHigh_SUA_Generic.canim" if files is None else False)
+    if boot_splash:
+        bs = os.path.join(src, *SPLASH_DIR[len("/mnt/app/"):].split("/"), boot_splash)
+        if os.path.isfile(bs):
+            pd = os.path.join(dest_root, *BOOTP.lstrip("/").split("/")[:-1])
+            os.makedirs(pd, exist_ok=True)
+            shutil.copyfile(bs, os.path.join(pd, BOOTP.rsplit("/", 1)[1]))
     if train:
         vd = os.path.join(dest_root, "net", "rcc", "dev", "shmem")
         os.makedirs(vd)
         with open(os.path.join(vd, "version.txt"), "w", newline="\n") as f:
             f.write(f"Current train = '{train}'\n")
     return dest_root
+
+
+NL = chr(10)
 
 
 class Run:
@@ -82,12 +101,22 @@ class Run:
         self.idx = os.path.join(self.st, "backup.idx")
         self.jr = os.path.join(self.st, "journal")
         self.inst = os.path.join(self.st, "installed.txt")
+        self.ap = os.path.join(self.st, "addon_prev")          # add-on run: current files of targets in backup.idx
+        self.pidx = os.path.join(self.st, "addon_prev.idx")
+        self.addons = os.path.join(self.st, "addons")
+        self.addon = None                                       # ADDON name (PLAN_OPS.md section 13)
+        self.idx_n = 0
         self.rt = self.u(RUNTIME_STATE)
         self.lines = []
         self.log_path = None
         self.dbg = None
         self.mig_incomplete = False
+        self.mig_seen = False          # any MIG op of this run found a trace of the old mod (install.sh MIG_SEEN)
         self.archived = set()
+        self.bsd = os.path.join(self.st, "bootsplash")          # boot copy state (PLAN_OPS.md section 15)
+        self.bsi = os.path.join(self.st, "bootsplash.txt")
+        self.boot = None                                        # (target, card src, size) of the plan's BOOTSPLASH
+        self.bs_do, self.bs_match, self.bs_why = None, "-", ""
 
     # ---- paths and logs
     def u(self, p):
@@ -95,6 +124,9 @@ class Run:
 
     def b(self, p):
         return os.path.join(self.bk, *p.lstrip("/").split("/"))
+
+    def a(self, p):
+        return os.path.join(self.ap, *p.lstrip("/").split("/"))
 
     def c(self, p):
         return os.path.join(self.od, "backup", *p.lstrip("/").split("/"))
@@ -193,6 +225,96 @@ class Run:
             self.rm(self.u(p))
             self.log(f"removed {p}")
 
+    def drop_backup(self, p):
+        """Unit backup copy of p gone, and the backup/ folders left empty (install.sh drop_backup)."""
+        self.rm(self.b(p))
+        d = os.path.dirname(self.b(p))
+        while os.path.normcase(d) != os.path.normcase(self.bk):
+            try:
+                os.rmdir(d)
+            except OSError:
+                break
+            d = os.path.dirname(d)
+
+    def addon_undo(self, n):
+        """Undo an add-on run (PLAN_OPS.md section 13), never the earlier install. False = incomplete."""
+        if not os.path.isdir(self.st):
+            return True
+        ok = True
+        prev = []
+        if os.path.isfile(self.pidx):
+            with open(self.pidx, newline="") as f:
+                prev = [tuple(l.split("\t")) for l in f.read().split("\n") if l]
+        for k, p, s in prev:
+            self.rm(self.u(p) + ".oemu_tmp")
+            try:
+                if k == "PREV":
+                    if not os.path.isfile(self.a(p)):
+                        raise Fail(f"add-on copy missing: {p}")
+                    self.copy_checked(self.a(p), self.u(p), int(s))
+                    self.log(f"put back {p}")
+                elif k == "PREVABSENT":
+                    self.rm(self.u(p))
+                    self.log(f"removed {p}")
+            except (Fail, OSError) as e:
+                self.log(f"UNDO ERROR: {e}")
+                ok = False
+        entries = self.read_idx()
+        tail = list(reversed(entries[n:]))
+        dropf = []
+        for k, p, s in tail:
+            if k != "DIR":
+                try:
+                    self.restore_entry(k, p, s)
+                    if k == "FILE":
+                        dropf.append(p)
+                except (Fail, OSError) as e:
+                    self.log(f"UNDO ERROR: {e}")
+                    ok = False
+        keepd = []
+        for k, p, s in tail:
+            if k == "DIR" and os.path.isdir(self.u(p)):
+                try:
+                    os.rmdir(self.u(p))
+                    self.log(f"removed folder {p}")
+                except OSError:
+                    self.log(f"folder left (not empty): {p}")
+                    keepd.insert(0, (k, p, s))
+        if not ok:
+            return False
+        if os.path.isfile(self.idx):
+            with open(self.idx + ".oemu_tmp", "w", newline="\n") as f:
+                for k, p, s in entries[:n] + keepd:
+                    f.write(f"{k}\t{p}\t{s}\n")
+            os.replace(self.idx + ".oemu_tmp", self.idx)
+        for p in dropf:
+            self.drop_backup(p)
+        if os.path.isdir(self.ap):
+            shutil.rmtree(self.ap)
+        self.rm(self.pidx)
+        self.rm(self.jr)
+        if os.path.isdir(self.addons):
+            try:
+                os.rmdir(self.addons)
+            except OSError:
+                pass
+        if not self.read_idx() and not os.path.isfile(self.inst) and not os.path.isdir(self.addons) \
+                and not os.path.isfile(self.bsi):
+            shutil.rmtree(self.st)
+            self.log("nothing installed is left: removed /mnt/app/oemunlocker")
+        return True
+
+    def undo_journal(self):
+        """Undo an interrupted run as its journal says ("addon <n>" = add-on undo, else UNDO ALL)."""
+        with open(self.jr, newline="") as f:
+            w = f.read().split()
+        if w and w[0] == "addon":
+            if len(w) > 1 and w[1].isdigit() and w[1].isascii():
+                self.log("journal: an add-on run was interrupted, undoing only the add-on")
+                return self.addon_undo(int(w[1]))
+            self.log("journal: bad add-on line count, undoing all")
+        return self.undo_all()
+
     def undo_all(self):
         if not os.path.isdir(self.st):
             return True
@@ -212,6 +334,10 @@ class Run:
                     self.log(f"removed folder {p}")
                 except OSError:
                     self.log(f"folder left (not empty): {p}")
+        err = self.bs_restore()
+        if err:
+            self.log(f"UNDO ERROR: {err}")
+            ok = False
         if ok:
             shutil.rmtree(self.st)
         return ok
@@ -234,7 +360,9 @@ class Run:
             raise Fail(f"plan.txt invalid: {e}")
         self.header, self.ops = header, ops
         self.targets = op.plan_targets(ops)
+        self.addon = op.addon_name(ops)
         self.lsd_ents = [l[1][len("/mnt/app"):] for l in ops if l[0] == "LSDJAR"]
+        self.boot = op.boot_splash(ops)
 
     def preflight(self):
         if not os.path.isfile(self.plan):
@@ -280,7 +408,13 @@ class Run:
                 sz = self.size(self.u(p))
                 if sz is not None:
                     need_k += sz // 1024 + 1
+            elif self.addon:                      # add-on: the current file is kept in addon_prev/
+                sz = self.size(self.u(p))
+                if sz is not None:
+                    need_k += sz // 1024 + 1
         need_k += maxput // 1024 + 1
+        if self.boot:
+            need_k += self.boot[2] // 512 + 1026
         try:
             free_k = shutil.disk_usage(self.u("/mnt/app")).free // 1024
             self.log(f"free space {free_k} KB, need {need_k} KB")
@@ -292,6 +426,7 @@ class Run:
     # ---- P2 migration (PLAN_OPS.md section 9)
     def mig_inc(self, p, why):
         self.mig_incomplete = True
+        self.mig_seen = True
         self.log(f"MIGRATE_INCOMPLETE {p} {why}")
 
     def ours(self, p):
@@ -342,6 +477,7 @@ class Run:
         if not self.archive(p):
             self.mig_inc(p, "archive copy failed")
             return False
+        self.mig_seen = True
         return True
 
     def mig_del(self, p):
@@ -419,25 +555,32 @@ class Run:
         self.log(f"migrate: lsd.sh without {name} ({d} lines)")
 
     def mig_stock(self, p, src, size):
+        """Stock file back (PLAN_OPS.md 9). Skipped when done before (migrated.txt), and when the unit file has the
+        stock size and this run found no trace of the old mod (clean car: no 53 MB copies). One copy, mode kept."""
         if not os.path.isfile(self.u(p)):
             return
         mt = os.path.join(self.st, "migrated.txt")
         if os.path.isfile(mt):
             with open(mt, newline="") as f:
-                if p in f.read().split("\n"):
+                if p in f.read().split(NL):
                     return
+        if self.size(self.u(p)) == int(size) and not self.mig_seen:
+            with open(mt, "a", newline=NL) as f:
+                f.write(p + NL)
+            self.log(f"migrate: {p} has the stock size and no old mod was found: left as it is")
+            return
         if not self.mig_prep(p):
             return
         tmp = self.u(p) + ".oemu_tmp"
         self.rm(tmp)
-        shutil.copy2(self.u(p), tmp)
         shutil.copyfile(os.path.join(self.od, *src.split("/")), tmp)
+        shutil.copymode(self.u(p), tmp)
         if self.size(tmp) != int(size):
             self.rm(tmp)
             return self.mig_inc(p, "short copy")
         os.replace(tmp, self.u(p))
-        with open(mt, "a", newline="\n") as f:
-            f.write(p + "\n")
+        with open(mt, "a", newline=NL) as f:
+            f.write(p + NL)
         self.log(f"migrate: stock {p}")
 
     def run_mig(self):
@@ -503,16 +646,38 @@ class Run:
                     sz = self.size(self.u(p))
                     os.makedirs(os.path.dirname(self.b(p)), exist_ok=True)
                     self.copy_checked(self.u(p), self.b(p), sz)
-                    self.card_copy(p, sz)
-                    self.idx_add("FILE", p, sz)
+                    try:
+                        self.card_copy(p, sz)
+                        self.idx_add("FILE", p, sz)
+                    except (Fail, OSError):
+                        self.drop_backup(p)
+                        raise
                     self.log(f"backed up {p} ({sz} bytes)")
                 else:
                     if os.path.isdir(self.u(p)):
                         raise Fail(f"target is a folder: {p}")
                     self.idx_add("ABSENT", p, 0)
                     self.log(f"new file {p}")
-            elif k == "FILE":
-                self.card_copy(p, int(s))
+            else:
+                if k == "FILE":
+                    self.card_copy(p, int(s))
+                if self.addon:
+                    self.save_prev(p)
+
+    def save_prev(self, p):
+        """Add-on run, target already in backup.idx: keep the unit's current file (PREV) or note it is absent."""
+        if os.path.isdir(self.u(p)):
+            raise Fail(f"target is a folder: {p}")
+        sz = self.size(self.u(p))
+        if sz is not None:
+            os.makedirs(os.path.dirname(self.a(p)), exist_ok=True)
+            self.copy_checked(self.u(p), self.a(p), sz)
+            line = f"PREV\t{p}\t{sz}\n"
+            self.log(f"kept the current {p} ({sz} bytes) for an add-on undo")
+        else:
+            line = f"PREVABSENT\t{p}\t0\n"
+        with open(self.pidx, "a", newline="\n") as f:
+            f.write(line)
 
     def do_lsd(self):
         k, s = self.idx_get(LSD)
@@ -592,8 +757,219 @@ class Run:
                 raise Stop()
 
     def commit(self):
-        self.copy_checked(self.plan, self.inst, self.size(self.plan))
+        if self.addon:
+            os.makedirs(self.addons, exist_ok=True)
+            self.copy_checked(self.plan, os.path.join(self.addons, self.addon + ".txt"), self.size(self.plan))
+            if os.path.isdir(self.ap):
+                shutil.rmtree(self.ap, ignore_errors=True)
+            self.rm(self.pidx)
+        else:
+            self.copy_checked(self.plan, self.inst, self.size(self.plan))
+            if os.path.isdir(self.addons):
+                shutil.rmtree(self.addons)
+                self.log("add-on records removed (this full card now defines the unit)")
         self.rm(self.jr)
+
+    # ---- boot copy of the startup animation (BOOTSPLASH, PLAN_OPS.md section 15; = install.sh bs_*)
+    @staticmethod
+    def same(a, b):
+        if not (os.path.isfile(a) and os.path.isfile(b)) or os.path.getsize(a) != os.path.getsize(b):
+            return False
+        with open(a, "rb") as fa, open(b, "rb") as fb:
+            return fa.read() == fb.read()
+
+    def bs_record(self):
+        if not os.path.isfile(self.bsi):
+            return None
+        with open(self.bsi, newline="") as f:
+            w = f.read().split()
+        return (w + ["", "", ""])[:3]
+
+    def bs_free(self):
+        v = os.environ.get("OEMU_PERSIST_FREE_K", "")
+        if v:
+            return int(v) if v.isdigit() else None
+        try:
+            return shutil.disk_usage(self.u("/mnt/persist")).free // 1024
+        except OSError:
+            return None
+
+    def bs_drop(self):
+        if os.path.isdir(self.bsd):
+            shutil.rmtree(self.bsd)
+        self.rm(self.bsi)
+
+    def bs_put(self, src, size):
+        """-> (0 written | 1 failed | 2 not enough space, why); the boot copy is unchanged unless 0."""
+        need = size // 1024 + 256
+        free = self.bs_free()
+        if free is None:
+            return 2, f"/mnt/persist free space unknown, needs {need} KB"
+        if free < need:
+            return 2, f"/mnt/persist has {free} KB free, needs {need} KB"
+        if self.fail_at == "BS":
+            return 1, "injected failure at BS"
+        bp = self.u(BOOTP)
+        tmp = bp + ".oemu_tmp"
+        self.rm(tmp)
+        rc, why = 0, ""
+        try:
+            shutil.copyfile(src, tmp)
+        except OSError:
+            rc, why = 1, "copy to /mnt/persist failed"
+        if rc == 0 and self.size(tmp) != size:
+            rc, why = 1, f"short copy on /mnt/persist ({self.size(tmp)} bytes, want {size})"
+        if rc == 0 and not self.same(tmp, src):
+            rc, why = 1, "the copy on /mnt/persist differs from its source"
+        if rc == 0:
+            os.replace(tmp, bp)
+        self.rm(tmp)
+        return rc, why
+
+    def bs_show(self):
+        sz = self.size(self.u(BOOTP))
+        self.log(f"  {BOOTP} {sz if sz is not None else 'missing'}")
+
+    def bs_check(self):
+        """Before apply (folder files as they were): bs_do = write | already | skip, bs_match. Writes nothing."""
+        self.bs_do, self.bs_match = None, "-"
+        if not self.boot:
+            return
+        t, src, size = self.boot
+        self.bs_do = "skip"
+        bp = self.u(BOOTP)
+        if not os.path.isfile(bp):
+            self.bs_why = f"no boot copy {BOOTP} on this unit"
+            return
+        if self.same(bp, os.path.join(self.od, *src.split("/"))):
+            self.bs_do = "already"
+            return
+        if os.path.isfile(self.bsi):
+            if any(self.same(bp, os.path.join(self.bsd, n)) for n in ("orig.canim", "wrote.canim", "next.canim")):
+                self.bs_do = "write"
+                self.log("boot copy: is the original or an earlier OEMUnlocker animation: it will be replaced")
+                return
+        cands = []
+        for d in (self.u(SPLASH_DIR), self.b(SPLASH_DIR)):
+            if os.path.isdir(d):
+                cands += [os.path.join(d, n) for n in sorted(os.listdir(d)) if n.endswith(".canim")]
+        for c in cands:
+            if self.same(bp, c):
+                self.bs_do, self.bs_match = "write", SPLASH_DIR + "/" + os.path.basename(c)
+                self.log(f"boot copy: is the unit's {self.bs_match}: it will be replaced")
+                return
+        self.bs_why = "it is not a startup animation of this unit (a third-party or toolbox startup screen?)"
+
+    def bs_write(self):
+        t, src, size = self.boot
+        bp = self.u(BOOTP)
+        new = False
+        if not os.path.isfile(self.bsi):
+            s = self.size(bp)
+            try:
+                os.makedirs(self.bsd, exist_ok=True)
+                self.copy_checked(bp, os.path.join(self.bsd, "orig.canim"), s)
+                cc = self.c(BOOTP)
+                if not self.same(os.path.join(self.bsd, "orig.canim"), cc):
+                    os.makedirs(os.path.dirname(cc), exist_ok=True)
+                    self.copy_checked(os.path.join(self.bsd, "orig.canim"), cc, s)
+                with open(self.bsi + ".oemu_tmp", "w", newline="\n") as f:
+                    f.write(f"BOOT\t{s}\t{self.bs_match}\n")
+                os.replace(self.bsi + ".oemu_tmp", self.bsi)
+            except (Fail, OSError) as e:
+                self.log(f"boot copy: FAILED (original not kept: {e}): {BOOTP} not changed")
+                self.rm(self.bsi + ".oemu_tmp")
+                self.bs_drop()
+                return
+            new = True
+            self.log(f"boot copy: original kept ({s} bytes, = {self.bs_match}) in /mnt/app/oemunlocker/bootsplash "
+                     f"and on the card (oemunlocker/backup{BOOTP})")
+        nxt = os.path.join(self.bsd, "next.canim")
+        try:
+            self.copy_checked(self.u(t), nxt, size)
+        except (Fail, OSError) as e:
+            self.log(f"boot copy: FAILED ({e}): {BOOTP} not changed")
+            if new:
+                self.bs_drop()
+            return
+        rc, why = self.bs_put(self.u(t), size)
+        if rc == 0:
+            os.replace(nxt, os.path.join(self.bsd, "wrote.canim"))
+            self.log(f"boot copy: WRITTEN {t} -> {BOOTP} ({size} bytes): the car plays it from the next MMI start")
+            return
+        self.rm(nxt)
+        if new:
+            self.bs_drop()
+        what = "SKIPPED, not enough space" if rc == 2 else "FAILED"
+        self.log(f"boot copy: {what} ({why}): {BOOTP} not changed; {t} is installed but the car shows it only "
+                 "after a startup-screen coding change")
+
+    def bs_restore(self):
+        """Original boot copy back. None = done / nothing to do (state dropped), else the error (state kept)."""
+        rec = self.bs_record()
+        if not rec:
+            return None
+        _, s, m = rec
+        src = None
+        for f in (os.path.join(self.bsd, "orig.canim"), self.c(BOOTP)):
+            if src is None and str(self.size(f)) == s:
+                src = f
+        if src is None and m.startswith(SPLASH_DIR + "/") and m.endswith(".canim") and str(self.size(self.u(m))) == s:
+            src = self.u(m)
+            self.log(f"boot copy: original backup missing, using the stock {m} it matched")
+        bp = self.u(BOOTP)
+        if os.path.isfile(bp):
+            if src and self.same(bp, src):
+                self.log(f"boot copy: already the original ({BOOTP})")
+                self.bs_drop()
+                return None
+            if not any(self.same(bp, os.path.join(self.bsd, n)) for n in ("wrote.canim", "next.canim")):
+                self.log("boot copy: changed by something else since OEMUnlocker wrote it: left as it is")
+                self.bs_drop()
+                return None
+        if not src:
+            return "boot copy: no original to put back (backup missing)"
+        rc, why = self.bs_put(src, int(s))
+        if rc == 0:
+            self.log(f"boot copy: original put back ({BOOTP}, {s} bytes)")
+            self.bs_drop()
+            self.bs_show()
+            return None
+        return f"boot copy: original not put back ({why})"
+
+    def bs_after(self):
+        """After the commit of an install; never fails it."""
+        if not self.boot:
+            if not self.addon and os.path.isfile(self.bsi):
+                self.log("boot copy: this card has no startup animation: the original boot copy goes back")
+                err = self.bs_restore()
+                if err:
+                    self.log(f"boot copy: FAILED: {err} (kept for the next run / uninstall)")
+            return
+        t, src, size = self.boot
+        if self.bs_do == "already":
+            self.log(f"boot copy: already this animation ({BOOTP} = {t})")
+            if os.path.isfile(self.bsi):
+                w = os.path.join(self.bsd, "wrote.canim")
+                if not self.same(self.u(t), w):
+                    try:
+                        self.copy_checked(self.u(t), w, size)
+                    except (Fail, OSError):
+                        self.log("boot copy: warning: cannot keep wrote.canim")
+                self.rm(os.path.join(self.bsd, "next.canim"))
+        elif self.bs_do == "skip":
+            self.log(f"boot copy: SKIPPED, {self.bs_why}: {BOOTP} left as it is; {t} is installed but the car shows "
+                     "it only after a startup-screen coding change")
+        elif self.bs_do == "write":
+            self.bs_write()
+        self.bs_show()
+
+    def bs_status(self, t):
+        if self.same(self.u(BOOTP), self.u(t)):
+            self.log(f"MATCH {BOOTP} (= {t})")
+        else:
+            self.log(f"DIFF  {BOOTP} (is '{self.size(self.u(BOOTP))}' bytes, not {t}: the car plays another start "
+                     "screen)")
 
     # ---- modes
     def finish(self, marker, code):
@@ -602,6 +978,12 @@ class Run:
 
     def rollback(self, err):
         self.log(f"FAILED: {err}")
+        if self.addon:
+            if self.addon_undo(self.idx_n):
+                self.log("ROLLED BACK (add-on only; the earlier install is kept)")
+                return self.finish("OEMU_INSTALL_FAILED", 2)
+            self.log("UNDO INCOMPLETE: the journal stays, the next run tries again")
+            return self.finish("OEMU_INSTALL_FAILED", 3)
         if self.undo_all():
             self.log("ROLLED BACK")
             return self.finish("OEMU_INSTALL_FAILED", 2)
@@ -615,25 +997,39 @@ class Run:
             self.log(f"REFUSED: {e}")
             return self.finish("OEMU_INSTALL_REFUSED", 1)
         if os.path.isfile(self.jr):
-            if not self.undo_all():
+            if not self.undo_journal():
                 self.log("undo of the interrupted run is incomplete")
                 return self.finish("OEMU_INSTALL_FAILED", 3)
             self.log("interrupted run undone")
+        self.idx_n = 0
+        if self.addon:
+            self.idx_n = len(self.read_idx())
+            self.log(f"add-on card '{self.addon}': installs only its own changes, keeps what is installed "
+                     f"({self.idx_n} backup.idx lines)")
         try:
             os.makedirs(self.bk, exist_ok=True)
+            if self.addon:
+                if os.path.isdir(self.ap):
+                    shutil.rmtree(self.ap)
+                self.rm(self.pidx)
             with open(self.jr, "w", newline="\n") as f:
-                f.write("install\n")
+                f.write(f"addon\t{self.idx_n}\n" if self.addon else "install\n")
             if not os.path.isfile(self.idx):
                 open(self.idx, "w").close()
-            self.run_mig()
-            self.reconcile()
+            if not self.addon:
+                self.run_mig()
+                self.reconcile()
             self.backup_targets()
+            self.bs_check()
             self.apply_ops()
             self.commit()
         except Stop:
             return 9
         except (Fail, OSError) as e:
             return self.rollback(e)
+        if self.addon:
+            self.log(f"add-on '{self.addon}' installed; the other installed changes were kept")
+        self.bs_after()
         if self.mig_incomplete:
             return self.finish("OEMU_INSTALL_OK_MIGRATE_INCOMPLETE", 0)
         return self.finish("OEMU_INSTALL_OK", 0)
@@ -679,9 +1075,21 @@ class Run:
         self.log("UNDO INCOMPLETE: the journal stays, the next run tries again")
         return self.finish("OEMU_UNINSTALL_FAILED", 3)
 
+    def status_ops(self, rows):
+        for r in rows:
+            if r[0] == "PUT":
+                sz = self.size(self.u(r[2]))
+                self.log(f"{'MATCH' if str(sz) == r[4] else 'DIFF '} {r[2]} ({sz})")
+            elif r[0] == "DEL":
+                self.log(f"{'DIFF ' if os.path.isfile(self.u(r[1])) else 'MATCH'} {r[1]}")
+            elif r[0] == "BOOTSPLASH":
+                self.bs_status(r[1])
+
     def status(self):
+        addons = sorted(n for n in os.listdir(self.addons) if n.endswith(".txt")
+                        and os.path.isfile(os.path.join(self.addons, n))) if os.path.isdir(self.addons) else []
         if not os.path.isfile(self.inst):
-            self.log("not installed")
+            self.log("no full card installed (add-on cards only)" if addons else "not installed")
         else:
             with open(self.inst, newline="") as f:
                 rows = [tuple(r.split("\t")) for r in f.read().split("\n") if r]
@@ -695,6 +1103,8 @@ class Run:
                     self.log(f"{'MATCH' if str(sz) == r[4] else 'DIFF '} {r[2]} ({sz})")
                 elif r[0] == "DEL":
                     self.log(f"{'DIFF ' if os.path.isfile(self.u(r[1])) else 'MATCH'} {r[1]}")
+                elif r[0] == "BOOTSPLASH":
+                    self.bs_status(r[1])
                 elif r[0] == "LSDJAR":
                     line = 'BOOTCLASSPATH="$BOOTCLASSPATH:' + r[1][len("/mnt/app"):] + '"'
                     try:
@@ -703,10 +1113,21 @@ class Run:
                     except OSError:
                         n = 0
                     self.log(f"{'MATCH' if n == 1 else 'DIFF '} lsd.sh has {r[1][len('/mnt/app'):]}")
+        for n in addons:
+            with open(os.path.join(self.addons, n), newline="") as f:
+                rows = [tuple(r.split("\t")) for r in f.read().split("\n") if r]
+            self.log(f"add-on {n[:-4]}:")
+            for r in rows:
+                if r[0] in ("BUILD", "SUM"):
+                    self.log("  " + " ".join(r))
+            self.status_ops(rows[5:])
         if os.path.isfile(self.jr):
             self.log("journal present: a run was interrupted (the next install or uninstall undoes it)")
         for e in self.read_idx():
             self.log("  " + " ".join(e))
+        rec = self.bs_record()
+        if rec:
+            self.log(f"boot copy: OEMUnlocker wrote {BOOTP}; original kept ({rec[1]} bytes, was {rec[2]})")
         return self.finish("OEMU_STATUS_OK", 0)
 
 

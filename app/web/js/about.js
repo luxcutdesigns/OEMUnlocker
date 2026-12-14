@@ -20,6 +20,30 @@ export function mount(host, ctx) {
         ${row(t.hardware_status, 'hardware status table (until then a conservative app fallback)')}
         ${row(t.config_formats, 'unit config formats (until then provisional formats)')}
         ${row(t.fec, 'FEC catalogue')} ${row(t.patchers, 'patchers catalogue')} ${row(t.cockpit, 'own cockpit player')}
+      </ul>
+      <h3>What's new (v109)</h3>
+      <ul class="hint">
+        <li><b>Units switch</b> (US / metric) everywhere on the DS1 page, including the timers: 0-60 mph / 1/4 mile in US,
+          0-100 km/h, 100-200 km/h, 80-120 km/h, 201 m / 402 m in metric.</li>
+        <li><b>Cockpit screen switching</b> (Gauges, Timers, Dyno) and the mib-cluster-map 1.2.19 CarPlay / Android Auto map on the cockpit.</li>
+        <li><b>Cockpit launch timer</b> with automatic launch detection, <b>Timers</b> and <b>Dyno</b> cockpit screens, and a shift light.</li>
+        <li><b>Green-menu Feature enables</b> for CarPlay / Android Auto / MirrorLink with backup and restore (FEC codes still need M.I.B.).</li>
+        <li><b>New 8-cylinder knock gauge</b> (per-cylinder knock retard) with a layout per theme (being redesigned).</li>
+        <li>The emulator shows the latest DS1 page (v109) with simulated data, including units, timers, dyno, cockpit screens and the knock gauge.</li>
+      </ul>
+      <h3>US / ER install fixes</h3>
+      <ul class="hint">
+        <li><b>Train check:</b> units report their train with a revision (a 2017 ER RS7 reports MHI2_ER_AU57x_K3663_1, the card says
+          MHI2_ER_AU57x_K3663). The installer now compares case-insensitively and accepts the card train + "_&lt;revision&gt;"
+          (K3663_1 OK; K36630 and K3664 still refused).</li>
+        <li><b>Tools check:</b> QNX MIB units have no rmdir, so the old check refused with "missing tools: rmdir". rmdir is not
+          required any more; empty folders are removed with rm -r.</li>
+        <li><b>Green-menu package train:</b> every generic package said MHI2_US_AU57x_K3341_MU1426, so other cars got
+          "Nothing was changed. Use a package made for this MMI version." Packages are now made per train (ER card =
+          MHI2_ER_AU57x_K3663, no MU: the train decides). Installed and working on an ER K3663 car (2026-12-09); the US K3341
+          owner car runs v109 from the green menu.</li>
+        <li><b>Known gap:</b> the per-car plan card (Export) installs (OEMU_INSTALL_OK) but has no launch hook (libgal_hook.so),
+          so nothing runs; the green-menu package route works on US and ER. See Emulator &gt; Install check.</li>
       </ul></div>`;
   };
   ctx.on('tab', (tab) => { if (tab === 'about') draw(); });

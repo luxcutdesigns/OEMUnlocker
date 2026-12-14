@@ -129,6 +129,7 @@ public final class Ds1 implements DSIWLANListener, ServiceTrackerCustomizer {
         browserInstance = Conf.num(p, "BROWSER_INSTANCE", 0);
         browserMode = Conf.get(p, "BROWSER_MODE", browserMode).trim().toLowerCase();
         units = Conf.get(p, "UNITS", units).trim().toLowerCase();
+        try { Ds1Live.metric = Ds1Prefs.metricFor(units); } catch (Throwable t) { }   // v109: pref "units" wins over the conf
         fullscreen = Conf.get(p, "FULLSCREEN", fullscreen).trim().toLowerCase();
         Ds1Cursor.speed = Math.max(1, Conf.num(p, "CURSOR_SPEED", Ds1Cursor.speed));
         Ds1Cursor.invertY = Conf.flag(p, "CURSOR_INVERT_Y", false);

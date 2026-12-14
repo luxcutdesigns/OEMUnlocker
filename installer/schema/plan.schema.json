@@ -37,7 +37,8 @@
         "debug_logs": { "type": "boolean", "default": false, "description": "put DEBUG_LOGS.txt on the card" },
         "uninstall_card": { "type": "boolean", "default": false, "description": "card that only uninstalls (UNINSTALL.txt)" },
         "migrate_clustermap": { "type": "boolean", "default": true, "description": "emit the standard MIG ops (PLAN_OPS.md section 9)" },
-        "migrate": { "type": "array", "items": { "type": "string" }, "description": "unit paths of files an earlier OEMUnlocker left: become DEL ops" }
+        "migrate": { "type": "array", "items": { "type": "string" }, "description": "unit paths of files an earlier OEMUnlocker left: become DEL ops" },
+        "addon": { "type": "string", "pattern": "^[a-z0-9_-]{1,32}$", "description": "add-on card (PLAN_OPS.md section 13): installs ONLY these changes on top of what is installed, never removes the others; no jar/LSDJAR, no migration, no green-menu files" }
       }
     },
     "changes": { "type": "array", "items": { "$ref": "#/$defs/change" } },
@@ -54,7 +55,7 @@
       "properties": {
         "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$" },
         "title": { "type": "string" },
-        "kind": { "enum": ["text", "picture", "carlook", "jar", "config", "file", "font"] },
+        "kind": { "enum": ["text", "picture", "carlook", "jar", "config", "file", "font", "startup", "card_file"] },
         "mod": { "type": "string" },
         "hw_status": { "$ref": "#/$defs/hw_status" },
         "inputs": { "type": "object" }
@@ -66,7 +67,9 @@
         { "if": { "properties": { "kind": { "const": "jar" } } }, "then": { "properties": { "inputs": { "$ref": "#/$defs/in_jar" } } } },
         { "if": { "properties": { "kind": { "const": "config" } } }, "then": { "properties": { "inputs": { "$ref": "#/$defs/in_config" } } } },
         { "if": { "properties": { "kind": { "const": "file" } } }, "then": { "properties": { "inputs": { "$ref": "#/$defs/in_file" } } } },
-        { "if": { "properties": { "kind": { "const": "font" } } }, "then": { "properties": { "inputs": { "$ref": "#/$defs/in_font" } } } }
+        { "if": { "properties": { "kind": { "const": "font" } } }, "then": { "properties": { "inputs": { "$ref": "#/$defs/in_font" } } } },
+        { "if": { "properties": { "kind": { "const": "startup" } } }, "then": { "properties": { "inputs": { "$ref": "#/$defs/in_startup" } } } },
+        { "if": { "properties": { "kind": { "const": "card_file" } } }, "then": { "properties": { "inputs": { "$ref": "#/$defs/in_card_file" } } } }
       ]
     },
     "in_text": {
@@ -94,7 +97,7 @@
     "in_carlook": {
       "description": "content.kzb patch recipe; all carlook changes merge into ONE patched content.kzb",
       "type": "object", "additionalProperties": false, "required": ["recipe"],
-      "properties": { "recipe": { "enum": ["angle", "paint", "caliper", "material_colour", "kzb_png"] },
+      "properties": { "recipe": { "enum": ["angle", "paint", "caliper", "material_colour", "kzb_png", "menu", "kzb_set"] },
                       "params": { "type": "object", "description": "per recipe, integers only: builder/payloads/KINDS.md" } }
     },
     "in_jar": {
@@ -115,6 +118,13 @@
       "type": "object", "additionalProperties": false,
       "properties": { "target": { "$ref": "#/$defs/unitpath", "default": "/mnt/app/eso/oemunlocker/cockpit_font.bin" } }
     },
+    "in_startup": {
+      "description": "MMI startup animation (.canim, /mnt/app/eso/hmi/splashscreen): built from this train's stock animation (base, its pictures are never shipped) plus the user's own PNG pictures; integers only (builder/payloads/KINDS.md)",
+      "type": "object", "additionalProperties": false, "required": ["project", "targets"],
+      "properties": {
+        "project": { "type": "object", "description": "oemu.startup/1 project (builder/payloads/startup.py)" },
+        "targets": { "type": "array", "minItems": 1, "maxItems": 16, "items": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+[.]canim$" } } }
+    },
     "in_file": {
       "description": "a PC file (file) or another stock file of this train (stock, unit path) copied to target",
       "type": "object", "additionalProperties": false, "required": ["target"],
@@ -122,6 +132,16 @@
       "properties": { "file": { "$ref": "#/$defs/pcfile" }, "stock": { "$ref": "#/$defs/unitpath" },
                       "target": { "$ref": "#/$defs/unitpath" },
                       "mode": { "type": "string", "pattern": "^[0-7]{3,4}$" } }
+    },
+    "in_card_file": {
+      "description": "plain files written to the CARD (not installed on the unit) that the DS1 page reads at runtime from either SD slot: DS1_presets/ (gauge + cockpit presets) and OEMUnlocker/gauge_styles/ (PLAN_OPS.md section 14); text, written with LF line ends",
+      "type": "object", "additionalProperties": false, "required": ["files"],
+      "properties": {
+        "files": { "type": "array", "minItems": 1, "maxItems": 16, "items": {
+          "type": "object", "additionalProperties": false, "required": ["path", "text"],
+          "properties": {
+            "path": { "type": "string", "pattern": "^(DS1_presets/((gauges|custom)_preset[1-5]|cockpit|cockpit_[A-Za-z0-9_-]{1,60})[.]txt|OEMUnlocker/gauge_styles/[A-Za-z0-9][A-Za-z0-9_-]{0,58}[.]json)$" },
+            "text": { "type": "string", "maxLength": 6000 } } } } }
     }
   }
 }
