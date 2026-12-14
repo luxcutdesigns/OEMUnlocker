@@ -27,6 +27,9 @@ import unittest
 
 import helpers as h
 
+def _have_train(t):                      # the other trains are checked only when you added their firmware too
+    return os.path.isdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "firmware", t, "unit", "mnt", "app"))
+
 if not h.HAVE_FW:
     raise unittest.SkipTest("needs your own K3341 firmware profile (firmware/MHI2_US_AU57x_K3341/unit): py -3 firmware/tools/add_firmware.py <MMI update folder>")
 
@@ -257,7 +260,7 @@ class TestCustMenu(unittest.TestCase):
             rims = [c[0] for g in groups if g[0] == "Rims" for c in g[2]]
             self.assertNotIn("Stance SF10", rims)
             print("   %-20s %6d bytes  %s" % (var, len(text), ", ".join("%s %d" % (g[0], len(g[2])) for g in groups)))
-            for train in TRAINS[1:]:
+            for train in [t for t in TRAINS[1:] if _have_train(t)]:
                 if var in ("AU573_RS7_PA", "AU572_Allroad_PA"):
                     self.assertEqual(self.make([ch("menu", "menu", menu_params(var))], train)[1], text, train)
 

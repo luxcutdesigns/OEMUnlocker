@@ -23,6 +23,9 @@ import unittest
 
 import helpers as h
 
+def _have_train(t):                      # the other trains are checked only when you added their firmware too
+    return os.path.isdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "firmware", t, "unit", "mnt", "app"))
+
 if not h.HAVE_FW:
     raise unittest.SkipTest("needs your own K3341 firmware profile (firmware/MHI2_US_AU57x_K3341/unit): py -3 firmware/tools/add_firmware.py <MMI update folder>")
 
@@ -102,7 +105,7 @@ class TestBodySf10(unittest.TestCase):
         for off, n, _ in carlook.regions([PAINT], self._ctx()):
             self.assertEqual(allthree[off:off + n], paint[off:off + n])
         self.assertEqual(allthree, apply(apply(paint, "realslow7_body"), "stance_sf10"))
-        for train in ("MHI2_US_AU57x_K3324", "MHI2_ER_AU57x_K3663"):
+        for train in [t for t in ("MHI2_US_AU57x_K3324", "MHI2_ER_AU57x_K3663") if _have_train(t)]:
             self.assertEqual(self.make([BODY, SF10], train), both)
 
     def _ctx(self):
